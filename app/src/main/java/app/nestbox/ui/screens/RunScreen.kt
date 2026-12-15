@@ -46,6 +46,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalView
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.viewinterop.AndroidView
 import androidx.core.view.WindowCompat
@@ -55,6 +56,7 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleEventEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavHostController
+import app.nestbox.R
 import app.nestbox.engine.VmState
 import app.nestbox.settings.NavButtons
 import app.nestbox.ui.AppViewModel
@@ -107,8 +109,9 @@ fun RunScreen(vm: AppViewModel, nav: NavHostController, id: String) {
     BackHandler {
         if (running) vm.sendKey(id, KeyEvent.KEYCODE_BACK) else minimize()
     }
+    val threeFingerHint = stringResource(R.string.toast_three_fingers)
     LaunchedEffect(running) {
-        if (running && vm.firstFullScreen()) vm.showToast("Tap with three fingers to minimize")
+        if (running && vm.firstFullScreen()) vm.showToast(threeFingerHint)
     }
 
     Box(Modifier.fillMaxSize().background(Color.Black)) {
@@ -218,7 +221,7 @@ private fun BootConsole(state: VmState, res: String, overSurface: Boolean, onMin
             Box(Modifier.size(Nb.Touch).clip(RoundedCornerShape(Nb.RPill)).clickable(onClick = onMinimize), contentAlignment = Alignment.Center) {
                 NbIcon(NbIcons.Back, 22.dp, Nb.Text2)
             }
-            Text(if (failed != null) "Could not start" else "Starting · $res", style = mono(Nb.T12, 400, Nb.Text3))
+            Text(if (failed != null) stringResource(R.string.run_could_not_start) else stringResource(R.string.run_starting, res), style = mono(Nb.T12, 400, Nb.Text3))
         }
         val style = mono(Nb.T11, 400, Nb.ConsoleText).copy(lineHeight = Nb.T11 * 1.5)
         Column(Modifier.weight(1f).fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(4.dp, Alignment.Bottom)) {
@@ -227,10 +230,10 @@ private fun BootConsole(state: VmState, res: String, overSurface: Boolean, onMin
         }
         if (failed != null) {
             Text(failed.message, style = ui(Nb.T13, 500, Nb.Red))
-            failed.logsDir?.let { Text("Logs saved to $it", style = mono(Nb.T11, 400, Nb.Text3)) }
+            failed.logsDir?.let { Text(stringResource(R.string.run_logs_saved, it), style = mono(Nb.T11, 400, Nb.Text3)) }
         } else {
             Row {
-                Text("Starting container", style = mono(Nb.T11, 400, Nb.Text3), modifier = Modifier.weight(1f))
+                Text(stringResource(R.string.run_starting_container), style = mono(Nb.T11, 400, Nb.Text3), modifier = Modifier.weight(1f))
                 Text("${(pct * 100).toInt()}%", style = mono(Nb.T11, 400, Nb.Text3))
             }
             Bar(pct, Nb.ConsoleTrack, Nb.Accent, 4.dp, 2.dp)
@@ -246,8 +249,8 @@ private fun DemoScreen(res: String) {
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(6.dp, Alignment.CenterVertically),
     ) {
-        Text("guest display", style = mono(Nb.T12))
-        Text("$res · demo engine", style = mono(Nb.T11, 400, Nb.Text4))
+        Text(stringResource(R.string.run_guest_display), style = mono(Nb.T12))
+        Text(stringResource(R.string.run_demo_engine, res), style = mono(Nb.T11, 400, Nb.Text4))
     }
 }
 

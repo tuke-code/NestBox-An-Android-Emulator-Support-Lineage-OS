@@ -23,9 +23,11 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavHostController
+import app.nestbox.R
 import app.nestbox.ui.AppViewModel
 import app.nestbox.ui.components.BackBar
 import app.nestbox.ui.components.CardRows
@@ -57,7 +59,7 @@ fun SpoofScreen(vm: AppViewModel, nav: NavHostController, id: String) {
             .padding(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 16.dp),
         verticalArrangement = Arrangement.spacedBy(18.dp),
     ) {
-        BackBar(title = "Spoof profile", trailing = v.name) { nav.popBackStack() }
+        BackBar(title = stringResource(R.string.spoof_title), trailing = v.name) { nav.popBackStack() }
         // Map placeholder (phase 6: real map with long-press to drop a pin)
         Box(
             Modifier.fillMaxWidth().height(190.dp).clip(RoundedCornerShape(Nb.R24)).background(Nb.MapBg)
@@ -76,40 +78,51 @@ fun SpoofScreen(vm: AppViewModel, nav: NavHostController, id: String) {
                     .background(Nb.CoordsChip).padding(horizontal = 10.dp, vertical = 6.dp),
             )
             Text(
-                "map · long-press to drop pin", style = mono(Nb.T10_5, 400, Nb.Text4),
+                stringResource(R.string.spoof_map_hint), style = mono(Nb.T10_5, 400, Nb.Text4),
                 modifier = Modifier.align(Alignment.TopEnd).padding(12.dp),
             )
         }
         Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            SectionLabel("Location")
+            SectionLabel(stringResource(R.string.spoof_location))
             FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                Catalog.places.forEach { p -> ChoiceChip(p.name, p.name == sp.place) { edit { it.copy(place = p.name) } } }
+                Catalog.places.forEach { p -> ChoiceChip(stringResource(p.labelRes), p.name == sp.place) { edit { it.copy(place = p.name) } } }
             }
         }
         Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            SectionLabel("Region · SIM · timezone")
+            SectionLabel(stringResource(R.string.spoof_region))
             FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 Catalog.regions.forEach { r ->
-                    ChoiceChip(r.code, r.code == sp.region, isMono = true, squared = true) { edit { it.copy(region = r.code) } }
+                    val regionLabel = if (r.code == "Off") stringResource(R.string.region_off) else r.code
+                    ChoiceChip(regionLabel, r.code == sp.region, isMono = true, squared = true) { edit { it.copy(region = r.code) } }
                 }
             }
-            CardRows(listOf("Carrier" to rg.carrier, "MCC / MNC" to rg.mcc, "Timezone" to rg.tz, "Locale" to rg.locale)) { (k, value) ->
+            val off = rg.code == "Off"
+            val details = listOf(
+                stringResource(R.string.spoof_carrier) to if (off) stringResource(R.string.region_real_sim) else rg.carrier,
+                "MCC / MNC" to rg.mcc,
+                stringResource(R.string.spoof_timezone) to if (off) stringResource(R.string.spoof_device_value) else rg.tz,
+                stringResource(R.string.spoof_locale) to if (off) stringResource(R.string.spoof_device_value) else rg.locale,
+            )
+            CardRows(details) { (k, value) ->
                 KeyValueRow(k, value, kSize = Nb.T13, vSize = Nb.T12_5)
             }
         }
         Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            SectionLabel("Device identity")
+            SectionLabel(stringResource(R.string.spoof_device_identity))
             FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                Catalog.devices.forEach { d -> ChoiceChip(d, d == sp.device) { edit { it.copy(device = d) } } }
+                Catalog.devices.forEach { d ->
+                    val deviceLabel = if (d == "Real device") stringResource(R.string.device_real) else d
+                    ChoiceChip(deviceLabel, d == sp.device) { edit { it.copy(device = d) } }
+                }
             }
         }
         ListCard {
             InfoRow(
-                NbIcons.Gamepad, "Joystick in floating ball", "Walk the pin while apps are open", iconTint = Nb.Text3,
-                padV = 14.dp, onClick = { edit { it.copy(joystick = !it.joystick) } },
+                NbIcons.Gamepad, stringResource(R.string.spoof_joystick), stringResource(R.string.spoof_joystick_sub),
+                iconTint = Nb.Text3, padV = 14.dp, onClick = { edit { it.copy(joystick = !it.joystick) } },
             ) { NbToggle(sp.joystick) }
         }
-        PrimaryButton("Apply to machine") {
+        PrimaryButton(stringResource(R.string.spoof_apply)) {
             vm.applySpoof(v.id)
             nav.popBackStack()
         }

@@ -29,10 +29,12 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.shadow
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavHostController
+import app.nestbox.R
 import app.nestbox.ui.AppViewModel
 import app.nestbox.ui.Routes
 import app.nestbox.ui.components.Bar
@@ -51,11 +53,12 @@ import app.nestbox.ui.theme.mono
 import app.nestbox.ui.theme.ui
 import java.util.Locale
 
+@Composable
 fun statusLabel(s: VmStatus) = when (s) {
-    VmStatus.Running -> "Running"
-    VmStatus.Booting -> "Starting"
-    VmStatus.Killed -> "Stopped by system"
-    VmStatus.Stopped -> "Powered off"
+    VmStatus.Running -> stringResource(R.string.status_running)
+    VmStatus.Booting -> stringResource(R.string.status_starting)
+    VmStatus.Killed -> stringResource(R.string.status_system_stopped)
+    VmStatus.Stopped -> stringResource(R.string.status_powered_off)
 }
 
 fun statusColor(s: VmStatus) = when (s) {
@@ -66,22 +69,24 @@ fun statusColor(s: VmStatus) = when (s) {
 }
 
 /** "2 min ago", "3 h ago", "2 days ago". */
+@Composable
 fun agoText(ms: Long?): String {
-    if (ms == null) return "earlier"
+    if (ms == null) return stringResource(R.string.ago_earlier)
     val min = ((System.currentTimeMillis() - ms) / 60_000).coerceAtLeast(1)
     return when {
-        min < 60 -> "$min min ago"
-        min < 48 * 60 -> "${min / 60} h ago"
-        else -> "${min / (24 * 60)} days ago"
+        min < 60 -> stringResource(R.string.ago_minutes, min)
+        min < 48 * 60 -> stringResource(R.string.ago_hours, min / 60)
+        else -> stringResource(R.string.ago_days, min / (24 * 60))
     }
 }
 
+@Composable
 fun chipsFor(v: VmConfig) = listOfNotNull(
     "ROOT".takeIf { v.root },
     "LSPOSED".takeIf { v.xposed },
     "GMS".takeIf { v.gms },
     v.spoof.region.takeIf { it != "Off" },
-    Catalog.preset(v.preset).name.uppercase(),
+    stringResource(Catalog.preset(v.preset).nameRes).uppercase(),
 )
 
 @OptIn(ExperimentalLayoutApi::class)
@@ -105,7 +110,7 @@ fun HomeScreen(vm: AppViewModel, nav: NavHostController) {
             verticalArrangement = Arrangement.spacedBy(16.dp),
         ) {
             Row(Modifier.fillMaxWidth().padding(start = 4.dp, top = 8.dp), verticalAlignment = Alignment.CenterVertically) {
-                Text("Machines", style = ui(Nb.T24, 600), modifier = Modifier.weight(1f))
+                Text(stringResource(R.string.home_title), style = ui(Nb.T24, 600), modifier = Modifier.weight(1f))
                 IconBtn(NbIcons.Settings, Nb.Text3) { nav.navigate(Routes.Settings) }
                 IconBtn(NbIcons.Tune, Nb.Text3) { nav.navigate(Routes.Setup) }
             }
@@ -130,7 +135,7 @@ fun HomeScreen(vm: AppViewModel, nav: NavHostController) {
                 }
                 Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
                     Row {
-                        Text("Memory used by machines", style = ui(Nb.T12, 400, Nb.Text3), modifier = Modifier.weight(1f))
+                        Text(stringResource(R.string.home_memory_used), style = ui(Nb.T12, 400, Nb.Text3), modifier = Modifier.weight(1f))
                         Text(String.format(Locale.US, "%.1f GB / %d GB", ramUsed, total), style = mono(Nb.T12, 400, Nb.Text))
                     }
                     Bar((ramUsed / total).toFloat(), Nb.Surface3, Nb.Accent, 6.dp, 3.dp)
@@ -146,10 +151,10 @@ fun HomeScreen(vm: AppViewModel, nav: NavHostController) {
                 ) {
                     NbIcon(NbIcons.Warning, 22.dp, Nb.BannerFg)
                     Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                        Text("${killed.name} was stopped by HyperOS", style = ui(Nb.T14, 500))
-                        Text("Last state saved ${agoText(killed.lastSeenMs)}", style = ui(Nb.T12, 400, Nb.BannerSub))
+                        Text(stringResource(R.string.home_killed, killed.name), style = ui(Nb.T14, 500))
+                        Text(stringResource(R.string.home_last_saved, agoText(killed.lastSeenMs)), style = ui(Nb.T12, 400, Nb.BannerSub))
                     }
-                    PillButton("Resume", Nb.BannerFg, Nb.BannerOnFg, 600) {
+                    PillButton(stringResource(R.string.action_resume), Nb.BannerFg, Nb.BannerOnFg, 600) {
                         vm.start(killed.id)
                         nav.navigate(Routes.run(killed.id))
                     }
@@ -187,7 +192,7 @@ fun HomeScreen(vm: AppViewModel, nav: NavHostController) {
                                 StatusDot(statusColor(st))
                                 Text(statusLabel(st), style = ui(Nb.T12, 400, Nb.Text2))
                                 Text("·", style = ui(Nb.T12, 400, Nb.PoweredOff))
-                                Text(Catalog.rom(v.romId).short, style = mono(Nb.T11))
+                                Text(stringResource(Catalog.rom(v.romId).shortRes), style = mono(Nb.T11))
                             }
                             FlowRow(horizontalArrangement = Arrangement.spacedBy(4.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                                 chipsFor(v).forEach { Tag(it) }
@@ -218,7 +223,7 @@ fun HomeScreen(vm: AppViewModel, nav: NavHostController) {
             horizontalArrangement = Arrangement.spacedBy(8.dp),
         ) {
             NbIcon(NbIcons.Add, 24.dp, Nb.OnAccent)
-            Text("New machine", style = ui(Nb.T15, 600, Nb.OnAccent))
+            Text(stringResource(R.string.home_new_machine), style = ui(Nb.T15, 600, Nb.OnAccent))
         }
     }
 }

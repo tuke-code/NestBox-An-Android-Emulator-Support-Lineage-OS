@@ -27,12 +27,14 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
 import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavHostController
+import app.nestbox.R
 import app.nestbox.adb.PairState
 import app.nestbox.ui.AppViewModel
 import app.nestbox.ui.Routes
@@ -57,14 +59,15 @@ fun SetupScreen(vm: AppViewModel, nav: NavHostController) {
     }
     val engineOk = vm.host.isArm64
     val checks = listOf(
-        Check(null, NbIcons.Memory, "Container engine",
-            if (engineOk) "Supported · arm64 · ${vm.host.osVersion}" else "Not supported · needs arm64"),
-        Check("autostart", NbIcons.RestartAlt, "Autostart", "Security › Permissions › Autostart"),
-        Check("battery", NbIcons.BatterySaver, "Battery: No restrictions", "App info › Battery saver"),
-        Check("recents", NbIcons.Lock, "Lock in Recents", "Long-press Nestbox card › Lock"),
-        Check("popup", NbIcons.Pip, "Floating windows", "Other permissions › Display pop-up"),
+        Check(null, NbIcons.Memory, stringResource(R.string.setup_engine),
+            if (engineOk) stringResource(R.string.setup_engine_supported, vm.host.osVersion)
+            else stringResource(R.string.setup_engine_unsupported)),
+        Check("autostart", NbIcons.RestartAlt, stringResource(R.string.setup_autostart), stringResource(R.string.setup_autostart_sub)),
+        Check("battery", NbIcons.BatterySaver, stringResource(R.string.setup_battery), stringResource(R.string.setup_battery_sub)),
+        Check("recents", NbIcons.Lock, stringResource(R.string.setup_recents), stringResource(R.string.setup_recents_sub)),
+        Check("popup", NbIcons.Pip, stringResource(R.string.setup_popup), stringResource(R.string.setup_popup_sub)),
         // Approved addition: HyperOS kills guest processes past 32 unless this limit is off.
-        Check("processes", NbIcons.DeveloperMode, "Background process limit", "Developer options › Wireless debugging"),
+        Check("processes", NbIcons.DeveloperMode, stringResource(R.string.setup_processes), stringResource(R.string.setup_processes_sub)),
     )
     val isDone = { c: Check -> if (c.key == null) engineOk else done[c.key] == true }
     val allDone = checks.all(isDone)
@@ -81,10 +84,10 @@ fun SetupScreen(vm: AppViewModel, nav: NavHostController) {
     ) {
         Column(Modifier.weight(1f).verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(20.dp)) {
             Column(Modifier.padding(top = 16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                Text("NESTBOX · XIAOMI SETUP", style = mono(Nb.T12, 400, Nb.Accent).copy(letterSpacing = Nb.T12 * 0.08))
-                Text("Prepare this phone", style = ui(Nb.T28, 600).copy(lineHeight = Nb.T28 * 1.15))
+                Text(stringResource(R.string.setup_label), style = mono(Nb.T12, 400, Nb.Accent).copy(letterSpacing = Nb.T12 * 0.08))
+                Text(stringResource(R.string.setup_title), style = ui(Nb.T28, 600).copy(lineHeight = Nb.T28 * 1.15))
                 Text(
-                    "HyperOS closes background apps aggressively. These settings keep virtual machines running.",
+                    stringResource(R.string.setup_intro),
                     style = ui(Nb.T14, 400, Nb.Text3).copy(lineHeight = Nb.T14 * 1.5),
                 )
             }
@@ -100,15 +103,15 @@ fun SetupScreen(vm: AppViewModel, nav: NavHostController) {
                         NbIcon(c.icon, 22.dp, Nb.Text3)
                         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
                             Text(c.title, style = ui(Nb.T15, 500))
-                            Text(if (ok && c.key != null) "Allowed" else c.sub, style = mono(Nb.T11))
+                            Text(if (ok && c.key != null) stringResource(R.string.setup_allowed) else c.sub, style = mono(Nb.T11))
                         }
                         if (ok) NbIcon(NbIcons.CheckCircle, 22.dp, Nb.Accent)
-                        else if (c.key != null) PillButton("Fix") { fix(c.key) }
+                        else if (c.key != null) PillButton(stringResource(R.string.setup_fix)) { fix(c.key) }
                     }
                 }
             }
         }
-        PrimaryButton(if (allDone) "Continue" else "Fix all") {
+        PrimaryButton(stringResource(if (allDone) R.string.setup_continue else R.string.setup_fix_all)) {
             if (allDone) {
                 vm.finishSetup()
                 if (!nav.popBackStack()) nav.navigate(Routes.Home) { popUpTo(Routes.Setup) { inclusive = true } }
@@ -121,9 +124,9 @@ fun SetupScreen(vm: AppViewModel, nav: NavHostController) {
 
     when (dialog) {
         "recents" -> SetupDialog(
-            title = "Lock in Recents",
-            body = "Open Recents, long-press the Nestbox card, then tap the lock. HyperOS will not clear a locked app.",
-            confirm = "Done",
+            title = stringResource(R.string.setup_recents_dialog_title),
+            body = stringResource(R.string.setup_recents_dialog_body),
+            confirm = stringResource(R.string.action_done),
             onConfirm = { vm.confirmFix("recents"); dialog = null },
             onDismiss = { dialog = null },
         )
@@ -155,15 +158,15 @@ private fun PairingDialog(vm: AppViewModel, onDismiss: () -> Unit) {
             Modifier.widthIn(max = 420.dp).fillMaxWidth().clip(RoundedCornerShape(Nb.R24)).background(Nb.Bg).padding(20.dp),
             verticalArrangement = Arrangement.spacedBy(14.dp),
         ) {
-            Text("Background process limit", style = ui(Nb.T16, 600))
+            Text(stringResource(R.string.setup_pairing_title), style = ui(Nb.T16, 600))
             Text(
-                "A machine runs more than 32 processes, and HyperOS stops apps past that. Nestbox turns the limit off through Wireless debugging on this phone. No PC needed.",
+                stringResource(R.string.setup_pairing_body),
                 style = ui(Nb.T14, 400, Nb.Text2).copy(lineHeight = Nb.T14 * 1.5),
             )
             listOf(
-                "Connect to Wi-Fi.",
-                "In Wireless debugging, turn it on and tap Pair device with pairing code.",
-                "Type the 6-digit code in the Nestbox notification, or here in split screen.",
+                stringResource(R.string.setup_step_wifi),
+                stringResource(R.string.setup_step_pair),
+                stringResource(R.string.setup_step_code),
             ).forEachIndexed { i, step ->
                 Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                     Text("${i + 1}", style = mono(Nb.T13, 500, Nb.Accent))
@@ -172,10 +175,10 @@ private fun PairingDialog(vm: AppViewModel, onDismiss: () -> Unit) {
             }
             val status = when (val s = state) {
                 PairState.Idle -> null
-                PairState.Searching -> "Waiting for the pairing screen…"
-                is PairState.Ready -> "Pairing screen found · port ${s.port}"
+                PairState.Searching -> stringResource(R.string.setup_waiting)
+                is PairState.Ready -> stringResource(R.string.setup_pairing_found, s.port)
                 is PairState.Working -> s.step + "…"
-                PairState.Done -> "Done · the limit is off"
+                PairState.Done -> stringResource(R.string.setup_pairing_done)
                 is PairState.Failed -> s.message
             }
             if (status != null) {
@@ -189,7 +192,7 @@ private fun PairingDialog(vm: AppViewModel, onDismiss: () -> Unit) {
                 )
             }
             when (state) {
-                PairState.Done -> PrimaryButton("Close", onClick = onDismiss)
+                PairState.Done -> PrimaryButton(stringResource(R.string.action_close), onClick = onDismiss)
                 is PairState.Ready, is PairState.Failed -> {
                     BasicTextField(
                         value = code,
@@ -204,18 +207,18 @@ private fun PairingDialog(vm: AppViewModel, onDismiss: () -> Unit) {
                                     .padding(horizontal = 14.dp),
                                 contentAlignment = Alignment.CenterStart,
                             ) {
-                                if (code.isEmpty()) Text("Pairing code", style = mono(Nb.T14, 400, Nb.Text4))
+                                if (code.isEmpty()) Text(stringResource(R.string.setup_pairing_code), style = mono(Nb.T14, 400, Nb.Text4))
                                 inner()
                             }
                         },
                     )
                     Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                        PrimaryButton("Pair", Modifier.weight(1f)) { if (code.length == 6) vm.submitPairingCode(code) }
-                        PillButton("Open settings") { vm.startPairing() }
+                        PrimaryButton(stringResource(R.string.setup_pair), Modifier.weight(1f)) { if (code.length == 6) vm.submitPairingCode(code) }
+                        PillButton(stringResource(R.string.setup_open_settings)) { vm.startPairing() }
                     }
                 }
                 is PairState.Working -> Unit
-                else -> PrimaryButton("Open Wireless debugging") { vm.startPairing() }
+                else -> PrimaryButton(stringResource(R.string.setup_open_wireless)) { vm.startPairing() }
             }
         }
     }

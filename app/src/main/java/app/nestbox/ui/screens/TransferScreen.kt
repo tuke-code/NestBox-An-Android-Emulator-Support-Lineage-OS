@@ -30,10 +30,12 @@ import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.graphics.PathEffect
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavHostController
+import app.nestbox.R
 import app.nestbox.ui.AppViewModel
 import app.nestbox.ui.components.CardRows
 import app.nestbox.ui.components.BackBar
@@ -73,9 +75,9 @@ fun TransferScreen(vm: AppViewModel, nav: NavHostController, id: String) {
             .padding(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 16.dp),
         verticalArrangement = Arrangement.spacedBy(18.dp),
     ) {
-        BackBar(title = "Transfer", trailing = v.name) { nav.popBackStack() }
+        BackBar(title = stringResource(R.string.transfer_title), trailing = v.name) { nav.popBackStack() }
         Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(Nb.RPill)).background(Nb.Surface).padding(4.dp)) {
-            listOf("apps" to "Apps", "files" to "Files").forEach { (k, label) ->
+            listOf("apps" to stringResource(R.string.transfer_tab_apps), "files" to stringResource(R.string.transfer_tab_files)).forEach { (k, label) ->
                 val on = tab == k
                 Box(
                     Modifier.weight(1f).height(40.dp).clip(RoundedCornerShape(Nb.RPill))
@@ -87,7 +89,7 @@ fun TransferScreen(vm: AppViewModel, nav: NavHostController, id: String) {
         if (tab == "apps") {
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 Text(
-                    "Copies the installed APK into the machine. App data stays on the phone.",
+                    stringResource(R.string.transfer_apps_note),
                     style = ui(Nb.T12_5, 400, Nb.Text3).copy(lineHeight = Nb.T12_5 * 1.45),
                     modifier = Modifier.padding(horizontal = 4.dp),
                 )
@@ -105,8 +107,8 @@ fun TransferScreen(vm: AppViewModel, nav: NavHostController, id: String) {
                             Text(a.name, style = ui(Nb.T14, 500), maxLines = 1, overflow = TextOverflow.Ellipsis)
                             Text(sizeText(a.sizeBytes), style = mono(Nb.T11))
                         }
-                        if (done) PillButton("Copied", Nb.Surface, Nb.Accent) {}
-                        else PillButton("Copy") { vm.copyApp(v.id, a) }
+                        if (done) PillButton(stringResource(R.string.transfer_copied), Nb.Surface, Nb.Accent) {}
+                        else PillButton(stringResource(R.string.transfer_copy)) { vm.copyApp(v.id, a) }
                     }
                 }
                 Row(
@@ -123,7 +125,7 @@ fun TransferScreen(vm: AppViewModel, nav: NavHostController, id: String) {
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
                     NbIcon(NbIcons.UploadFile, 20.dp, Nb.Text2)
-                    Text("Install APK from storage", style = ui(Nb.T14, 500, Nb.Text2))
+                    Text(stringResource(R.string.transfer_install_apk), style = ui(Nb.T14, 500, Nb.Text2))
                 }
             }
         } else {
@@ -132,9 +134,9 @@ fun TransferScreen(vm: AppViewModel, nav: NavHostController, id: String) {
                     Modifier.fillMaxWidth().clip(RoundedCornerShape(Nb.R20)).background(Nb.Surface).padding(14.dp),
                     verticalArrangement = Arrangement.spacedBy(4.dp),
                 ) {
-                    Text("Shared folder", style = ui(Nb.T12, 400, Nb.Text3))
-                    Text("Phone  /sdcard/Nestbox", style = mono(Nb.T13, 400, Nb.Text))
-                    Text("Guest  /sdcard/Host", style = mono(Nb.T13, 400, Nb.Text))
+                    Text(stringResource(R.string.transfer_shared_folder), style = ui(Nb.T12, 400, Nb.Text3))
+                    Text(stringResource(R.string.transfer_phone_path), style = mono(Nb.T13, 400, Nb.Text))
+                    Text(stringResource(R.string.transfer_guest_path), style = mono(Nb.T13, 400, Nb.Text))
                 }
                 if (shared.isNotEmpty()) CardRows(shared) { f ->
                     val icon = when (f.icon) { "image" -> NbIcons.Image; "zip" -> NbIcons.Zip; else -> NbIcons.Text }
@@ -152,7 +154,8 @@ fun TransferScreen(vm: AppViewModel, nav: NavHostController, id: String) {
                 }
                 ListCard {
                     InfoRow(
-                        NbIcons.Paste, "Clipboard sync", "Copy on the phone, paste in the machine", padV = 14.dp,
+                        NbIcons.Paste, stringResource(R.string.transfer_clipboard),
+                        stringResource(R.string.transfer_clipboard_sub), padV = 14.dp,
                         onClick = { vm.clipboardSync.value = !clip },
                     ) { NbToggle(clip) }
                 }

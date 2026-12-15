@@ -128,6 +128,7 @@ object NbIcons {
     val Touch = Icons.Rounded.TouchApp
     val Phone = Icons.Rounded.PhoneAndroid
     val Internet = Icons.Rounded.Language
+    val Language = Icons.Rounded.Language
     val Screen = Icons.Rounded.LightMode
     val Info = Icons.Rounded.Info
     val Bug = Icons.Rounded.BugReport

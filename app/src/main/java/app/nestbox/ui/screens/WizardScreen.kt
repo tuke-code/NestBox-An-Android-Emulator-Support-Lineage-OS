@@ -25,11 +25,14 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.annotation.StringRes
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.SolidColor
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavHostController
+import app.nestbox.R
 import app.nestbox.ui.AppViewModel
 import app.nestbox.ui.Routes
 import app.nestbox.ui.WizardDraft
@@ -49,16 +52,21 @@ import app.nestbox.ui.theme.Nb
 import app.nestbox.ui.theme.mono
 import app.nestbox.ui.theme.ui
 
-private val titles = listOf("Choose a system", "Performance", "Features", "Review")
+private val titleRes = listOf(
+    R.string.wiz_step_choose, R.string.wiz_step_performance, R.string.wiz_step_features, R.string.wiz_step_review,
+)
 
-private data class WizToggle(val label: String, val sub: String, val on: (WizardDraft) -> Boolean, val flip: (WizardDraft) -> WizardDraft)
+private data class WizToggle(
+    @StringRes val labelRes: Int, @StringRes val subRes: Int,
+    val on: (WizardDraft) -> Boolean, val flip: (WizardDraft) -> WizardDraft,
+)
 
 private val wizToggles = listOf(
-    WizToggle("Root (Magisk)", "su inside the machine · phone stays unrooted", { it.root }, { it.copy(root = !it.root) }),
-    WizToggle("LSPosed", "Xposed modules for the guest apps", { it.xposed }, { it.copy(xposed = !it.xposed) }),
-    WizToggle("Google services", "Adds about 400 MB", { it.gms }, { it.copy(gms = !it.gms) }),
-    WizToggle("Shared folder", "/sdcard/Nestbox ↔ /sdcard/Host", { it.shared }, { it.copy(shared = !it.shared) }),
-    WizToggle("Run with screen off", "Keeps AFK apps alive", { it.keepAlive }, { it.copy(keepAlive = !it.keepAlive) }),
+    WizToggle(R.string.wiz_feature_root, R.string.wiz_feature_root_sub, { it.root }, { it.copy(root = !it.root) }),
+    WizToggle(R.string.wiz_feature_lsposed, R.string.wiz_feature_lsposed_sub, { it.xposed }, { it.copy(xposed = !it.xposed) }),
+    WizToggle(R.string.wiz_feature_google, R.string.wiz_feature_google_sub, { it.gms }, { it.copy(gms = !it.gms) }),
+    WizToggle(R.string.wiz_feature_shared, R.string.wiz_feature_shared_sub, { it.shared }, { it.copy(shared = !it.shared) }),
+    WizToggle(R.string.wiz_feature_afk, R.string.wiz_feature_afk_sub, { it.keepAlive }, { it.copy(keepAlive = !it.keepAlive) }),
 )
 
 fun tagColor(tag: String) = when (tag) {
@@ -83,13 +91,16 @@ fun WizardScreen(vm: AppViewModel, nav: NavHostController) {
         Modifier.fillMaxSize().systemBarsPadding().padding(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 16.dp),
         verticalArrangement = Arrangement.spacedBy(18.dp),
     ) {
-        BackBar(if (step == 0) NbIcons.Close else NbIcons.Back, "New machine", "${step + 1} / 4", trailingSize = Nb.T12) { back() }
+        BackBar(
+            if (step == 0) NbIcons.Close else NbIcons.Back, stringResource(R.string.wiz_title_new_machine),
+            "${step + 1} / 4", trailingSize = Nb.T12,
+        ) { back() }
         Row(Modifier.padding(horizontal = 4.dp), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
             repeat(4) { i ->
                 Box(Modifier.weight(1f).height(4.dp).clip(RoundedCornerShape(2.dp)).background(if (i <= step) Nb.Accent else Nb.Surface3))
             }
         }
-        Text(titles[step], style = ui(Nb.T24, 600), modifier = Modifier.padding(start = 4.dp, top = 4.dp))
+        Text(stringResource(titleRes[step]), style = ui(Nb.T24, 600), modifier = Modifier.padding(start = 4.dp, top = 4.dp))
 
         Column(Modifier.weight(1f).verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             when (step) {
@@ -104,10 +115,10 @@ fun WizardScreen(vm: AppViewModel, nav: NavHostController) {
                             NbIcon(NbIcons.rom(r.id), 22.dp, if (sel) Nb.Accent else Nb.Text3)
                             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
                                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                                    Text(r.name, style = ui(Nb.T15, 500))
+                                    Text(stringResource(r.nameRes), style = ui(Nb.T15, 500))
                                     Tag(r.tag, tagColor(r.tag), small = true)
                                 }
-                                Text(if (isImport && sel && d.importName != null) d.importName!! else r.sub, style = mono(Nb.T11))
+                                Text(if (isImport && sel && d.importName != null) d.importName!! else stringResource(r.subRes), style = mono(Nb.T11))
                             }
                         }
                     }
@@ -115,7 +126,7 @@ fun WizardScreen(vm: AppViewModel, nav: NavHostController) {
 
                 1 -> Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
                     Column(Modifier.padding(horizontal = 4.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                        Text("Name", style = ui(Nb.T12, 400, Nb.Text3))
+                        Text(stringResource(R.string.wiz_name), style = ui(Nb.T12, 400, Nb.Text3))
                         BasicTextField(
                             value = d.name,
                             onValueChange = { n -> vm.editDraft { it.copy(name = n) } },
@@ -137,13 +148,13 @@ fun WizardScreen(vm: AppViewModel, nav: NavHostController) {
                         SelectCard(sel, { vm.editDraft { it.copy(preset = p.id) } }) {
                             NbIcon(NbIcons.preset(p.id), 22.dp, if (sel) Nb.Accent else Nb.Text3)
                             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
-                                Text(p.name, style = ui(Nb.T15, 500))
-                                Text(p.sub, style = mono(Nb.T11))
+                                Text(stringResource(p.nameRes), style = ui(Nb.T15, 500))
+                                Text(stringResource(p.subRes), style = mono(Nb.T11))
                             }
                         }
                     }
                     Column(Modifier.padding(horizontal = 4.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                        Text("Resolution", style = ui(Nb.T12, 400, Nb.Text3))
+                        Text(stringResource(R.string.wiz_resolution), style = ui(Nb.T12, 400, Nb.Text3))
                         FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                             Catalog.resolutions.forEach { r ->
                                 ChoiceChip(r, r == d.res, isMono = true) { vm.editDraft { it.copy(res = r) } }
@@ -151,14 +162,17 @@ fun WizardScreen(vm: AppViewModel, nav: NavHostController) {
                         }
                     }
                     Text(
-                        "Limits are caps, not reservations. The machine shares the phone's kernel and only uses what it needs.",
+                        stringResource(R.string.wiz_limits_note),
                         style = ui(Nb.T12, 400, Nb.Text3).copy(lineHeight = Nb.T12 * 1.45),
                         modifier = Modifier.padding(horizontal = 4.dp),
                     )
                 }
 
                 2 -> CardRows(wizToggles) { t ->
-                    InfoRow(null, t.label, t.sub, titleSize = Nb.T15, padV = 14.dp, onClick = { vm.editDraft(t.flip) }) {
+                    InfoRow(
+                        null, stringResource(t.labelRes), stringResource(t.subRes), titleSize = Nb.T15, padV = 14.dp,
+                        onClick = { vm.editDraft(t.flip) },
+                    ) {
                         NbToggle(t.on(d))
                     }
                 }
@@ -166,23 +180,32 @@ fun WizardScreen(vm: AppViewModel, nav: NavHostController) {
                 else -> {
                     val rom = Catalog.rom(d.rom)
                     val p = Catalog.preset(d.preset)
-                    val extras = listOfNotNull("Root".takeIf { d.root }, "LSPosed".takeIf { d.xposed }, "GMS".takeIf { d.gms }, "Share".takeIf { d.shared })
+                    val extras = listOfNotNull(
+                        "Root".takeIf { d.root },
+                        "LSPosed".takeIf { d.xposed },
+                        "GMS".takeIf { d.gms },
+                        stringResource(R.string.wiz_share_short).takeIf { d.shared },
+                    )
                     CardRows(
                         listOf(
-                            "Name" to d.name, "System" to rom.name, "Preset" to p.name,
-                            "Limits" to "${p.cores} cores · ${p.ramGb} GB", "Display" to "${d.res} · ${p.fps} fps",
-                            "Extras" to (extras.joinToString(" · ").ifEmpty { "None" }),
+                            stringResource(R.string.wiz_summary_name) to d.name,
+                            stringResource(R.string.wiz_summary_system) to stringResource(rom.nameRes),
+                            stringResource(R.string.wiz_summary_preset) to stringResource(p.nameRes),
+                            stringResource(R.string.wiz_summary_limits) to stringResource(R.string.detail_cores_ram, p.cores, p.ramGb),
+                            stringResource(R.string.wiz_summary_display) to "${d.res} · ${p.fps} fps",
+                            stringResource(R.string.wiz_summary_extras) to
+                                extras.joinToString(" · ").ifEmpty { stringResource(R.string.wiz_extras_none) },
                         )
                     ) { (k, v) -> KeyValueRow(k, v) }
                     Text(
-                        "The system extracts once (${rom.size}). First boot takes about a minute, later boots a few seconds.",
+                        stringResource(R.string.wiz_review_note, stringResource(rom.sizeRes)),
                         style = ui(Nb.T12, 400, Nb.Text3).copy(lineHeight = Nb.T12 * 1.5),
                         modifier = Modifier.padding(horizontal = 4.dp, vertical = 4.dp),
                     )
                 }
             }
         }
-        PrimaryButton(if (step == 3) "Create and start" else "Next") {
+        PrimaryButton(stringResource(if (step == 3) R.string.wiz_create_start else R.string.action_next)) {
             if (step == 0 && needsFile) importPicker.launch(arrayOf("*/*"))
             else if (step < 3) vm.wizardStep.value = step + 1
             else {

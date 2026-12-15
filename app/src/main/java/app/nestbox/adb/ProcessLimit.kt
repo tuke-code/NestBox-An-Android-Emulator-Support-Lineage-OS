@@ -1,6 +1,8 @@
 package app.nestbox.adb
 
 import android.content.Context
+import app.nestbox.R
+import app.nestbox.settings.appString
 import io.github.muntashirakon.adb.android.AdbMdns
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -67,12 +69,12 @@ object ProcessLimit {
     suspend fun pairAndFix(context: Context, code: String): Boolean = withContext(Dispatchers.IO) {
         val ready = _state.value as? PairState.Ready ?: endpoint
         if (ready == null) {
-            _state.value = PairState.Failed("Open Wireless debugging › Pair device with pairing code first.")
+            _state.value = PairState.Failed(context.appString(R.string.pair_no_endpoint))
             return@withContext false
         }
         val adb = NestboxAdb.get(context)
         try {
-            _state.value = PairState.Working("Pairing")
+            _state.value = PairState.Working(context.appString(R.string.pair_step_pairing))
             val paired = try {
                 adb.pair(ready.host, ready.port, code.trim())
             } catch (e: java.net.ConnectException) {
@@ -81,20 +83,22 @@ object ProcessLimit {
                 val newer = waitForOtherPort(ready.port) ?: throw e
                 adb.pair(newer.host, newer.port, code.trim())
             }
-            if (!paired) error("Pairing was refused. Check the code and try again.")
+            if (!paired) error(context.appString(R.string.pair_refused))
             stopDiscovery()
             endpoint = null
 
-            _state.value = PairState.Working("Connecting")
-            if (!adb.isConnected && !adb.connectTls(context, 15_000)) error("Could not connect. Keep Wireless debugging on and try again.")
+            _state.value = PairState.Working(context.appString(R.string.pair_step_connecting))
+            if (!adb.isConnected && !adb.connectTls(context, 15_000)) error(context.appString(R.string.pair_connect_failed))
 
-            _state.value = PairState.Working("Turning off the limit")
+            _state.value = PairState.Working(context.appString(R.string.pair_step_turning_off))
             val out = shell(adb, COMMAND)
             when {
                 out.contains("denial", true) || out.contains("SecurityException") -> error(
-                    "HyperOS blocked the change. Turn on \"USB debugging (Security settings)\" in Developer options, then try again."
+                    context.appString(R.string.pair_blocked)
                 )
-                out.trim().lines().lastOrNull()?.trim() != "false" -> error("The setting did not change: ${out.trim().take(120)}")
+                out.trim().lines().lastOrNull()?.trim() != "false" -> error(
+                    context.appString(R.string.pair_not_changed, out.trim().take(120))
+                )
             }
             context.getSharedPreferences("setup", Context.MODE_PRIVATE).edit().putBoolean("processes", true).apply()
             _state.value = PairState.Done

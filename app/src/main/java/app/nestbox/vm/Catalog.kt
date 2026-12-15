@@ -1,11 +1,14 @@
 package app.nestbox.vm
 
+import androidx.annotation.StringRes
+import app.nestbox.R
+
 /** Fixed lists from the design (design/README.md §2.3, §2.5), with the systems the engine boots. */
 object Catalog {
     /** The engine: Wayondroid's rootless container (tawcroot + userspace binder + gfxstream). */
     const val MODERN = "modern"
 
-    data class Mode(val id: String, val name: String, val sub: String)
+    data class Mode(val id: String, val name: String, val sub: String, @StringRes val nameRes: Int, @StringRes val subRes: Int)
 
     /** Where a ROM comes from: a direct file, or the user's own file. */
     sealed interface Source {
@@ -24,13 +27,20 @@ object Catalog {
         val remove: List<String> = emptyList(),
         /** Commands run in the guest after it boots (exec). */
         val afterBoot: List<List<String>> = emptyList(),
+        @StringRes val nameRes: Int,
+        @StringRes val shortRes: Int,
+        @StringRes val subRes: Int,
+        @StringRes val sizeRes: Int,
     )
-    data class Preset(val id: String, val name: String, val cores: Int, val ramGb: Int, val fps: Int, val sub: String)
-    data class Place(val name: String, val coords: String, val lat: Double?, val lng: Double?)
+    data class Preset(
+        val id: String, val name: String, val cores: Int, val ramGb: Int, val fps: Int, val sub: String,
+        @StringRes val nameRes: Int, @StringRes val subRes: Int,
+    )
+    data class Place(val name: String, val coords: String, val lat: Double?, val lng: Double?, @StringRes val labelRes: Int)
     data class Region(val code: String, val carrier: String, val mcc: String, val tz: String, val locale: String)
 
     val modes = listOf(
-        Mode(MODERN, "Modern", "Wayondroid engine · Android 13 · several machines at once"),
+        Mode(MODERN, "Modern", "Wayondroid engine · Android 13 · several machines at once", R.string.mode_modern, R.string.mode_modern_sub),
     )
 
     val roms = listOf(
@@ -42,24 +52,34 @@ object Catalog {
                 "2c5fed8e18a9c8b5857c12bc4f0b564a7501df1ba02163c7cd052bbe6a48cc57", 1_157_079_790,
             ),
             gms = true,
+            nameRes = R.string.rom_android13_name,
+            shortRes = R.string.rom_android13_short,
+            subRes = R.string.rom_android13_sub,
+            sizeRes = R.string.rom_android13_size,
         ),
-        Rom("a13imp", MODERN, "Import ROM", "FILE", "13 Custom", ".vrom file for Wayondroid", "local file", Source.Import),
+        Rom(
+            "a13imp", MODERN, "Import ROM", "FILE", "13 Custom", ".vrom file for Wayondroid", "local file", Source.Import,
+            nameRes = R.string.rom_import_name,
+            shortRes = R.string.rom_import_short,
+            subRes = R.string.rom_import_sub,
+            sizeRes = R.string.rom_size_local,
+        ),
     )
 
     val presets = listOf(
-        Preset("battery", "Battery", 2, 2, 30, "2 cores · 2 GB cap · 30 fps · pauses when hidden"),
-        Preset("balanced", "Balanced", 4, 3, 60, "4 cores · 3 GB cap · 60 fps"),
-        Preset("perf", "Performance", 6, 4, 90, "6 cores · 4 GB cap · 90 fps · runs warmer"),
+        Preset("battery", "Battery", 2, 2, 30, "2 cores · 2 GB cap · 30 fps · pauses when hidden", R.string.preset_battery_name, R.string.preset_battery_sub),
+        Preset("balanced", "Balanced", 4, 3, 60, "4 cores · 3 GB cap · 60 fps", R.string.preset_balanced_name, R.string.preset_balanced_sub),
+        Preset("perf", "Performance", 6, 4, 90, "6 cores · 4 GB cap · 90 fps · runs warmer", R.string.preset_perf_name, R.string.preset_perf_sub),
     )
 
     val resolutions = listOf("720×1600", "1080×2400", "900×2000")
 
     val places = listOf(
-        Place("Real location", "device GPS", null, null),
-        Place("Tokyo", "35.6812, 139.7671", 35.6812, 139.7671),
-        Place("London", "51.5072, -0.1276", 51.5072, -0.1276),
-        Place("New York", "40.7128, -74.0060", 40.7128, -74.0060),
-        Place("Dhaka", "23.8103, 90.4125", 23.8103, 90.4125),
+        Place("Real location", "device GPS", null, null, R.string.place_real),
+        Place("Tokyo", "35.6812, 139.7671", 35.6812, 139.7671, R.string.place_tokyo),
+        Place("London", "51.5072, -0.1276", 51.5072, -0.1276, R.string.place_london),
+        Place("New York", "40.7128, -74.0060", 40.7128, -74.0060, R.string.place_new_york),
+        Place("Dhaka", "23.8103, 90.4125", 23.8103, 90.4125, R.string.place_dhaka),
     )
 
     val regions = listOf(
