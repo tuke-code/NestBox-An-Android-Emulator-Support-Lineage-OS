@@ -13,6 +13,7 @@ import androidx.core.app.ServiceCompat
 import androidx.core.content.ContextCompat
 import app.nestbox.R
 import app.nestbox.service.Notifications
+import app.nestbox.settings.appString
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -49,7 +50,11 @@ class PairingService : Service() {
         val again = begun
         begun = true
         ServiceCompat.startForeground(
-            this, NOTIFICATION_ID, notification("Looking for the pairing screen", "Open Wireless debugging › Pair device with pairing code", false),
+            this, NOTIFICATION_ID,
+            notification(
+                appString(R.string.notification_pair_looking_title),
+                appString(R.string.notification_pair_looking_sub), false,
+            ),
             ServiceInfo.FOREGROUND_SERVICE_TYPE_SPECIAL_USE,
         )
         ProcessLimit.startDiscovery(this)
@@ -57,14 +62,22 @@ class PairingService : Service() {
         scope.launch {
             ProcessLimit.state.collect { s ->
                 when (s) {
-                    is PairState.Ready -> update("Enter the pairing code", "Type the 6 digits shown in Settings", true)
-                    is PairState.Working -> update("${s.step}…", "Nestbox is setting up this phone", false)
+                    is PairState.Ready -> update(
+                        appString(R.string.notification_pair_enter_title),
+                        appString(R.string.notification_pair_enter_sub), true,
+                    )
+                    is PairState.Working -> update("${s.step}…", appString(R.string.notification_pair_setting_up), false)
                     PairState.Done -> {
-                        update("Background process limit is off", "Machines can now run all their processes", false)
+                        update(
+                            appString(R.string.notification_pair_limit_off_title),
+                            appString(R.string.notification_pair_limit_off_sub), false,
+                        )
                         delay(4000)
                         finish()
                     }
-                    is PairState.Failed -> if (!working) Unit else update("Could not finish setup", s.message, true)
+                    is PairState.Failed -> if (!working) Unit else update(
+                        appString(R.string.notification_pair_failed_title), s.message, true,
+                    )
                     else -> Unit
                 }
             }
@@ -97,14 +110,14 @@ class PairingService : Service() {
             .setOngoing(true)
             .setOnlyAlertOnce(!askCode)
             .setPriority(NotificationCompat.PRIORITY_HIGH)
-            .addAction(0, "Cancel", cancel)
+            .addAction(0, appString(R.string.action_cancel), cancel)
         if (askCode) {
             val reply = PendingIntent.getService(
                 this, 2, Intent(this, PairingService::class.java).setAction(ACTION_CODE),
                 PendingIntent.FLAG_MUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
             )
-            val input = RemoteInput.Builder(KEY_CODE).setLabel("Pairing code").build()
-            b.addAction(NotificationCompat.Action.Builder(0, "Enter code", reply).addRemoteInput(input).build())
+            val input = RemoteInput.Builder(KEY_CODE).setLabel(appString(R.string.setup_pairing_code)).build()
+            b.addAction(NotificationCompat.Action.Builder(0, appString(R.string.notification_enter_code_action), reply).addRemoteInput(input).build())
         }
         return b.build()
     }

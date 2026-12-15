@@ -20,11 +20,14 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavHostController
 import app.nestbox.BuildConfig
+import app.nestbox.R
+import app.nestbox.settings.AppLanguage
 import app.nestbox.settings.AppSettings
 import app.nestbox.settings.NavButtons
 import app.nestbox.settings.ScreenFit
@@ -49,9 +52,27 @@ private data class Option(val key: String, val label: String, val description: S
 
 private sealed interface Item {
     data class Switch(val icon: ImageVector, val title: String, val sub: String, val on: (AppSettings) -> Boolean, val flip: (AppSettings) -> AppSettings) : Item
-    data class Choice(val icon: ImageVector, val title: String, val options: List<Option>, val selected: (AppSettings) -> String, val pick: (AppSettings, String) -> AppSettings) : Item
+    data class Choice(
+        val icon: ImageVector, val title: String, val options: List<Option>,
+        val selected: (AppSettings) -> String, val pick: (AppSettings, String) -> AppSettings,
+        val sub: String? = null,
+    ) : Item
     data class Link(val icon: ImageVector, val title: String, val sub: String, val onClick: () -> Unit) : Item
     data class Info(val icon: ImageVector, val title: String, val sub: String) : Item
+}
+
+private data class SettingsSection(val key: String, val title: String, val items: List<Item>)
+
+private fun languageLabelRes(language: AppLanguage) = when (language) {
+    AppLanguage.System -> R.string.language_system_label
+    AppLanguage.Chinese -> R.string.language_chinese_label
+    AppLanguage.English -> R.string.language_english_label
+}
+
+private fun languageDescriptionRes(language: AppLanguage) = when (language) {
+    AppLanguage.System -> R.string.language_system_desc
+    AppLanguage.Chinese -> R.string.language_chinese_desc
+    AppLanguage.English -> R.string.language_english_desc
 }
 
 /**
@@ -65,50 +86,104 @@ fun SettingsScreen(vm: AppViewModel, nav: NavHostController) {
     var dialog by remember { mutableStateOf<Item.Choice?>(null) }
 
     val sections = listOf(
-        "Machine defaults" to listOf(
-            Item.Choice(
-                NbIcons.Balance, "Default preset",
-                Catalog.presets.map { Option(it.id, it.name, it.sub) }, { it.defaultPreset }, { a, k -> a.copy(defaultPreset = k) },
+        SettingsSection(
+            "app", stringResource(R.string.section_app), listOf(
+                Item.Choice(
+                    NbIcons.Language, stringResource(R.string.settings_language_title),
+                    AppLanguage.entries.map { language ->
+                        Option(
+                            language.name,
+                            stringResource(languageLabelRes(language)),
+                            stringResource(languageDescriptionRes(language)),
+                        )
+                    },
+                    { it.language.name },
+                    { a, k -> a.copy(language = AppLanguage.valueOf(k)) },
+                    sub = stringResource(R.string.settings_language_sub),
+                ),
             ),
-            Item.Switch(NbIcons.Screen, "Keep screen on", "Stop the phone from sleeping while a machine is on screen", { it.keepScreenOn }) { it.copy(keepScreenOn = !it.keepScreenOn) },
         ),
-        "Display" to listOf(
-            Item.Choice(
-                NbIcons.Touch, "On-screen buttons",
-                NavButtons.entries.map { Option(it.name, it.label, it.description) }, { it.navButtons.name },
-                { a, k -> a.copy(navButtons = NavButtons.valueOf(k)) },
+        SettingsSection(
+            "machine", stringResource(R.string.section_machine_defaults), listOf(
+                Item.Choice(
+                    NbIcons.Balance, stringResource(R.string.settings_default_preset),
+                    Catalog.presets.map { Option(it.id, stringResource(it.nameRes), stringResource(it.subRes)) },
+                    { it.defaultPreset }, { a, k -> a.copy(defaultPreset = k) },
+                ),
+                Item.Switch(
+                    NbIcons.Screen, stringResource(R.string.settings_keep_screen_on),
+                    stringResource(R.string.settings_keep_screen_on_sub), { it.keepScreenOn },
+                ) { it.copy(keepScreenOn = !it.keepScreenOn) },
             ),
-            Item.Choice(
-                NbIcons.Fullscreen, "Screen fit",
-                ScreenFit.entries.map { Option(it.name, it.label, it.description) }, { it.screenFit.name },
-                { a, k -> a.copy(screenFit = ScreenFit.valueOf(k)) },
+        ),
+        SettingsSection(
+            "display", stringResource(R.string.section_display), listOf(
+                Item.Choice(
+                    NbIcons.Touch, stringResource(R.string.settings_nav_buttons),
+                    NavButtons.entries.map {
+                        Option(it.name, stringResource(it.labelRes), stringResource(it.descriptionRes))
+                    }, { it.navButtons.name },
+                    { a, k -> a.copy(navButtons = NavButtons.valueOf(k)) },
+                ),
+                Item.Choice(
+                    NbIcons.Fullscreen, stringResource(R.string.settings_screen_fit),
+                    ScreenFit.entries.map {
+                        Option(it.name, stringResource(it.labelRes), stringResource(it.descriptionRes))
+                    }, { it.screenFit.name },
+                    { a, k -> a.copy(screenFit = ScreenFit.valueOf(k)) },
+                ),
+                Item.Switch(
+                    NbIcons.Phone, stringResource(R.string.settings_cutout),
+                    stringResource(R.string.settings_cutout_sub), { it.avoidCutout },
+                ) { it.copy(avoidCutout = !it.avoidCutout) },
             ),
-            Item.Switch(NbIcons.Phone, "Avoid camera cutout", "Keep the guest screen below the camera hole", { it.avoidCutout }) { it.copy(avoidCutout = !it.avoidCutout) },
         ),
-        "Engine" to listOf(
-            Item.Switch(
-                NbIcons.Speed, "GPU acceleration",
-                "Render machines on the phone's GPU. Software rendering crashes on this chip. Applies on next start",
-                { it.gpuAcceleration },
-            ) { it.copy(gpuAcceleration = !it.gpuAcceleration) },
-            Item.Switch(NbIcons.Internet, "Guest internet access", "Give machines a private network behind the phone's connection", { it.guestInternet }) { it.copy(guestInternet = !it.guestInternet) },
-            Item.Switch(
-                NbIcons.Memory, "Low memory mode",
-                "Android Go settings, smaller app heaps and fewer cached apps in Modern machines. Applies from the next start",
-                { it.lowMemory },
-            ) { it.copy(lowMemory = !it.lowMemory) },
-            Item.Switch(NbIcons.Bug, "Save boot logs", "Copy guest logs to /sdcard/Nestbox/logs when a machine fails to start", { it.saveBootLogs }) { it.copy(saveBootLogs = !it.saveBootLogs) },
-            Item.Switch(NbIcons.Terminal, "Show technical info", "Kernel, ABI and engine details on machine cards", { it.technicalInfo }) { it.copy(technicalInfo = !it.technicalInfo) },
+        SettingsSection(
+            "engine", stringResource(R.string.section_engine), listOf(
+                Item.Switch(
+                    NbIcons.Speed, stringResource(R.string.settings_gpu),
+                    stringResource(R.string.settings_gpu_sub),
+                    { it.gpuAcceleration },
+                ) { it.copy(gpuAcceleration = !it.gpuAcceleration) },
+                Item.Switch(
+                    NbIcons.Internet, stringResource(R.string.settings_guest_internet),
+                    stringResource(R.string.settings_guest_internet_sub), { it.guestInternet },
+                ) { it.copy(guestInternet = !it.guestInternet) },
+                Item.Switch(
+                    NbIcons.Memory, stringResource(R.string.settings_low_memory),
+                    stringResource(R.string.settings_low_memory_sub),
+                    { it.lowMemory },
+                ) { it.copy(lowMemory = !it.lowMemory) },
+                Item.Switch(
+                    NbIcons.Bug, stringResource(R.string.settings_save_logs),
+                    stringResource(R.string.settings_save_logs_sub), { it.saveBootLogs },
+                ) { it.copy(saveBootLogs = !it.saveBootLogs) },
+                Item.Switch(
+                    NbIcons.Terminal, stringResource(R.string.settings_technical_info),
+                    stringResource(R.string.settings_technical_info_sub), { it.technicalInfo },
+                ) { it.copy(technicalInfo = !it.technicalInfo) },
+            ),
         ),
-        "Phone" to listOf(
-            Item.Link(NbIcons.Tune, "Xiaomi setup", "Autostart, battery, floating windows, process limit") { nav.navigate(Routes.Setup) },
-            Item.Info(NbIcons.Memory, vm.host.deviceName, "${vm.host.socName} · ${vm.host.gpu} · ${vm.host.ramGb} GB · ${vm.host.osVersion}"),
+        SettingsSection(
+            "phone", stringResource(R.string.section_phone), listOf(
+                Item.Link(
+                    NbIcons.Tune, stringResource(R.string.settings_xiaomi_setup),
+                    stringResource(R.string.settings_xiaomi_setup_sub),
+                ) { nav.navigate(Routes.Setup) },
+                Item.Info(
+                    NbIcons.Memory, vm.host.deviceName,
+                    "${vm.host.socName} · ${vm.host.gpu} · ${vm.host.ramGb} GB · ${vm.host.osVersion}",
+                ),
+            ),
         ),
-        "About" to listOf(
-            Item.Info(NbIcons.Info, "Nestbox", "${BuildConfig.VERSION_NAME} (${BuildConfig.VERSION_CODE})"),
-            Item.Info(
-                NbIcons.Memory, "Engines",
-                if (HostInfo.realEngines) "Wayondroid (GPL-3.0) · tawcroot (MIT)" else "Demo engine (this device is not arm64)",
+        SettingsSection(
+            "about", stringResource(R.string.section_about), listOf(
+                Item.Info(NbIcons.Info, "Nestbox", "${BuildConfig.VERSION_NAME} (${BuildConfig.VERSION_CODE})"),
+                Item.Info(
+                    NbIcons.Memory, stringResource(R.string.settings_engines),
+                    if (HostInfo.realEngines) "Wayondroid (GPL-3.0) · tawcroot (MIT)"
+                    else stringResource(R.string.settings_engines_demo),
+                ),
             ),
         ),
     )
@@ -118,16 +193,16 @@ fun SettingsScreen(vm: AppViewModel, nav: NavHostController) {
             .padding(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 24.dp),
         verticalArrangement = Arrangement.spacedBy(18.dp),
     ) {
-        BackBar(title = "Settings") { nav.popBackStack() }
-        sections.forEach { (title, items) ->
+        BackBar(title = stringResource(R.string.settings_title)) { nav.popBackStack() }
+        sections.forEach { section ->
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                SectionLabel(title)
-                CardRows(items) { item ->
+                SectionLabel(section.title)
+                CardRows(section.items) { item ->
                     when (item) {
                         is Item.Switch -> InfoRow(item.icon, item.title, item.sub, onClick = { vm.updateSettings(item.flip) }) {
                             NbToggle(item.on(s))
                         }
-                        is Item.Choice -> InfoRow(item.icon, item.title, onClick = { dialog = item }) {
+                        is Item.Choice -> InfoRow(item.icon, item.title, sub = item.sub, onClick = { dialog = item }) {
                             val sel = item.options.firstOrNull { it.key == item.selected(s) }
                             Text(sel?.label.orEmpty(), style = mono(Nb.T12, 400, Nb.Text2))
                         }
@@ -135,9 +210,9 @@ fun SettingsScreen(vm: AppViewModel, nav: NavHostController) {
                         is Item.Info -> InfoRow(item.icon, item.title, item.sub, titleWeight = 400)
                     }
                 }
-                if (title == "Display") {
+                if (section.key == "display") {
                     Text(
-                        "Screen fit applies the next time a machine starts.",
+                        stringResource(R.string.settings_screen_fit_note),
                         style = ui(Nb.T12, 400, Nb.Text3), modifier = Modifier.padding(horizontal = 4.dp),
                     )
                 }

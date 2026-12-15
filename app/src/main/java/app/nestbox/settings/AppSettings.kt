@@ -1,6 +1,8 @@
 package app.nestbox.settings
 
 import android.content.Context
+import androidx.annotation.StringRes
+import app.nestbox.R
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -9,17 +11,17 @@ import kotlinx.serialization.json.Json
 
 /** On-screen buttons over the guest display (from Wayondroid). */
 @Serializable
-enum class NavButtons(val label: String, val description: String) {
-    Hidden("Hidden", "No buttons. The back gesture goes back in the guest. Tap with three fingers to minimize."),
-    AutoHide("Tap to show", "A small handle at the top. Tap it to show the buttons for a few seconds."),
-    Always("Always visible", "The three buttons stay below the guest screen."),
+enum class NavButtons(@StringRes val labelRes: Int, @StringRes val descriptionRes: Int) {
+    Hidden(R.string.nav_hidden_label, R.string.nav_hidden_desc),
+    AutoHide(R.string.nav_autohide_label, R.string.nav_autohide_desc),
+    Always(R.string.nav_always_label, R.string.nav_always_desc),
 }
 
 /** How the guest screen fits the phone screen (from Wayondroid). */
 @Serializable
-enum class ScreenFit(val label: String, val description: String) {
-    Fill("Fill the whole screen", "The guest gets your phone's screen shape, so it fills the display edge to edge."),
-    KeepAspect("Keep 9:16 shape", "The guest keeps a classic 9:16 shape, with black bars when your phone is taller."),
+enum class ScreenFit(@StringRes val labelRes: Int, @StringRes val descriptionRes: Int) {
+    Fill(R.string.screen_fill_label, R.string.screen_fill_desc),
+    KeepAspect(R.string.screen_keep_label, R.string.screen_keep_desc),
 }
 
 /**
@@ -28,6 +30,8 @@ enum class ScreenFit(val label: String, val description: String) {
  */
 @Serializable
 data class AppSettings(
+    /** Language of NestBox's own interface. */
+    val language: AppLanguage = AppLanguage.System,
     val defaultPreset: String = "balanced",
     val keepScreenOn: Boolean = true,
     // Hidden: the guest gets the whole screen (VMOS-style). Three-finger tap minimizes.

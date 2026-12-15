@@ -8,6 +8,7 @@ import android.content.Intent
 import androidx.core.app.NotificationCompat
 import app.nestbox.MainActivity
 import app.nestbox.R
+import app.nestbox.settings.appLocalized
 
 object Notifications {
     const val CHANNEL_MACHINES = "machines"
@@ -15,22 +16,30 @@ object Notifications {
     const val EXTRA_OPEN_VM = "openVm"
 
     fun ensureChannels(context: Context) {
+        val localized = context.appLocalized()
         val nm = context.getSystemService(NotificationManager::class.java)
         nm.createNotificationChannel(
-            NotificationChannel(CHANNEL_MACHINES, "Running machines", NotificationManager.IMPORTANCE_LOW).apply {
-                description = "Shown while a machine runs, with a Stop button"
+            NotificationChannel(
+                CHANNEL_MACHINES, localized.getString(R.string.notification_channel_machines),
+                NotificationManager.IMPORTANCE_LOW,
+            ).apply {
+                description = localized.getString(R.string.notification_channel_machines_desc)
                 setShowBadge(false)
             }
         )
         nm.createNotificationChannel(
-            NotificationChannel(CHANNEL_SETUP, "Phone setup", NotificationManager.IMPORTANCE_HIGH).apply {
-                description = "Wireless debugging pairing code"
+            NotificationChannel(
+                CHANNEL_SETUP, localized.getString(R.string.notification_channel_setup),
+                NotificationManager.IMPORTANCE_HIGH,
+            ).apply {
+                description = localized.getString(R.string.notification_channel_setup_desc)
             }
         )
     }
 
     /** Ongoing "Main · Running · Stop" notification for one machine. */
     fun machine(context: Context, slot: Int, vmId: String, name: String, status: String, serviceClass: Class<*>): android.app.Notification {
+        val localized = context.appLocalized()
         val open = PendingIntent.getActivity(
             context, 100 + slot,
             Intent(context, MainActivity::class.java).putExtra(EXTRA_OPEN_VM, vmId)
@@ -42,7 +51,7 @@ object Notifications {
             Intent(context, serviceClass).setAction(VmProtocol.ACTION_STOP),
             PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
         )
-        return NotificationCompat.Builder(context, CHANNEL_MACHINES)
+        return NotificationCompat.Builder(localized, CHANNEL_MACHINES)
             .setSmallIcon(R.drawable.ic_stat_nestbox)
             .setContentTitle(name)
             .setContentText(status)
@@ -51,7 +60,7 @@ object Notifications {
             .setCategory(NotificationCompat.CATEGORY_SERVICE)
             .setForegroundServiceBehavior(NotificationCompat.FOREGROUND_SERVICE_IMMEDIATE)
             .setContentIntent(open)
-            .addAction(0, "Stop", stop)
+            .addAction(0, localized.getString(R.string.notification_stop), stop)
             .build()
     }
 }

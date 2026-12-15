@@ -41,6 +41,7 @@ NestBox runs full virtual Android machines inside a normal app, in the style of 
 - **No root needed** — machines run as normal app processes on the phone's own kernel
 - **Android 13 with Google Play** (an Android 12 engine is in progress, see the roadmap)
 - **GPU acceleration** through gfxstream on the phone's Vulkan driver (Adreno tested)
+- **App language** — follow the system, 简体中文, or English in Settings › App; defaults to follow the system
 - **Full-screen machines, VMOS-style** — no controls on top; tap with **three fingers** to minimize
 - **Machine cards** keep the last screen with **Enter** and **Power off**
 - **Several machines at once**, each in its own process with a Stop notification

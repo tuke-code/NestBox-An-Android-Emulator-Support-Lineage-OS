@@ -27,9 +27,12 @@ import androidx.core.graphics.drawable.toBitmap
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import app.nestbox.NestboxApp
+import app.nestbox.R
 import app.nestbox.host.HostInfo
 import app.nestbox.engine.VmState
 import app.nestbox.settings.AppSettings
+import app.nestbox.settings.appLocalized
+import app.nestbox.settings.appString
 import app.nestbox.vm.Catalog
 import app.nestbox.vm.Snapshot
 import app.nestbox.vm.SpoofProfile
@@ -223,6 +226,8 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
         return true
     }
 
+    private fun tr(id: Int, vararg args: Any): String = app.appString(id, *args)
+
     fun showToast(text: String) {
         toastJob?.cancel()
         _toast.value = text
@@ -301,9 +306,9 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
         viewModelScope.launch {
             try {
                 engine.start(vm, null)
-                if (wasKilled) showToast("Resumed from last saved state")
+                if (wasKilled) showToast(tr(R.string.toast_resumed))
             } catch (_: NoFreeSlotException) {
-                showToast("Stop a machine first · ${VmService.SLOTS} can run at once")
+                showToast(tr(R.string.toast_no_slot, VmService.SLOTS))
             }
         }
     }
@@ -329,7 +334,7 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
                 MachineFiles.delete(app, id)
             }
             repo.remove(id)
-            showToast("${vm.name} deleted")
+            showToast(tr(R.string.toast_vm_deleted, vm.name))
             done()
         }
     }
@@ -344,32 +349,35 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
                 else -> it.copy(keepAlive = !it.keepAlive)
             }
         }
-        if (status(vm) == VmStatus.Running && key != "keepAlive") showToast("Applies on next restart")
+        if (status(vm) == VmStatus.Running && key != "keepAlive") showToast(tr(R.string.toast_restart_required))
     }
 
     fun takeSnapshot(id: String) {
         val vm = repo.get(id) ?: return
         val time = SimpleDateFormat("HH:mm", Locale.US).format(Date())
         val size = "%.1f GB".format(Locale.US, 1.2 + Catalog.preset(vm.preset).ramGb * 0.3)
-        repo.update(id) { it.copy(snapshots = listOf(Snapshot("Snapshot " + (it.snapshots.size + 1), "Today · $time", size)) + it.snapshots) }
-        showToast("Snapshot saved")
+        repo.update(id) { it.copy(snapshots = listOf(Snapshot(tr(R.string.snapshot_name, it.snapshots.size + 1), tr(R.string.snapshot_time, time), size)) + it.snapshots) }
+        showToast(tr(R.string.toast_snapshot_saved))
     }
 
     fun copyAdb() {
         val cm = app.getSystemService(ClipboardManager::class.java)
         cm.setPrimaryClip(ClipData.newPlainText("adb", "adb connect 127.0.0.1:5556"))
-        showToast("adb connect 127.0.0.1:5556 copied")
+        showToast(tr(R.string.toast_adb_copied))
     }
 
     // ---- Wizard
-    private fun newDraft() = WizardDraft(name = "Machine " + (repo.vms.value.size + 1), preset = app.settings.settings.value.defaultPreset)
+    private fun newDraft() = WizardDraft(
+        name = tr(R.string.wiz_name_default, repo.vms.value.size + 1),
+        preset = app.settings.settings.value.defaultPreset,
+    )
 
     fun setDraftImport(uri: Uri) {
         runCatching { app.contentResolver.takePersistableUriPermission(uri, android.content.Intent.FLAG_GRANT_READ_URI_PERMISSION) }
         val name = app.contentResolver.query(uri, arrayOf(OpenableColumns.DISPLAY_NAME), null, null, null)?.use { c ->
             if (c.moveToFirst()) c.getString(0) else null
         }
-        _draft.update { it.copy(importUri = uri.toString(), importName = name ?: "chosen file") }
+        _draft.update { it.copy(importUri = uri.toString(), importName = name ?: tr(R.string.vm_chosen_file)) }
     }
 
     fun resetWizard() {
@@ -383,7 +391,7 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
     fun createFromDraft(): String {
         val d = _draft.value
         val vm = VmConfig(
-            id = repo.newId(), name = d.name.ifBlank { "Machine" }, engine = d.engine, romId = d.rom,
+            id = repo.newId(), name = d.name.ifBlank { tr(R.string.wiz_name_fallback) }, engine = d.engine, romId = d.rom,
             importUri = d.importUri, preset = d.preset, res = d.res,
             root = d.root, xposed = d.xposed, gms = d.gms || Catalog.rom(d.rom).gms, keepAlive = d.keepAlive, shared = d.shared,
         )
@@ -402,7 +410,7 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
         val place = Catalog.place(p.place)
         val profile = p.copy(lat = place.lat, lng = place.lng)
         repo.update(id) { it.copy(spoof = profile) }
-        showToast("Profile applied · reopen apps to refresh")
+        showToast(tr(R.string.toast_profile_applied))
         // A running machine takes the region and location now; device identity at its next start.
         val vm = repo.get(id) ?: return
         if (status(vm) == VmStatus.Running) viewModelScope.launch { engine.applySpoof(id, profile) }
@@ -415,7 +423,9 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
 
     private suspend fun listShared(): List<SharedFile> = withContext(Dispatchers.IO) {
         val root = SharedFolder.hostDir()
-        val day = SimpleDateFormat("MMM d", Locale.US)
+        val localized = app.appLocalized()
+        val dateLocale = localized.resources.configuration.locales[0]
+        val day = SimpleDateFormat(tr(R.string.shared_date_pattern), dateLocale)
         SharedFolder.hostFiles().sortedByDescending { it.mtimeSec }.take(12).map { e ->
             val ext = e.path.substringAfterLast('.', "").lowercase(Locale.ROOT)
             val icon = when (ext) {
@@ -428,7 +438,11 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
             }
             val ms = e.mtimeSec * 1000
             val diffDays = ((System.currentTimeMillis() - ms) / 86_400_000L)
-            val whenText = when (diffDays) { 0L -> "today"; 1L -> "yesterday"; else -> day.format(Date(ms)) }
+            val whenText = when (diffDays) {
+                0L -> tr(R.string.shared_today)
+                1L -> tr(R.string.shared_yesterday)
+                else -> day.format(Date(ms))
+            }
             SharedFile(icon, e.path, "$size · $whenText")
         }
     }
@@ -466,8 +480,8 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
         viewModelScope.launch {
             engine.installApk(vmId, a.apks).onSuccess {
                 _copied.update { it + key }
-                showToast("${a.name} installed in $vmName")
-            }.onFailure { showToast("Could not install ${a.name}" + reason(it)) }
+                showToast(tr(R.string.toast_app_installed, a.name, vmName))
+            }.onFailure { showToast(tr(R.string.toast_app_install_failed, a.name, reason(it))) }
         }
     }
 
@@ -484,8 +498,8 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
                 out to name.removeSuffix(".apk")
             }
             engine.installApk(vmId, listOf(file))
-                .onSuccess { showToast("$name installed in $vmName") }
-                .onFailure { showToast("Could not install $name" + reason(it)) }
+                .onSuccess { showToast(tr(R.string.toast_app_installed, name, vmName)) }
+                .onFailure { showToast(tr(R.string.toast_app_install_failed, name, reason(it))) }
             withContext(Dispatchers.IO) { file.delete() }
         }
     }

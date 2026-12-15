@@ -17,12 +17,14 @@ import android.view.MotionEvent
 import android.view.Surface
 import androidx.core.app.ServiceCompat
 import androidx.core.os.BundleCompat
+import app.nestbox.R
 import app.nestbox.engine.FakeEngine
 import app.nestbox.engine.VmEngine
 import app.nestbox.engine.VmState
 import app.nestbox.engine.modern.ModernEngine
 import app.nestbox.host.HostInfo
 import app.nestbox.settings.AppSettings
+import app.nestbox.settings.appLocalized
 import app.nestbox.vm.Catalog
 import app.nestbox.vm.VmConfig
 import kotlinx.coroutines.CoroutineScope
@@ -144,7 +146,7 @@ abstract class VmService : Service() {
         Notifications.ensureChannels(this)
         ServiceCompat.startForeground(
             this, NOTIFICATION_BASE + slot,
-            Notifications.machine(this, slot, config.id, config.name, "Starting", javaClass),
+            Notifications.machine(this, slot, config.id, config.name, appLocalized().getString(R.string.status_starting), javaClass),
             ServiceInfo.FOREGROUND_SERVICE_TYPE_SPECIAL_USE,
         )
         if (vm?.id == config.id && (state is VmState.Running || state is VmState.Booting)) return
@@ -179,7 +181,8 @@ abstract class VmService : Service() {
         val nm = getSystemService(android.app.NotificationManager::class.java)
         when (s) {
             is VmState.Running, is VmState.Booting -> {
-                val text = if (s is VmState.Running) "Running" else "Starting"
+                val text = if (s is VmState.Running) appLocalized().getString(R.string.status_running)
+                else appLocalized().getString(R.string.status_starting)
                 nm.notify(NOTIFICATION_BASE + slot, Notifications.machine(this, slot, config.id, config.name, text, javaClass))
             }
             is VmState.Failed -> {
