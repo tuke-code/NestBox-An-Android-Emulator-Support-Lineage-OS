@@ -58,6 +58,7 @@ import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.WindowInsetsControllerCompat
 import androidx.lifecycle.Lifecycle
+import app.nestbox.overlay.ScreenGrab
 import androidx.lifecycle.compose.LifecycleEventEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavHostController
@@ -185,7 +186,7 @@ fun RunScreen(vm: AppViewModel, nav: NavHostController, id: String) {
 
     Box(Modifier.fillMaxSize().background(Color.Black)) {
         if (vm.hasGuestDisplay) {
-            GuestSurface(vm, id, running, onView = { surfaceView = it }, onThreeFingerTap = minimize)
+            GuestSurface(vm, id, running, onView = { surfaceView = it; ScreenGrab.attach(it) }, onThreeFingerTap = minimize)
         }
         if (!running) BootConsole(state, v.res, vm.hasGuestDisplay, onMinimize = minimize)
         if (running && !vm.hasGuestDisplay) DemoScreen(v.res)
