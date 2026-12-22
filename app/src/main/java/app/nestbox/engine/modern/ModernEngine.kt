@@ -1,4 +1,4 @@
-package app.nestbox.engine.modern
+﻿package app.nestbox.engine.modern
 
 import android.content.Context
 import android.view.KeyEvent
@@ -229,12 +229,12 @@ class ModernEngine(
      * the same uid adb uses inside the guest.
      */
     private suspend fun pm(cmd: String, timeoutMs: Long): String {
-        val viaShell = runCatching { sh("nb-runas 2000 $cmd", timeoutMs) }.getOrNull()
+        val viaShell = runCatching { sh("nb-runas 2000 pm $cmd", timeoutMs) }.getOrNull()
         if (viaShell != null) {
             val first = viaShell.lineSequence().firstOrNull().orEmpty()
             if (first != "exit=126" && first != "exit=127") return viaShell
         }
-        return sh(cmd, timeoutMs)
+        return sh("pm $cmd", timeoutMs)
     }
 
     override suspend fun installApk(vmId: String, apks: List<File>): Result<String> = withContext(Dispatchers.IO) {
@@ -254,13 +254,13 @@ class ModernEngine(
                     n
                 }
                 val g = "/data/local/tmp/${stage.name}"
-                val out = if (names.size == 1) pm("install -r -t $g/base.apk", 240_000)
+                val out = if (names.size == 1) pm("install -r -t -S ${apks.first().length()} < $g/base.apk", 240_000)
                 else {
                     val created = pm("install-create -r -t", 30_000)
                     val session = Regex("""\[(\d+)]""").find(created)?.groupValues?.get(1)
                         ?: throw IOException(pmError(created))
                     for (n in names) {
-                        val w = pm("install-write $session $n $g/$n", 180_000)
+                        val w = pm("install-write -S ${apks[names.indexOf(n)].length()} $session $n - < $g/$n", 180_000)
                         if ("Success" !in w) {
                             runCatching { pm("install-abandon $session", 15_000) }
                             throw IOException(pmError(w))
