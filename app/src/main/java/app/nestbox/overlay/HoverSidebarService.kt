@@ -1,12 +1,17 @@
 package app.nestbox.overlay
 
 import android.app.Service
+import android.content.ClipData
+import android.content.ClipboardManager
 import android.content.Context
 import android.content.Intent
+import android.content.pm.PackageManager
 import android.content.pm.ServiceInfo
 import android.content.res.Configuration
 import android.graphics.PixelFormat
+import android.graphics.Bitmap
 import android.graphics.Rect
+import android.graphics.drawable.GradientDrawable
 import android.os.Handler
 import android.os.IBinder
 import android.os.Looper
@@ -17,6 +22,7 @@ import android.view.MotionEvent
 import android.view.ViewConfiguration
 import android.view.WindowManager
 import android.widget.FrameLayout
+import android.widget.TextView
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.animation.core.animateFloatAsState
@@ -49,6 +55,7 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
+import androidx.compose.foundation.text.selection.SelectionContainer
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -70,6 +77,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.input.pointer.PointerEventPass
 import androidx.compose.ui.input.pointer.pointerInput
@@ -81,6 +89,7 @@ import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.core.app.ServiceCompat
+import androidx.core.content.ContextCompat
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleRegistry
 import androidx.lifecycle.ViewModelStore
@@ -110,21 +119,27 @@ import app.nestbox.vm.Health
 import app.nestbox.vm.VmConfig
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
+import kotlinx.coroutines.suspendCancellableCoroutine
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import java.io.File
+import java.io.IOException
+import java.text.SimpleDateFormat
+import java.util.Date
 import java.util.Locale
 import kotlin.math.abs
 import kotlin.math.hypot
+import kotlin.coroutines.resume
 import kotlin.math.roundToInt
 
 private enum class HoverMode { Edge, Expanded }
-private enum class HoverTab(val label: String) { Info("系统"), Apps("应用"), Files("文件") }
+private enum class HoverTab(val label: String) { Info("系统"), Apps("应用"), Files("文件"), Tools("工具") }
 private enum class EdgeDragPhase { None, Vertical, Free, Opened }
 
 /** Lifecycle/SavedState/ViewModelStore owners so Compose can render inside a WindowManager overlay. */
@@ -177,6 +192,9 @@ class HoverSidebarService : Service() {
     private var panelInteractTick by mutableIntStateOf(0)
     private var selectedVmId by mutableStateOf<String?>(null)
     private var runningVms by mutableStateOf<List<VmConfig>>(emptyList())
+    private var hudEnabled by mutableStateOf(false)
+    private var hudView: TextView? = null
+    private var hudJob: Job? = null
 
     override fun onBind(intent: Intent?): IBinder? = null
 
@@ -185,6 +203,7 @@ class HoverSidebarService : Service() {
         wm = getSystemService(WindowManager::class.java)
         dockedRight = prefs.getBoolean(KEY_DOCKED_RIGHT, true)
         barYFraction = prefs.getFloat(KEY_BAR_Y_FRAC, DEFAULT_Y_FRACTION).coerceIn(MIN_Y_FRAC, MAX_Y_FRAC)
+        hudEnabled = prefs.getBoolean(KEY_FPS_HUD, false)
         observeRunningState()
     }
 
@@ -239,7 +258,52 @@ class HoverSidebarService : Service() {
     private fun refreshRunningVms() {
         val active = app.repo.vms.value.filter { app.engine.state(it.id).value == VmState.Running }
         runningVms = active
-        if (active.none { it.id == selectedVmId }) selectedVmId = active.firstOrNull()?.id
+        if (active.none { it.id == selectedVmId }) {
+            selectedVmId = active.firstOrNull()?.id
+            if (hudEnabled) applyHud(selectedVmId)
+        }
+    }
+
+    /** Shows or hides the small FPS chip over everything while the machine is on screen. */
+    private fun applyHud(vmId: String?) {
+        hudJob?.cancel()
+        hudJob = null
+        if (!hudEnabled || vmId == null || !Settings.canDrawOverlays(this)) {
+            hudView?.let { runCatching { wm.removeView(it) } }
+            hudView = null
+            return
+        }
+        if (hudView == null) {
+            val d = resources.displayMetrics.density
+            val tv = TextView(this).apply {
+                text = "FPS —"
+                setTextColor(android.graphics.Color.parseColor("#7BE3A0"))
+                textSize = 11f
+                typeface = android.graphics.Typeface.MONOSPACE
+                setPadding((10 * d).roundToInt(), (4 * d).roundToInt(), (10 * d).roundToInt(), (4 * d).roundToInt())
+                background = GradientDrawable().apply {
+                    cornerRadius = 50f * d
+                    setColor(0xCC111116.toInt())
+                }
+            }
+            val hudLp = WindowManager.LayoutParams(
+                WindowManager.LayoutParams.WRAP_CONTENT,
+                WindowManager.LayoutParams.WRAP_CONTENT,
+                WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY,
+                WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE or WindowManager.LayoutParams.FLAG_NOT_TOUCHABLE or
+                    WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN,
+                PixelFormat.TRANSLUCENT,
+            ).apply {
+                gravity = Gravity.TOP or Gravity.START
+                x = (12 * d).roundToInt()
+                y = (36 * d).roundToInt()
+            }
+            runCatching { wm.addView(tv, hudLp) }
+            hudView = tv
+        }
+        hudJob = scope.launch {
+            app.engine.health(vmId).collect { h -> hudView?.text = if (h.fps > 0) "FPS ${h.fps}" else "FPS —" }
+        }
     }
 
     private fun edgeBoundsPx(): Pair<Int, Int> {
@@ -309,6 +373,10 @@ class HoverSidebarService : Service() {
     }
 
     private fun detachOverlay() {
+        hudJob?.cancel()
+        hudJob = null
+        hudView?.let { runCatching { wm.removeView(it) } }
+        hudView = null
         view?.let { v -> runCatching { wm.removeView(v) } }
         view = null
         owner?.detach()
@@ -719,6 +787,7 @@ class HoverSidebarService : Service() {
                 HoverTab.Info -> InfoPanel(vm, health, onCollapse, onStatus = { statusMsg = it })
                 HoverTab.Apps -> AppsPanel(vm, busy, onBusy = onBusy, onStatus = { statusMsg = it })
                 HoverTab.Files -> FilesPanel(vm, onStatus = { statusMsg = it })
+                HoverTab.Tools -> ToolsPanel(vm, busy, onBusy = onBusy, onStatus = { statusMsg = it }, onInteract = onInteract, onCollapse = onCollapse)
             }
         }
     }
@@ -776,7 +845,24 @@ class HoverSidebarService : Service() {
                     scope.launch { app.engine.stop(vm.id) }
                 }
             }
+            Row(horizontalArrangement = Arrangement.spacedBy(6.dp), modifier = Modifier.fillMaxWidth()) {
+                ActionChip("音量 −", Nb.Surface2, Nb.Text, Modifier.weight(1f)) { key(vm.id, KeyEvent.KEYCODE_VOLUME_DOWN, onStatus) }
+                ActionChip("音量 +", Nb.Surface2, Nb.Text, Modifier.weight(1f)) { key(vm.id, KeyEvent.KEYCODE_VOLUME_UP, onStatus) }
+                ActionChip("电源", Nb.Surface2, Nb.Amber, Modifier.weight(1f)) { key(vm.id, KeyEvent.KEYCODE_POWER, onStatus) }
+            }
         }
+    }
+
+    /** Sends one key tap to the guest (volume keys are mapped by the engine's input layer). */
+    private fun key(vmId: String, keycode: Int, onStatus: (String) -> Unit) {
+        val label = when (keycode) {
+            KeyEvent.KEYCODE_VOLUME_UP -> "音量 +"
+            KeyEvent.KEYCODE_VOLUME_DOWN -> "音量 −"
+            KeyEvent.KEYCODE_POWER -> "电源"
+            else -> "按键"
+        }
+        runCatching { app.engine.sendKey(vmId, keycode) }
+            .onFailure { onStatus("$label 失败：${it.message?.take(40)}") }
     }
 
     @Composable
@@ -876,6 +962,208 @@ class HoverSidebarService : Service() {
         }
     }
 
+    /** Screenshot, clipboard sync, diagnostics and FPS toggle — the in-viewport sidebar's actions. */
+    @Composable
+    private fun ToolsPanel(
+        vm: VmConfig, busy: Boolean, onBusy: (Boolean) -> Unit, onStatus: (String) -> Unit, onInteract: () -> Unit, onCollapse: () -> Unit,
+    ) {
+        val scopeUi = rememberCoroutineScope()
+        var diag by remember { mutableStateOf<String?>(null) }
+        var diagLoading by remember { mutableStateOf(false) }
+        var shotTick by remember { mutableIntStateOf(0) }
+        var shotBusy by remember { mutableStateOf(false) }
+
+        LaunchedEffect(shotTick) {
+            if (shotTick == 0) return@LaunchedEffect
+            shotBusy = true
+            onStatus("正在截取画面…")
+            val stamp = SimpleDateFormat("yyyyMMdd-HHmmss", Locale.US).format(Date())
+            val res = withContext(Dispatchers.IO) { captureGuestScreen(vm.id, stamp) }
+            shotBusy = false
+            onStatus(res.getOrElse { "截图失败：${it.message?.take(90)}" })
+        }
+
+        Column(Modifier.fillMaxWidth().verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            ToolRow("文件投放", "选择手机文件 → 客户机 /sdcard/Download", NbIcons.UploadFile, Nb.Accent, "选择") {
+                startActivity(
+                    Intent(this@HoverSidebarService, FileDropActivity::class.java)
+                        .putExtra(FileDropActivity.EXTRA_VM_ID, vm.id)
+                        .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
+                )
+                onCollapse()
+            }
+            ToolRow("截取画面", "客户机 screencap → PNG", NbIcons.Camera, Nb.Amber, if (shotBusy) "…" else "截图") { shotTick++ }
+            ToolRow("Trinity FPS HUD", if (hudEnabled) "覆盖层可见" else "覆盖层已隐藏", NbIcons.Speed, Nb.Green, if (hudEnabled) "ON" else "OFF") {
+                hudEnabled = !hudEnabled
+                prefs.edit().putBoolean(KEY_FPS_HUD, hudEnabled).apply()
+                applyHud(vm.id)
+                onInteract()
+            }
+            ToolRow("剪贴板同步", "主机 → 客户机 文本", NbIcons.Paste, Nb.Green, "发送") {
+                scopeUi.launch {
+                    val text = (getSystemService(ClipboardManager::class.java)?.primaryClip
+                        ?.takeIf { it.itemCount > 0 }?.getItemAt(0)?.coerceToText(this@HoverSidebarService)?.toString()).orEmpty()
+                    if (text.isBlank()) {
+                        onStatus("主机剪贴板为空")
+                        return@launch
+                    }
+                    onStatus("正在同步剪贴板…")
+                    val err = withContext(Dispatchers.IO) { pushGuestClipboard(vm.id, text) }
+                    onStatus(if (err == null) "剪贴板已发送（${text.length} 字）" else "剪贴板同步失败：$err")
+                }
+            }
+            ToolRow("客户机诊断", "引擎日志与内核日志", NbIcons.Bug, Nb.Accent, if (diagLoading) "…" else "查看") {
+                diagLoading = true
+                onInteract()
+                scopeUi.launch {
+                    val text = withContext(Dispatchers.IO) {
+                        buildString {
+                            appendLine("== Wayondroid diagnostics ==")
+                            app.engine.exec(vm.id, "getprop ro.build.version.release; getprop ro.build.version.sdk; uptime")
+                                .onSuccess { appendLine(it.trim()) }.onFailure { appendLine("shell: ${it.message}") }
+                            appendLine()
+                            appendLine("== Engine logs ==")
+                            appendLine(engineLogs(vm.id))
+                            appendLine()
+                            appendLine("== Guest kernel log (tail) ==")
+                            appendLine(kmsgTail(vm.id))
+                        }
+                    }
+                    diagLoading = false
+                    diag = text
+                }
+            }
+            ToolRow("客户机主屏幕", "返回客户机桌面", NbIcons.Home, Nb.Text2, "主页") {
+                app.engine.sendKey(vm.id, KeyEvent.KEYCODE_HOME)
+            }
+            ToolRow("控制台", "回到 NestBox 主界面", NbIcons.Back, Nb.Red, "返回") {
+                onCollapse()
+                startActivity(
+                    Intent(this@HoverSidebarService, MainActivity::class.java)
+                        .putExtra(Notifications.EXTRA_OPEN_VM, vm.id)
+                        .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_SINGLE_TOP or Intent.FLAG_ACTIVITY_CLEAR_TOP),
+                )
+            }
+        }
+        diag?.let { text ->
+            SelectionContainer {
+                Text(
+                    text, style = mono(Nb.T10_5, 400, Nb.Text2), maxLines = 18,
+                    modifier = Modifier.fillMaxWidth().clip(RoundedCornerShape(Nb.R12)).background(Nb.Surface)
+                        .padding(10.dp).verticalScroll(rememberScrollState()),
+                )
+            }
+            Row(horizontalArrangement = Arrangement.spacedBy(6.dp), modifier = Modifier.fillMaxWidth()) {
+                ActionChip("复制", Nb.Accent, Nb.OnAccent, Modifier.weight(1f)) {
+                    getSystemService(ClipboardManager::class.java)?.setPrimaryClip(ClipData.newPlainText("nestbox-diag", text))
+                    onStatus("已复制诊断信息")
+                }
+                ActionChip("关闭", Nb.Surface2, Nb.Text, Modifier.weight(1f)) { diag = null }
+            }
+        }
+    }
+
+    private fun engineLogs(vmId: String): String {
+        val dir = File(filesDir, "vms/$vmId/guest/rootless/logs")
+        return dir.listFiles().orEmpty().filter { it.isFile && it.length() > 0 }.joinToString("\n\n") { f ->
+            "== ${f.name} ==\n" + runCatching { f.readLines().takeLast(60).joinToString("\n") }.getOrDefault("")
+        }
+    }
+
+    private fun kmsgTail(vmId: String, lines: Int = 120): String {
+        val f = File(filesDir, "vms/$vmId/guest/rootless/rootfs/dev/kmsg")
+        return runCatching {
+            val len = f.length()
+            f.inputStream().use { i ->
+                if (len > 64_000) i.skip(len - 64_000)
+                i.bufferedReader().readLines().takeLast(lines).joinToString("\n")
+            }
+        }.getOrDefault("")
+    }
+
+    /**
+     * Captures the guest display with its own screencap and copies the PNG into
+     * /sdcard/Nestbox/screenshots. The guest's /data is a folder of this app, so no root is needed
+     * to read the result back.
+     */
+    private suspend fun captureGuestScreen(vmId: String, stamp: String): Result<String> = runCatching {
+        val name = "vm-$vmId-$stamp.png"
+        val ext = File(android.os.Environment.getExternalStorageDirectory(), "Nestbox/screenshots")
+        val dst = if (ext.mkdirs() || ext.isDirectory) File(ext, name) else File(filesDir, "screenshots/$name").apply { parentFile?.mkdirs() }
+        // Prefer the live SurfaceView the RunScreen attached: PixelCopy is what the in-view sidebar uses.
+        val view = ScreenGrab.liveView()
+        if (view != null) {
+            val bmp = withContext(Dispatchers.Main) { suspendCancellableCoroutine<Bitmap?> { c ->
+                ScreenGrab.capture(view) { b -> if (c.isActive) c.resume(b) }
+            } }
+            if (bmp != null) {
+                val ok = withContext(Dispatchers.IO) {
+                    runCatching {
+                        dst.outputStream().use { bmp.compress(Bitmap.CompressFormat.PNG, 100, it) }
+                        bmp.recycle()
+                        dst.isFile && dst.length() > 1024
+                    }.getOrDefault(false)
+                }
+                if (ok) return@runCatching dst.absolutePath
+            }
+        }
+        // No visible SurfaceView (app in the background): ask the guest's own screencap instead.
+        val tmp = "nestbox-shot-$stamp.png"
+        val guest = "/data/local/tmp/$tmp"
+        var r = app.engine.exec(vmId, "screencap -p $guest; echo rc=$?; ls -l $guest 2>&1")
+        val src = File(filesDir, "vms/$vmId/guest/rootless/data/local/tmp/$tmp")
+        if (!src.isFile || src.length() < 1024) {
+            r = app.engine.exec(vmId, "nb-runas 2000 screencap -p $guest; echo rc=$?; ls -l $guest 2>&1")
+        }
+        if (!src.isFile || src.length() < 1024) {
+            throw IOException("未生成图片 (${r.getOrNull()?.trim()?.take(200) ?: r.exceptionOrNull()?.message})")
+        }
+        val ok = runCatching {
+            src.copyTo(dst, overwrite = true)
+            runCatching { src.delete() }
+            dst.isFile && dst.length() >= 1024
+        }.getOrDefault(false)
+        if (!ok) throw IOException("保存到 ${dst.absolutePath} 失败")
+        dst.absolutePath
+    }
+
+    /**
+     * Pushes the host clipboard text into the guest: a tiny Java helper (assets/nestbox-clip.jar)
+     * runs under app_process and calls the guest's IClipboard service as the shell package.
+     */
+    private suspend fun pushGuestClipboard(vmId: String, text: String): String? = runCatching {
+        val tmp = File(filesDir, "vms/$vmId/guest/rootless/data/local/tmp").apply { mkdirs() }
+        val jar = File(tmp, "nestbox-clip.jar")
+        assets.open("nestbox-clip.jar").use { i -> jar.outputStream().use { o -> i.copyTo(o) } }
+        File(tmp, "nestbox-clip.txt").writeText(text)
+        val cmd = "CLASSPATH=$tmp/nestbox-clip.jar app_process /system/bin app.nestbox.clip.NestboxClip $tmp/nestbox-clip.txt"
+        val g = "/data/local/tmp"
+        val out = app.engine.exec(vmId, "CLASSPATH=$g/nestbox-clip.jar app_process /system/bin app.nestbox.clip.NestboxClip $g/nestbox-clip.txt")
+        val err = out.exceptionOrNull()?.message
+        val textOut = out.getOrNull().orEmpty()
+        if ("ok" in textOut) null else (err ?: textOut.lineSequence().lastOrNull { it.isNotBlank() } ?: "剪贴板服务未响应").take(120)
+    }.getOrElse { it.message?.take(80) ?: "剪贴板同步失败" }
+
+    @Composable
+    private fun ToolRow(title: String, subtitle: String, icon: ImageVector, accent: Color, trailing: String, onClick: () -> Unit) {
+        Row(
+            Modifier.fillMaxWidth().clip(RoundedCornerShape(Nb.R12)).background(Nb.Surface).clickable(onClick = onClick)
+                .padding(horizontal = 10.dp, vertical = 8.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(10.dp),
+        ) {
+            Box(
+                Modifier.size(32.dp).clip(RoundedCornerShape(50)).background(accent.copy(alpha = 0.18f)),
+                contentAlignment = Alignment.Center,
+            ) { NbIcon(icon, 17.dp, accent) }
+            Column(Modifier.weight(1f)) {
+                Text(title, style = ui(Nb.T12_5, 500), maxLines = 1, overflow = TextOverflow.Ellipsis)
+                Text(subtitle, style = ui(Nb.T10_5, 400, Nb.Text3), maxLines = 1, overflow = TextOverflow.Ellipsis)
+            }
+            Text(trailing, style = mono(Nb.T10_5, 500, Nb.Accent))
+        }
+    }
+
     @Composable
     private fun FileRow(name: String, isDir: Boolean, sizeBytes: Long, busy: Boolean, onClick: () -> Unit) {
         Row(
@@ -933,6 +1221,7 @@ class HoverSidebarService : Service() {
         private const val PREF_NAME = "hover_sidebar"
         private const val KEY_DOCKED_RIGHT = "docked_right"
         private const val KEY_BAR_Y_FRAC = "bar_y_fraction"
+        private const val KEY_FPS_HUD = "fps_hud"
         private const val DEFAULT_Y_FRACTION = 0.34f
         private const val MIN_Y_FRAC = 0.04f
         private const val MAX_Y_FRAC = 0.96f

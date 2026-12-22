@@ -222,10 +222,26 @@ class ModernEngine(
 
     private fun exitOk(out: String) = out.lineSequence().firstOrNull() == "exit=0"
 
+    /**
+     * Runs a package-manager command as the guest's shell user (uid 2000). The helper's own exec
+     * runs as the fake root of the container, and binderd forwards that uid to system_server, so
+     * `pm install` is refused with a SecurityException. nb-runas drops to shell first, which is
+     * the same uid adb uses inside the guest.
+     */
+    private suspend fun pm(cmd: String, timeoutMs: Long): String {
+        val viaShell = runCatching { sh("nb-runas 2000 $cmd", timeoutMs) }.getOrNull()
+        if (viaShell != null) {
+            val first = viaShell.lineSequence().firstOrNull().orEmpty()
+            if (first != "exit=126" && first != "exit=127") return viaShell
+        }
+        return sh(cmd, timeoutMs)
+    }
+
     override suspend fun installApk(vmId: String, apks: List<File>): Result<String> = withContext(Dispatchers.IO) {
         runCatching {
             if (state.value !is VmState.Running) throw IOException("Start the machine first")
             if (apks.isEmpty()) throw IOException("No APK was given")
+            for (apk in apks) if (!apk.isFile) throw IOException("Missing APK: ${apk.name}")
             // The guest's /data is a folder of this app, so the APKs are staged there directly.
             val stage = File(guestDir(vmId), "rootless/data/local/tmp/nestbox-${System.currentTimeMillis()}")
             if (!stage.mkdirs()) throw IOException("Could not stage the APK in the machine")
@@ -238,19 +254,19 @@ class ModernEngine(
                     n
                 }
                 val g = "/data/local/tmp/${stage.name}"
-                val out = if (names.size == 1) sh("pm install -r -t $g/base.apk", 240_000)
+                val out = if (names.size == 1) pm("install -r -t $g/base.apk", 240_000)
                 else {
-                    val created = sh("pm install-create -r -t", 30_000)
+                    val created = pm("install-create -r -t", 30_000)
                     val session = Regex("""\[(\d+)]""").find(created)?.groupValues?.get(1)
                         ?: throw IOException(pmError(created))
                     for (n in names) {
-                        val w = sh("pm install-write $session $n $g/$n", 180_000)
+                        val w = pm("install-write $session $n $g/$n", 180_000)
                         if ("Success" !in w) {
-                            runCatching { sh("pm install-abandon $session", 15_000) }
+                            runCatching { pm("install-abandon $session", 15_000) }
                             throw IOException(pmError(w))
                         }
                     }
-                    sh("pm install-commit $session", 240_000)
+                    pm("install-commit $session", 240_000)
                 }
                 if ("Success" !in out) throw IOException(pmError(out))
                 "Success"
@@ -260,8 +276,12 @@ class ModernEngine(
         }
     }
 
-    private fun pmError(out: String) = out.lineSequence().drop(1).map { it.trim() }.lastOrNull { it.isNotEmpty() }
-        ?: "The package manager refused the app"
+    private fun pmError(out: String): String {
+        val lines = out.lineSequence().map { it.trim() }.filter { it.isNotEmpty() && !it.startsWith("exit=") }.toList()
+        return lines.firstOrNull { it.startsWith("Failure") || it.startsWith("Error:") || it.contains("SecurityException") }
+            ?: lines.lastOrNull { !it.startsWith("at ") && !it.startsWith("java.") && !it.startsWith("Caused by") }
+            ?: "The package manager refused the app"
+    }
 
     override suspend fun applySpoof(vmId: String, spoof: SpoofProfile): Result<Unit> = runCatching {
         val v = vm ?: throw IOException("The machine is not running")
