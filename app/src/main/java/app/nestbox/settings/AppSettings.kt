@@ -46,6 +46,8 @@ data class AppSettings(
     val saveBootLogs: Boolean = true,
     /** Android Go settings, smaller app heaps and fewer cached apps in Modern guests. */
     val lowMemory: Boolean = true,
+    /** Edge-docked floating sidebar with system info, app install and shared files while a machine runs. */
+    val hoverSidebar: Boolean = false,
 )
 
 class SettingsStore(context: Context) {

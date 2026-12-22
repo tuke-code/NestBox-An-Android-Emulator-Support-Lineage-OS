@@ -58,6 +58,11 @@ class MainActivity : ComponentActivity() {
         NestboxTheme { NestboxRoot(vm) }
     }
 
+    override fun onResume() {
+        super.onResume()
+        (application as? NestboxApp)?.syncHover()
+    }
+
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
         handle(intent)

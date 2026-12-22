@@ -118,6 +118,10 @@ fun SettingsScreen(vm: AppViewModel, nav: NavHostController) {
         ),
         SettingsSection(
             "display", stringResource(R.string.section_display), listOf(
+                Item.Switch(
+                    NbIcons.Pip, stringResource(R.string.settings_hover_sidebar),
+                    stringResource(R.string.settings_hover_sidebar_sub), { it.hoverSidebar },
+                ) { it.copy(hoverSidebar = !it.hoverSidebar) },
                 Item.Choice(
                     NbIcons.Touch, stringResource(R.string.settings_nav_buttons),
                     NavButtons.entries.map {

@@ -43,6 +43,9 @@ interface VmEngine {
     suspend fun applySpoof(vmId: String, spoof: SpoofProfile): Result<Unit> = Result.success(Unit)
     /** Brings the shared folder up to date (the engine shares it live, so nothing to copy). */
     suspend fun syncShared(vmId: String): Result<Unit> = Result.success(Unit)
+    /** Runs a shell command line in the running guest as root. Returns the command output. */
+    suspend fun exec(vmId: String, cmd: String): Result<String> =
+        Result.failure(IllegalStateException("Shell is not available on this engine"))
     /**
      * Reconnects to a machine that was running when the app last closed.
      * Returns false and reports [VmState.Killed] if the system stopped it meanwhile.

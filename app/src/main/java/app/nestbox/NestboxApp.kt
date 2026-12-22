@@ -4,11 +4,17 @@ import android.app.Application
 import app.nestbox.engine.ServiceEngine
 import app.nestbox.engine.VmEngine
 import app.nestbox.host.HostInfo
+import app.nestbox.overlay.HoverSidebarService
 import app.nestbox.service.Notifications
 import app.nestbox.settings.SettingsStore
 import app.nestbox.settings.SetupStore
 import app.nestbox.vm.VmRepository
+import app.nestbox.engine.VmState
 import app.nestbox.xiaomi.SetupChecks
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.launch
 
 /**
  * Manual wiring; the app is small enough not to need Hilt.
@@ -23,6 +29,8 @@ class NestboxApp : Application() {
     lateinit var checks: SetupChecks
 
     val isUiProcess: Boolean get() = getProcessName() == packageName
+    private val appScope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
+    private var hoverWatcherStarted = false
 
     override fun onCreate() {
         super.onCreate()
@@ -35,5 +43,27 @@ class NestboxApp : Application() {
         checks = SetupChecks(this)
         // Each machine runs in its own VmService process with the container engine.
         engine = ServiceEngine(this) { settings.settings.value }
+        appScope.launch { settings.settings.collect { syncHover() } }
+        appScope.launch {
+            repo.vms.collect { list ->
+                list.forEach { vm ->
+                    if (vm.id !in hoverWatched) {
+                        hoverWatched += vm.id
+                        appScope.launch { engine.state(vm.id).collect { syncHover() } }
+                    }
+                }
+                syncHover()
+            }
+        }
+    }
+
+    private val hoverWatched = mutableSetOf<String>()
+
+    /** Starts/stops the floating sidebar as the setting or a machine's running state changes. */
+    fun syncHover() {
+        if (!isUiProcess) return
+        val enabled = settings.settings.value.hoverSidebar
+        val running = repo.vms.value.firstOrNull { engine.state(it.id).value == VmState.Running }
+        HoverSidebarService.sync(this, enabled, running?.name)
     }
 }

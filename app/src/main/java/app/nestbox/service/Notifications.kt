@@ -37,6 +37,26 @@ object Notifications {
         )
     }
 
+    /** Ongoing notification while the floating hover sidebar is shown. */
+    fun hover(context: Context, vmName: String): android.app.Notification {
+        val localized = context.appLocalized()
+        val open = PendingIntent.getActivity(
+            context, 99,
+            Intent(context, MainActivity::class.java)
+                .addFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP or Intent.FLAG_ACTIVITY_CLEAR_TOP),
+            PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
+        )
+        return NotificationCompat.Builder(localized, CHANNEL_MACHINES)
+            .setSmallIcon(R.drawable.ic_stat_nestbox)
+            .setContentTitle(localized.getString(R.string.hover_notification_title))
+            .setContentText(localized.getString(R.string.hover_notification_text, vmName))
+            .setOngoing(true)
+            .setOnlyAlertOnce(true)
+            .setCategory(NotificationCompat.CATEGORY_SERVICE)
+            .setContentIntent(open)
+            .build()
+    }
+
     /** Ongoing "Main · Running · Stop" notification for one machine. */
     fun machine(context: Context, slot: Int, vmId: String, name: String, status: String, serviceClass: Class<*>): android.app.Notification {
         val localized = context.appLocalized()
