@@ -34,6 +34,7 @@ import app.nestbox.settings.AppSettings
 import app.nestbox.settings.appLocalized
 import app.nestbox.settings.appString
 import app.nestbox.vm.Catalog
+import android.content.Context
 import app.nestbox.vm.Snapshot
 import app.nestbox.vm.SpoofProfile
 import app.nestbox.vm.VmConfig
@@ -189,6 +190,29 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
 
     fun health(id: String) = engine.health(id)
 
+    /** Runs a shell command in the running guest (used by the in-viewport sidebar diagnostics). */
+    suspend fun shell(id: String, cmd: String): Result<String> = engine.exec(id, cmd)
+
+    /** Reads the tail of the guest kernel log (diagnostics dialog). */
+    fun guestKmsgTail(id: String, lines: Int = 120): String {
+        val f = File(app.filesDir, "vms/$id/guest/rootless/rootfs/dev/kmsg")
+        return runCatching {
+            val len = f.length()
+            f.inputStream().use { i ->
+                if (len > 64_000) i.skip(len - 64_000)
+                i.bufferedReader().readLines().takeLast(lines).joinToString("\n")
+            }
+        }.getOrDefault("")
+    }
+
+    /** Reads the engine logs directory listing (diagnostics dialog). */
+    fun guestEngineLogs(id: String): String {
+        val dir = File(app.filesDir, "vms/$id/guest/rootless/logs")
+        return dir.listFiles().orEmpty().filter { it.isFile && it.length() > 0 }.joinToString("\n\n") { f ->
+            "== ${f.name} ==\n" + runCatching { f.readLines().takeLast(60).joinToString("\n") }.getOrDefault("")
+        }
+    }
+
     /** Real engines draw into a SurfaceView; the demo engine (emulators) has no guest display. */
     val hasGuestDisplay: Boolean get() = HostInfo.realEngines
 
@@ -289,7 +313,15 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
     }
 
     // ---- Settings
-    fun updateSettings(change: (AppSettings) -> AppSettings) = app.settings.update(change)
+    fun updateSettings(change: (AppSettings) -> AppSettings) {
+        val before = app.settings.settings.value
+        val after = change(before)
+        app.settings.update { after }
+        if (after.hoverSidebar && !before.hoverSidebar && !android.provider.Settings.canDrawOverlays(app)) {
+            showToast(app.appString(R.string.sidebar_toast_overlay))
+            XiaomiIntents.popup(app)
+        }
+    }
 
     // ---- Machines
     fun start(id: String) {
@@ -503,4 +535,21 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
             withContext(Dispatchers.IO) { file.delete() }
         }
     }
+}
+
+/** Host launcher apps, shared with the floating sidebar service. */
+fun hostApps(context: Context): List<HostApp> {
+    val pm = context.packageManager
+    val launcher = Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_LAUNCHER)
+    return pm.queryIntentActivities(launcher, 0).map { it.activityInfo.applicationInfo }
+        .distinctBy { it.packageName }
+        .filter { it.packageName != context.packageName && it.flags and ApplicationInfo.FLAG_SYSTEM == 0 }
+        .map { ai ->
+            val files = listOf(ai.sourceDir) + ai.splitSourceDirs.orEmpty()
+            HostApp(
+                ai.packageName, pm.getApplicationLabel(ai).toString(), files.sumOf { File(it).length() },
+                files.map { File(it) }, runCatching { pm.getApplicationIcon(ai).toBitmap(96, 96) }.getOrNull(),
+            )
+        }
+        .sortedBy { it.name.lowercase() }
 }

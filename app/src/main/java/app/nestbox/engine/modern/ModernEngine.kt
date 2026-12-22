@@ -451,6 +451,8 @@ class ModernEngine(
         h.send("agent_send", vmId, "key $keycode 0")
     }
 
+    override suspend fun exec(vmId: String, cmd: String): Result<String> = runCatching { sh(cmd, 20_000) }
+
     override suspend fun stop(vmId: String) {
         watchdog?.cancel()
         locationJob?.cancel()
@@ -472,9 +474,21 @@ class ModernEngine(
     override fun state(vmId: String): StateFlow<VmState> = state
 
     override fun health(vmId: String): Flow<Health> = flow {
+        var lastFrames = -1L
+        var lastAt = 0L
         while (true) {
             val ram = ProcUtil.pssBytes(ProcUtil.descendants(android.os.Process.myPid()) + android.os.Process.myPid())
-            emit(Health(fps = -1, tempC = host.tempC(), ramBytes = ram, throttled = false))
+            var fps = -1
+            val handle = display
+            if (handle != 0L && VineRuntime.isLoaded) {
+                val info = runCatching { VineRuntime.displayInfo(handle) }.getOrNull()
+                val drawn = info?.getOrNull(5) ?: -1L
+                val now = System.currentTimeMillis()
+                if (lastFrames >= 0 && now > lastAt) fps = ((drawn - lastFrames) * 1000 / (now - lastAt)).toInt().coerceAtLeast(0)
+                lastFrames = drawn
+                lastAt = now
+            }
+            emit(Health(fps = fps, tempC = host.tempC(), ramBytes = ram, throttled = false))
             delay(3000)
         }
     }

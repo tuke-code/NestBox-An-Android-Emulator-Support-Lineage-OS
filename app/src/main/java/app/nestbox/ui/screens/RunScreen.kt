@@ -2,7 +2,10 @@ package app.nestbox.ui.screens
 
 import android.annotation.SuppressLint
 import android.app.Activity
+import android.content.ClipData
+import android.content.ClipboardManager
 import android.graphics.Bitmap
+import android.os.Environment
 import android.os.Handler
 import android.os.Looper
 import android.view.KeyEvent
@@ -34,8 +37,10 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -60,6 +65,7 @@ import app.nestbox.R
 import app.nestbox.engine.VmState
 import app.nestbox.settings.NavButtons
 import app.nestbox.ui.AppViewModel
+import app.nestbox.ui.Routes
 import app.nestbox.ui.components.Bar
 import app.nestbox.ui.components.NbIcon
 import app.nestbox.ui.components.NbIcons
@@ -67,7 +73,14 @@ import app.nestbox.ui.theme.Nb
 import app.nestbox.ui.theme.mono
 import app.nestbox.ui.theme.ui
 import app.nestbox.ui.toDetail
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
+import java.io.File
+import java.text.SimpleDateFormat
+import java.util.Date
+import java.util.Locale
 
 /**
  * The machine in full screen, like VMOS: the guest fills the phone, with no Nestbox controls on top.
@@ -114,6 +127,62 @@ fun RunScreen(vm: AppViewModel, nav: NavHostController, id: String) {
         if (running && vm.firstFullScreen()) vm.showToast(threeFingerHint)
     }
 
+    // Smart sidebar (ConcordeOS/VOS style): an edge handle opens a drawer with quick actions.
+    var sidebarOpen by remember { mutableStateOf(false) }
+    var fpsHud by remember { mutableStateOf(false) }
+    var showDiag by remember { mutableStateOf(false) }
+    var diagLoading by remember { mutableStateOf(false) }
+    var diagText by remember { mutableStateOf("") }
+    var diagTick by remember { mutableIntStateOf(0) }
+    val scope = rememberCoroutineScope()
+    var fps by remember { mutableIntStateOf(-1) }
+    LaunchedEffect(running, id) {
+        if (!running) { fps = -1; return@LaunchedEffect }
+        vm.health(id).collect { fps = it.fps }
+    }
+    LaunchedEffect(showDiag, diagTick) {
+        if (!showDiag) return@LaunchedEffect
+        diagLoading = true
+        diagText = withContext(Dispatchers.IO) {
+            buildString {
+                appendLine("== Wayondroid diagnostics ==")
+                vm.shell(id, "getprop ro.build.version.release; getprop ro.build.version.sdk; uptime").onSuccess { appendLine(it.trim()) }
+                    .onFailure { appendLine("shell: ${it.message}") }
+                appendLine()
+                appendLine("== Engine logs ==")
+                appendLine(vm.guestEngineLogs(id))
+                appendLine()
+                appendLine("== Guest kernel log (tail) ==")
+                appendLine(vm.guestKmsgTail(id))
+            }
+        }
+        diagLoading = false
+    }
+    val shotSaved = stringResource(R.string.sidebar_toast_saved, "/sdcard/Nestbox")
+    val shotFailed = stringResource(R.string.sidebar_toast_failed)
+    val takeScreenshot = screenshot@{
+        val view = surfaceView ?: return@screenshot
+        if (view.width <= 0 || view.height <= 0 || !view.holder.surface.isValid) { vm.showToast(shotFailed); return@screenshot }
+        val bmp = Bitmap.createBitmap(view.width, view.height, Bitmap.Config.ARGB_8888)
+        runCatching {
+            PixelCopy.request(view, bmp, { r ->
+                if (r != PixelCopy.SUCCESS) { vm.showToast(shotFailed); return@request }
+                scope.launch {
+                    val path = withContext(Dispatchers.IO) {
+                        runCatching {
+                            val stamp = SimpleDateFormat("yyyyMMdd-HHmmss", Locale.US).format(Date())
+                            val dir = File(Environment.getExternalStorageDirectory(), "Nestbox/screenshots").apply { mkdirs() }
+                            val f = File(dir, "vm-$id-$stamp.png")
+                            f.outputStream().use { bmp.compress(Bitmap.CompressFormat.PNG, 100, it) }
+                            f.absolutePath
+                        }.getOrNull()
+                    }
+                    vm.showToast(if (path != null) shotSaved else shotFailed)
+                }
+            }, Handler(Looper.getMainLooper()))
+        }.onFailure { vm.showToast(shotFailed) }
+    }
+
     Box(Modifier.fillMaxSize().background(Color.Black)) {
         if (vm.hasGuestDisplay) {
             GuestSurface(vm, id, running, onView = { surfaceView = it }, onThreeFingerTap = minimize)
@@ -125,6 +194,37 @@ fun RunScreen(vm: AppViewModel, nav: NavHostController, id: String) {
                 GuestNavBar(settings.navButtons) { vm.sendKey(id, it) }
             }
         }
+        if (running) {
+            if (fpsHud) FpsHudOverlay(fps)
+            // The floating VOS-style sidebar already has an edge handle when enabled; avoid two handles.
+            val floatingHandle = settings.hoverSidebar && android.provider.Settings.canDrawOverlays(LocalContext.current)
+            SmartSidebarHandle(visible = !sidebarOpen && !floatingHandle) { sidebarOpen = true }
+            SmartSidebarDrawer(
+                visible = sidebarOpen,
+                fpsHud = fpsHud,
+                onClose = { sidebarOpen = false },
+                onScreenshot = takeScreenshot,
+                onToggleFps = { fpsHud = !fpsHud },
+                onHome = { vm.sendKey(id, KeyEvent.KEYCODE_HOME) },
+                onDiagnostics = { showDiag = true; diagTick++ },
+                onExit = { sidebarOpen = false; minimize() },
+                onSharedFolder = { sidebarOpen = false; nav.navigate(Routes.transfer(id)) },
+            )
+        }
+    }
+
+    val diagContext = LocalContext.current
+    if (showDiag) {
+        GuestDiagnosticsDialog(
+            text = diagText,
+            loading = diagLoading,
+            onDismiss = { showDiag = false },
+            onCopy = {
+                val cm = diagContext.getSystemService(ClipboardManager::class.java)
+                cm?.setPrimaryClip(ClipData.newPlainText("nestbox-diag", diagText))
+                vm.showToast("已复制诊断信息")
+            },
+        )
     }
 }
 

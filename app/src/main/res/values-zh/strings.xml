@@ -299,4 +299,31 @@
     <string name="pair_connect_failed">无法连接。请保持无线调试开启后重试。</string>
     <string name="pair_blocked">HyperOS 阻止了此更改。请在开发者选项中开启“USB 调试（安全设置）”，然后重试。</string>
     <string name="pair_not_changed">设置未更改：%1$s</string>
+    <!-- Smart sidebar (viewport + floating) -->
+    <string name="hover_notification_title">悬浮侧边栏已开启</string>
+    <string name="hover_notification_text">%1$s 正在运行</string>
+    <string name="settings_hover_sidebar">悬浮侧边栏</string>
+    <string name="settings_hover_sidebar_sub">虚拟机运行时在屏幕边缘显示 VOS 风格悬浮把手，可查看系统信息、安装应用、复制共享文件（需要悬浮窗权限）</string>
+    <string name="sidebar_title">智能侧边栏</string>
+    <string name="sidebar_close">关闭侧边栏</string>
+    <string name="sidebar_action_screenshot">截取画面</string>
+    <string name="sidebar_action_screenshot_sub">保存当前画面为 PNG</string>
+    <string name="sidebar_action_fps">Trinity FPS HUD</string>
+    <string name="sidebar_action_fps_sub">切换帧率覆盖层</string>
+    <string name="sidebar_action_diag">客户机诊断</string>
+    <string name="sidebar_action_diag_sub">Wayondroid 诊断与日志</string>
+    <string name="sidebar_action_home">客户机主屏幕</string>
+    <string name="sidebar_action_home_sub">回到虚拟机主屏幕</string>
+    <string name="sidebar_action_back">控制台</string>
+    <string name="sidebar_action_back_sub">退出实时画面</string>
+    <string name="sidebar_action_files">共享文件夹</string>
+    <string name="sidebar_action_files_sub">/sdcard/Nestbox ↔ /sdcard/Host</string>
+    <string name="sidebar_toast_saved">截图已保存到 %1$s</string>
+    <string name="sidebar_toast_failed">截图失败</string>
+    <string name="sidebar_toast_overlay">请允许 Nestbox 显示在其他应用上层以使用悬浮侧边栏</string>
+    <string name="diag_title">客户机诊断</string>
+    <string name="diag_copy">复制</string>
+    <string name="diag_close">关闭</string>
+    <string name="diag_loading">正在读取诊断信息…</string>
+    <string name="diag_empty">暂无诊断信息</string>
 </resources>

@@ -299,4 +299,31 @@
     <string name="pair_connect_failed">Could not connect. Keep Wireless debugging on and try again.</string>
     <string name="pair_blocked">HyperOS blocked the change. Turn on "USB debugging (Security settings)" in Developer options, then try again.</string>
     <string name="pair_not_changed">The setting did not change: %1$s</string>
+    <!-- Smart sidebar (viewport + floating) -->
+    <string name="hover_notification_title">Floating sidebar active</string>
+    <string name="hover_notification_text">%1$s is running</string>
+    <string name="settings_hover_sidebar">Floating sidebar</string>
+    <string name="settings_hover_sidebar_sub">Show a VOS-style edge sidebar handle with system info, app install and shared files while a machine runs. Needs the overlay permission</string>
+    <string name="sidebar_title">Smart Sidebar</string>
+    <string name="sidebar_close">Close sidebar</string>
+    <string name="sidebar_action_screenshot">Screenshot</string>
+    <string name="sidebar_action_screenshot_sub">Save the current frame as PNG</string>
+    <string name="sidebar_action_fps">Trinity FPS HUD</string>
+    <string name="sidebar_action_fps_sub">Toggle the FPS overlay</string>
+    <string name="sidebar_action_diag">Guest diagnostics</string>
+    <string name="sidebar_action_diag_sub">Wayondroid diagnostics and logs</string>
+    <string name="sidebar_action_home">Guest home</string>
+    <string name="sidebar_action_home_sub">Go to the guest home screen</string>
+    <string name="sidebar_action_back">Control deck</string>
+    <string name="sidebar_action_back_sub">Exit the live viewport</string>
+    <string name="sidebar_action_files">Shared folder</string>
+    <string name="sidebar_action_files_sub">/sdcard/Nestbox ↔ /sdcard/Host</string>
+    <string name="sidebar_toast_saved">Screenshot saved to %1$s</string>
+    <string name="sidebar_toast_failed">Screenshot failed</string>
+    <string name="sidebar_toast_overlay">Allow Nestbox to display over other apps to use the floating sidebar</string>
+    <string name="diag_title">Guest diagnostics</string>
+    <string name="diag_copy">Copy</string>
+    <string name="diag_close">Close</string>
+    <string name="diag_loading">Loading diagnostics…</string>
+    <string name="diag_empty">No diagnostics available yet</string>
 </resources>

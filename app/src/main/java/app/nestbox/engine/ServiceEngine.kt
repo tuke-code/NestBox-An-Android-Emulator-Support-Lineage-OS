@@ -256,6 +256,9 @@ class ServiceEngine(private val context: Context, private val settings: () -> Ap
 
     override suspend fun syncShared(vmId: String): Result<Unit> = request(vmId, VmProtocol.OP_SYNC, 300_000) { }.map { }
 
+    override suspend fun exec(vmId: String, cmd: String): Result<String> =
+        request(vmId, VmProtocol.OP_EXEC, 30_000) { putString("cmd", cmd) }
+
     override suspend fun reconnect(vm: VmConfig): Boolean {
         val hb = Heartbeat.read(context, vm.id)
         val slot = slots.slotOf(vm.id) ?: hb?.slot

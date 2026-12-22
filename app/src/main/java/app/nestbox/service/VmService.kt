@@ -106,6 +106,7 @@ abstract class VmService : Service() {
                         ""
                     }
                 op == VmProtocol.OP_SYNC -> e.syncShared(id).map { "" }
+                op == VmProtocol.OP_EXEC -> e.exec(id, data.getString("cmd").orEmpty())
                 else -> Result.failure(IllegalArgumentException("Unknown request $op"))
             }
             val reply = android.os.Bundle().apply {
