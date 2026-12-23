@@ -56,6 +56,7 @@ import androidx.compose.ui.viewinterop.AndroidView
 import androidx.lifecycle.Lifecycle
 import app.nestbox.overlay.ScreenGrab
 import app.nestbox.overlay.GuestSession
+import app.nestbox.overlay.FpsHud
 import androidx.lifecycle.compose.LifecycleEventEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavHostController
@@ -65,12 +66,15 @@ import app.nestbox.settings.NavButtons
 import app.nestbox.ui.AppViewModel
 import app.nestbox.ui.Routes
 import app.nestbox.ui.components.Bar
+import app.nestbox.ui.components.FpsHudChip
 import app.nestbox.ui.components.NbIcon
 import app.nestbox.ui.components.NbIcons
+import app.nestbox.ui.components.PillButton
 import app.nestbox.ui.theme.Nb
 import app.nestbox.ui.theme.mono
 import app.nestbox.ui.theme.ui
 import app.nestbox.ui.toDetail
+import app.nestbox.xiaomi.XiaomiIntents
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
@@ -95,6 +99,9 @@ fun RunScreen(vm: AppViewModel, nav: NavHostController, id: String) {
     val running = state == VmState.Running
     var surfaceView by remember { mutableStateOf<SurfaceView?>(null) }
     var leaving by remember { mutableStateOf(false) }
+    val context = LocalContext.current
+    var overlayAllowed by remember { mutableStateOf(android.provider.Settings.canDrawOverlays(context)) }
+    var fpsHud by remember { mutableStateOf(FpsHud.isEnabled(context)) }
 
     // Minimize: keep the last frame for the machine card, then show the card.
     val minimize = minimize@{
@@ -126,6 +133,8 @@ fun RunScreen(vm: AppViewModel, nav: NavHostController, id: String) {
     }
     LifecycleEventEffect(Lifecycle.Event.ON_RESUME) {
         vm.setVisible(id, true)
+        overlayAllowed = android.provider.Settings.canDrawOverlays(context)
+        fpsHud = FpsHud.isEnabled(context)
     }
     // Leaving the app (home, recents) minimizes too, so coming back shows the card.
     LifecycleEventEffect(Lifecycle.Event.ON_PAUSE) { if (running) minimize() }
@@ -139,7 +148,7 @@ fun RunScreen(vm: AppViewModel, nav: NavHostController, id: String) {
 
     // Smart sidebar (ConcordeOS/VOS style): an edge handle opens a drawer with quick actions.
     var sidebarOpen by remember { mutableStateOf(false) }
-    var fpsHud by remember { mutableStateOf(false) }
+    var cpuPercent by remember { mutableIntStateOf(-1) }
     var showDiag by remember { mutableStateOf(false) }
     var diagLoading by remember { mutableStateOf(false) }
     var diagText by remember { mutableStateOf("") }
@@ -149,6 +158,18 @@ fun RunScreen(vm: AppViewModel, nav: NavHostController, id: String) {
     LaunchedEffect(running, id) {
         if (!running) { fps = -1; return@LaunchedEffect }
         vm.health(id).collect { fps = it.fps }
+    }
+    LaunchedEffect(running, id) {
+        if (!running) { cpuPercent = -1; return@LaunchedEffect }
+        val sampler = FpsHud.CpuSampler()
+        while (true) {
+            val pct = withContext(Dispatchers.IO) { sampler.sample(FpsHud.machinePid(context, id)) }
+            if (pct >= 0) cpuPercent = pct.coerceIn(0, 999)
+            delay(2000)
+        }
+    }
+    LaunchedEffect(sidebarOpen) {
+        if (sidebarOpen) fpsHud = FpsHud.isEnabled(context)
     }
     LaunchedEffect(showDiag, diagTick) {
         if (!showDiag) return@LaunchedEffect
@@ -205,16 +226,46 @@ fun RunScreen(vm: AppViewModel, nav: NavHostController, id: String) {
             }
         }
         if (running) {
-            if (fpsHud) FpsHudOverlay(fps)
             // The floating VOS-style sidebar already has an edge handle when enabled; avoid two handles.
-            val floatingHandle = settings.hoverSidebar && android.provider.Settings.canDrawOverlays(LocalContext.current)
+            val floatingHandle = settings.hoverSidebar && overlayAllowed
+            // While the floating sidebar service runs it draws the Trinity HUD itself as a window
+            // overlay; draw the same chip in-viewport only when that service is not active.
+            if (fpsHud && !floatingHandle) {
+                Box(Modifier.align(Alignment.TopStart).systemBarsPadding().padding(start = 12.dp, top = 8.dp)) {
+                    FpsHudChip(fps, cpuPercent)
+                }
+            }
+            if (settings.hoverSidebar && !floatingHandle) {
+                // The setting is on but the overlay permission was revoked (or never granted after a
+                // reinstall). Without it the service cannot start and only the old in-viewport sidebar
+                // appears, so make the missing permission visible instead of silently degrading.
+                Row(
+                    Modifier.align(Alignment.BottomCenter).systemBarsPadding().padding(start = 12.dp, end = 12.dp, bottom = 24.dp)
+                        .fillMaxWidth().clip(RoundedCornerShape(20.dp)).background(Nb.BannerBg).padding(12.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(10.dp),
+                ) {
+                    NbIcon(NbIcons.Warning, 20.dp, Nb.BannerFg)
+                    Text(
+                        stringResource(R.string.sidebar_permission_banner),
+                        style = ui(Nb.T12, 400, Nb.BannerSub),
+                        modifier = Modifier.weight(1f),
+                    )
+                    PillButton(stringResource(R.string.sidebar_permission_grant), Nb.BannerFg, Nb.BannerOnFg) {
+                        XiaomiIntents.popup(context)
+                    }
+                }
+            }
             SmartSidebarHandle(visible = !sidebarOpen && !floatingHandle) { sidebarOpen = true }
             SmartSidebarDrawer(
                 visible = sidebarOpen,
                 fpsHud = fpsHud,
                 onClose = { sidebarOpen = false },
                 onScreenshot = takeScreenshot,
-                onToggleFps = { fpsHud = !fpsHud },
+                onToggleFps = {
+                    fpsHud = !fpsHud
+                    FpsHud.setEnabled(context, fpsHud)
+                },
                 onHome = { vm.sendKey(id, KeyEvent.KEYCODE_HOME) },
                 onDiagnostics = { showDiag = true; diagTick++ },
                 onExit = { sidebarOpen = false; minimize() },

@@ -321,6 +321,8 @@
     <string name="sidebar_toast_saved">截图已保存到 %1$s</string>
     <string name="sidebar_toast_failed">截图失败</string>
     <string name="sidebar_toast_overlay">请允许 Nestbox 显示在其他应用上层以使用悬浮侧边栏</string>
+    <string name="sidebar_permission_banner">悬浮侧边栏需要“显示在其他应用上层”权限，否则显示的是旧版侧边栏。</string>
+    <string name="sidebar_permission_grant">去授权</string>
     <string name="diag_title">客户机诊断</string>
     <string name="diag_copy">复制</string>
     <string name="diag_close">关闭</string>
