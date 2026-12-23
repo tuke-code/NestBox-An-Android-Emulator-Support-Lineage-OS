@@ -23,6 +23,9 @@ BIN="$NDK/toolchains/llvm/prebuilt/windows-x86_64/bin"
 PY="$(command -v python3 || command -v python)"
 
 "$PY" -I "$HERE/patch_helper.py" "$SRC/rootless"
+# Device mapping microphone modes (host | simulated | off): the pulse server reads
+# run/pulse/mic.mode for every record stream. Keep this file as the source of truth.
+cp -f "$HERE/pulse-hw/aaudio_backend.cpp" "$SRC/audio/pulse/aaudio_backend.cpp"
 "$CMAKE" -S "$SRC" -B "$OUT" -G Ninja -DCMAKE_MAKE_PROGRAM="$NINJA" \
   -DCMAKE_TOOLCHAIN_FILE="$NDK/build/cmake/android.toolchain.cmake" \
   -DANDROID_ABI=arm64-v8a -DANDROID_PLATFORM=android-26 -DANDROID_STL=c++_static \
@@ -30,6 +33,9 @@ PY="$(command -v python3 || command -v python)"
 "$CMAKE" --build "$OUT" --target vine_helper
 "$BIN/llvm-strip" -o "$JNI/libvine_helper.so" "$OUT/libvine_helper.so"
 echo "staged $(stat -c %s "$JNI/libvine_helper.so") bytes at jniLibs/arm64-v8a/libvine_helper.so"
+"$CMAKE" --build "$OUT" --target vine_pulse
+"$BIN/llvm-strip" -o "$JNI/libvine_pulse.so" "$OUT/libvine_pulse.so"
+echo "staged $(stat -c %s "$JNI/libvine_pulse.so") bytes at jniLibs/arm64-v8a/libvine_pulse.so"
 "$BIN/clang" --target=aarch64-linux-android29 -O2 -fPIE -pie -Wall -o "$OUT/nbsu" "$HERE/nbsu.c"
 "$BIN/llvm-strip" -o "$JNI/libnbsu.so" "$OUT/nbsu"
 echo "staged $(stat -c %s "$JNI/libnbsu.so") bytes at jniLibs/arm64-v8a/libnbsu.so"

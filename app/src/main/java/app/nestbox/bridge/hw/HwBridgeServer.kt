@@ -86,9 +86,7 @@ class HwBridgeServer(
         val spoof = cur.spoof
         if (hw.locationMode == "off") return null
         if (hw.locationMode == "spoof" || (hw.locationMode == "auto" && spoof.lat != null && spoof.lng != null)) {
-            val lat = spoof.lat ?: return null
-            val lng = spoof.lng ?: return null
-            return lat to lng
+            return hw.gpsLat to hw.gpsLng
         }
         return gnss.hostCoordinates()
     }
@@ -318,6 +316,28 @@ class HwBridgeServer(
                 buildJsonObject {
                     put("enabled", (cur.hardware.bluetoothMode != "off"))
                     put("name", cur.hardware.bluetoothName)
+                    if (cur.hardware.bluetoothMode == "simulated") {
+                        // Virtual scan identity list from the device mapping page.
+                        put("devices", buildJsonArray {
+                            for (line in cur.hardware.bluetoothVirtualText.lineSequence()) {
+                                val t = line.trim()
+                                if (t.isEmpty()) continue
+                                val fields = HashMap<String, String>()
+                                for (part in t.split(';')) {
+                                    val i = part.indexOf('=')
+                                    if (i > 0) fields[part.substring(0, i).trim().lowercase()] = part.substring(i + 1).trim()
+                                }
+                                val name = fields["name"] ?: continue
+                                add(buildJsonObject {
+                                    put("name", name)
+                                    put("address", fields["address"] ?: "02:41:4E:44:56:42")
+                                    put("kind", (fields["kind"] ?: "DUAL").uppercase())
+                                    put("rssi", fields["rssi"]?.toIntOrNull() ?: -42)
+                                    put("class", fields["class"] ?: "0x240404")
+                                })
+                            }
+                        })
+                    }
                 }.toString(),
             )
         }

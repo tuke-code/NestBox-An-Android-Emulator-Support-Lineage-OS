@@ -66,6 +66,7 @@ class ModernEngine(
     private var hwBridge: HwBridgeServer? = null
     private var batteryJob: Job? = null
     private var wifiSyncJob: Job? = null
+    private var vibrateJob: Job? = null
 
     private fun guestDir(id: String) = File(base, "$id/guest")
 
@@ -174,6 +175,8 @@ class ModernEngine(
                 },
             ).also { it.start() }
             GuestProps.writeOverlay(guestDir(vm.id), rom, settings.lowMemory, vm, context.applicationInfo.nativeLibraryDir, context.assets)
+            // The pulse server reads this when a record stream opens (host | simulated | off).
+            runCatching { File(guestDir(vm.id), "rootless/run/pulse/mic.mode").apply { parentFile?.mkdirs() }.writeText(vm.hardware.micMode) }
             if (vm.root) line("[nestbox] root on (su)", 0.46f)
             if (vm.shared) line("[nestbox] shared folder: /sdcard/Nestbox ↔ /sdcard/Host", 0.46f)
             if (settings.lowMemory) line("[nestbox] low memory mode on", 0.46f)
@@ -236,6 +239,54 @@ class ModernEngine(
         vm?.let { applyNetworkTransport(it) }
         startBatterySync()
         vm?.let { applyHardwareRuntime(it.hardware) }
+        startVibrateSync()
+    }
+
+    /**
+     * Host vibration: watches the guest's vibrator manager for a new vibration and replays its
+     * duration on the phone. Only runs while the vibration mapping is "host".
+     */
+    private fun startVibrateSync() {
+        vibrateJob?.cancel()
+        vibrateJob = scope.launch {
+            var lastStart = ""
+            var primed = false
+            while (isActive && state.value is VmState.Running) {
+                val mode = vm?.hardware?.vibrateMode ?: "host"
+                if (mode == "host") {
+                    val out = shSafe(
+                        "dumpsys vibrator_manager 2>/dev/null | awk '/mCurrentVibration:/{f=1} f&&/createTime:/{print; exit}'",
+                        6_000,
+                    ).orEmpty()
+                    val start = Regex("startTime: ([^,]+)").find(out)?.groupValues?.get(1)?.trim().orEmpty()
+                    if (start.isNotEmpty() && start != lastStart && primed) {
+                        lastStart = start
+                        val duration = Regex("durationMs: (\\d+)").find(out)?.groupValues?.get(1)?.toLongOrNull() ?: 0L
+                        if (duration > 0) vibrateHost(duration)
+                    } else if (start.isNotEmpty()) {
+                        // Remember the last vibration from before the mapping switched to host; do not replay it.
+                        lastStart = start
+                    }
+                    primed = true
+                } else {
+                    lastStart = ""
+                    primed = false
+                }
+                delay(500)
+            }
+        }
+    }
+
+    private fun vibrateHost(durationMs: Long) {
+        runCatching {
+            val vibrator = if (android.os.Build.VERSION.SDK_INT >= 31) {
+                context.getSystemService(android.os.VibratorManager::class.java)?.defaultVibrator
+            } else {
+                @Suppress("DEPRECATION")
+                context.getSystemService(android.os.Vibrator::class.java)
+            }
+            vibrator?.vibrate(android.os.VibrationEffect.createOneShot(durationMs.coerceIn(1, 5_000), android.os.VibrationEffect.DEFAULT_AMPLITUDE))
+        }
     }
 
     /** Mirrors the host battery's level, temperature and charging flags into the guest. */
@@ -249,7 +300,17 @@ class ModernEngine(
                     runCatching { sh("cmd battery reset", 10_000) }
                     prev = null
                 } else {
-                    val b = if (mode == "simulated") SIM_BATTERY else host.battery()
+                    val b = if (mode == "simulated") {
+                        // Virtual battery is edited per machine on the device mapping page.
+                        val hw = vm?.hardware
+                        val level = (hw?.batteryLevel ?: 75).coerceIn(1, 100)
+                        val charging = hw?.batteryCharging == true
+                        HostInfo.BatterySnapshot(
+                            level = level, tempDeciC = 320,
+                            ac = charging, usb = false, wireless = false,
+                            status = if (charging) 2 else 3,
+                        )
+                    } else host.battery()
                     if (b != null && b != prev) {
                         val cmd = listOf(
                             "cmd battery set present 1",
@@ -273,13 +334,21 @@ class ModernEngine(
         runCatching {
             sh("settings put system vibrate_on ${if (hw.vibrateMode == "off") 0 else 1}", 8_000)
         }
-        runCatching {
-            val micCmd = if (hw.micMode == "host") "cmd sensor_privacy disable 0 microphone" else "cmd sensor_privacy enable 0 microphone"
-            sh(micCmd, 8_000)
-        }
+        // Microphone mapping: the pulse server reads run/pulse/mic.mode for every record stream
+        // ("host" captures the phone, "simulated" delivers silence, "off" refuses recording).
+        writeMicMode(hw.micMode)
         runCatching {
             val btCmd = if (hw.bluetoothMode == "off") "cmd bluetooth_manager disable" else "cmd bluetooth_manager enable"
             sh(btCmd, 8_000)
+        }
+    }
+
+    /** Writes the microphone mode next to the pulse socket in the helper's work directory. */
+    private fun writeMicMode(mode: String) {
+        val id = vm?.id ?: return
+        runCatching {
+            val dir = File(guestDir(id), "rootless/run/pulse")
+            if (dir.isDirectory) File(dir, "mic.mode").writeText(mode)
         }
     }
 
@@ -452,32 +521,33 @@ class ModernEngine(
         val providers = listOf("gps", "network")
         val removeMockCmd = providers.joinToString("; ") { "nb-runas 2000 cmd location providers remove-test-provider $it 2>/dev/null" }
         if (hw.locationMode == "off") {
-            locationJob = scope.launch { shSafe(removeMockCmd, 15_000) }
+            locationJob = scope.launch { shSafe(removeMockCmd + "; cmd location set-location-enabled false", 15_000) }
             return
         }
-        if (lat == null || lng == null) {
-            locationJob = scope.launch {
-                // A native GNSS HAL (VOS custom ROM) takes fixes from the hardware bridge; do not add mock providers.
-                val checkCmd = "[ \"\$(getprop init.svc.vos-gnss)\" = \"running\" ] || " +
-                    "service check android.hardware.gnss.IGnss/default 2>/dev/null | grep -q 'found'; echo \"RC=\$?\""
-                var checkOut = shSafe(checkCmd, 12_000)
-                if (checkOut == null || !checkOut.contains("RC=0")) {
-                    delay(400)
-                    ensureActive()
-                    checkOut = shSafe(checkCmd, 12_000)
-                }
-                ensureActive()
-                val hasNativeGnss = checkOut == null || checkOut.contains("RC=0")
-                if (hasNativeGnss) {
-                    shSafe("$removeMockCmd; cmd location set-location-enabled true", 15_000)
-                    return@launch
-                }
-                runCatching { sh(removeMockCmd, 15_000) }
-            }
-            return
-        }
-        val at = String.format(Locale.ROOT, "%.6f,%.6f", lat, lng)
         locationJob = scope.launch {
+            // A native GNSS HAL takes fixes from the hardware bridge (host GPS or the spoof profile);
+            // never install mock test-providers over it or LocationManager stops polling HwBridgeServer.
+            val checkCmd = "[ \"\$(getprop init.svc.vos-gnss)\" = \"running\" ] || " +
+                "service check android.hardware.gnss.IGnss/default 2>/dev/null | grep -q 'found'; echo \"RC=\$?\""
+            var checkOut = shSafe(checkCmd, 12_000)
+            if (checkOut == null || !checkOut.contains("RC=0")) {
+                delay(400)
+                ensureActive()
+                checkOut = shSafe(checkCmd, 12_000)
+            }
+            ensureActive()
+            val hasNativeGnss = checkOut == null || checkOut.contains("RC=0")
+            if (hasNativeGnss) {
+                shSafe("$removeMockCmd; cmd location set-location-enabled true", 15_000)
+                return@launch
+            }
+            // No native GNSS: only the spoofed coordinates can be delivered, through mock test providers.
+            val hasSpoof = hw.locationMode == "spoof" || hw.locationMode == "auto"
+            if (!hasSpoof || lat == null || lng == null) {
+                runCatching { sh(removeMockCmd + "; cmd location set-location-enabled true", 15_000) }
+                return@launch
+            }
+            val at = String.format(Locale.ROOT, "%.6f,%.6f", lat, lng)
             val setup = listOf("appops set com.android.shell android:mock_location allow", "cmd location set-location-enabled true") +
                 providers.flatMap {
                     listOf(
@@ -493,7 +563,6 @@ class ModernEngine(
             }
         }
     }
-
     private var paused = false
 
     /** Battery preset: freeze the guest while its screen is minimized (CPU and battery, not RAM). */
@@ -551,6 +620,7 @@ class ModernEngine(
         }
         state.value = VmState.Failed(message, dir, synchronized(log) { log.toList() })
         wifiSyncJob?.cancel()
+        vibrateJob?.cancel()
         hwBridge?.stop()
         hwBridge = null
         runCatching { helper?.request("kill", v?.id.orEmpty(), timeoutMs = 10_000) }
@@ -644,6 +714,7 @@ class ModernEngine(
         locationJob?.cancel()
         batteryJob?.cancel()
         wifiSyncJob?.cancel()
+        vibrateJob?.cancel()
         hwBridge?.stop()
         hwBridge = null
         // Powered off while still starting (a stuck boot): keep the logs that show where it hung.
@@ -689,7 +760,5 @@ class ModernEngine(
 
     companion object {
         val KEYS = intArrayOf(KeyEvent.KEYCODE_BACK, KeyEvent.KEYCODE_HOME, KeyEvent.KEYCODE_APP_SWITCH)
-        /** Simulated battery used when the battery mapping is "simulated". */
-        private val SIM_BATTERY = HostInfo.BatterySnapshot(level = 78, tempDeciC = 320, ac = false, usb = true, wireless = false, status = 2)
     }
 }

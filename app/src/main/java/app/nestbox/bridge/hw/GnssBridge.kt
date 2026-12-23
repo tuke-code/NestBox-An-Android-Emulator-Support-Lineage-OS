@@ -158,9 +158,8 @@ class GnssBridge(private val context: Context) {
             return buildJsonObject { put("mode", "off") }.toString()
         }
         val (lat, lng, alt, speed, bearing, acc, timeMs) = if (effective == "spoof") {
-            val sLat = spoof.lat ?: 35.6812
-            val sLng = spoof.lng ?: 139.7671
-            Fix(sLat, sLng, 35.0, 0f, 0f, 5f, System.currentTimeMillis())
+            // Virtual GPS data is configured per machine on the device mapping page.
+            Fix(hw.gpsLat, hw.gpsLng, hw.gpsAlt, 0f, 0f, hw.gpsAccuracy.coerceIn(1f, 500f), System.currentTimeMillis())
         } else {
             val loc = lastHostLocation ?: refreshLastKnownFallback()
             if (loc == null) {
