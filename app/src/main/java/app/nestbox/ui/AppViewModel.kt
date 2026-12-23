@@ -126,6 +126,8 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
 
     /** Machine whose display should open, set by a notification tap. */
     val openVm = MutableStateFlow<String?>(null)
+    /** Machine whose guest display should close, set by the hover sidebar's console action. */
+    val consoleVm = MutableStateFlow<String?>(null)
 
     // Running screen
     val floating = MutableStateFlow(false)

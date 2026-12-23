@@ -14,6 +14,8 @@ object Notifications {
     const val CHANNEL_MACHINES = "machines"
     const val CHANNEL_SETUP = "setup"
     const val EXTRA_OPEN_VM = "openVm"
+    /** Hover sidebar "console": close the guest display and return to the machine's detail page. */
+    const val EXTRA_CONSOLE_VM = "consoleVm"
 
     fun ensureChannels(context: Context) {
         val localized = context.appLocalized()

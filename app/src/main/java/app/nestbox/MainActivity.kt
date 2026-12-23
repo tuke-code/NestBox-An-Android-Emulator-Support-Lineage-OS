@@ -70,6 +70,7 @@ class MainActivity : ComponentActivity() {
 
     /** A tap on a machine's notification opens its display. */
     private fun handle(intent: Intent?) {
+        intent?.getStringExtra(Notifications.EXTRA_CONSOLE_VM)?.let { vm.consoleVm.value = it }
         intent?.getStringExtra(Notifications.EXTRA_OPEN_VM)?.let { vm.openVm.value = it }
     }
 }

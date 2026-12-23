@@ -1,7 +1,6 @@
 package app.nestbox.ui.screens
 
 import android.annotation.SuppressLint
-import android.app.Activity
 import android.content.ClipData
 import android.content.ClipboardManager
 import android.graphics.Bitmap
@@ -54,9 +53,6 @@ import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.viewinterop.AndroidView
-import androidx.core.view.WindowCompat
-import androidx.core.view.WindowInsetsCompat
-import androidx.core.view.WindowInsetsControllerCompat
 import androidx.lifecycle.Lifecycle
 import app.nestbox.overlay.ScreenGrab
 import androidx.lifecycle.compose.LifecycleEventEffect
@@ -111,7 +107,6 @@ fun RunScreen(vm: AppViewModel, nav: NavHostController, id: String) {
         }
     }
 
-    ImmersiveMode()
     val view = LocalView.current
     DisposableEffect(settings.keepScreenOn) {
         view.keepScreenOn = settings.keepScreenOn
@@ -226,18 +221,6 @@ fun RunScreen(vm: AppViewModel, nav: NavHostController, id: String) {
                 vm.showToast("已复制诊断信息")
             },
         )
-    }
-}
-
-/** Hides the phone's status and navigation bars while the guest is on screen; swipe shows them briefly. */
-@Composable
-private fun ImmersiveMode() {
-    val activity = LocalContext.current as? Activity ?: return
-    DisposableEffect(Unit) {
-        val controller = WindowCompat.getInsetsController(activity.window, activity.window.decorView)
-        controller.systemBarsBehavior = WindowInsetsControllerCompat.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE
-        controller.hide(WindowInsetsCompat.Type.systemBars())
-        onDispose { controller.show(WindowInsetsCompat.Type.systemBars()) }
     }
 }
 
