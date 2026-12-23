@@ -524,6 +524,27 @@ class HoverSidebarService : Service() {
                 }
             }
             runCatching { wm.updateViewLayout(host, lp) }
+            if (next == HoverMode.Expanded) {
+                // While the panel owns window focus, keep the host's system bars hidden so they do
+                // not overlay the guest. When collapsed, the activity regains focus and re-applies
+                // its own visibility.
+                host.post {
+                    if (android.os.Build.VERSION.SDK_INT >= 30) {
+                        host.windowInsetsController?.let { c ->
+                            c.systemBarsBehavior = android.view.WindowInsetsController.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE
+                            c.hide(android.view.WindowInsets.Type.systemBars())
+                        }
+                    } else {
+                        @Suppress("DEPRECATION")
+                        host.systemUiVisibility = android.view.View.SYSTEM_UI_FLAG_FULLSCREEN or
+                            android.view.View.SYSTEM_UI_FLAG_HIDE_NAVIGATION or
+                            android.view.View.SYSTEM_UI_FLAG_IMMERSIVE_STICKY or
+                            android.view.View.SYSTEM_UI_FLAG_LAYOUT_FULLSCREEN or
+                            android.view.View.SYSTEM_UI_FLAG_LAYOUT_HIDE_NAVIGATION or
+                            android.view.View.SYSTEM_UI_FLAG_LAYOUT_STABLE
+                    }
+                }
+            }
         }
         if (next == HoverMode.Edge) wakeHandle()
         updateSystemGestureExclusion()
@@ -1303,7 +1324,7 @@ class HoverSidebarService : Service() {
                 onCollapse()
                 startActivity(
                     Intent(this@HoverSidebarService, MainActivity::class.java)
-                        .putExtra(Notifications.EXTRA_OPEN_VM, vm.id)
+                        .putExtra(Notifications.EXTRA_CONSOLE_VM, vm.id)
                         .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_SINGLE_TOP or Intent.FLAG_ACTIVITY_CLEAR_TOP),
                 )
             }
