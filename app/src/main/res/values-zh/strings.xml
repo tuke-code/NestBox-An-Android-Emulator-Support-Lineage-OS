@@ -326,4 +326,20 @@
     <string name="diag_close">关闭</string>
     <string name="diag_loading">正在读取诊断信息…</string>
     <string name="diag_empty">暂无诊断信息</string>
-</resources>
+    <string name="hw_title">设备映射</string>
+    <string name="hw_sub">九项能力，分别配置</string>
+    <string name="hw_reset">恢复示例</string>
+    <string name="hw_apply">应用到虚拟机</string>
+    <string name="hw_camera">摄像头</string>
+    <string name="hw_mic">麦克风</string>
+    <string name="hw_gps">GPS 位置</string>
+    <string name="hw_wifi">Wi-Fi</string>
+    <string name="hw_bluetooth">蓝牙</string>
+    <string name="hw_cell">基站</string>
+    <string name="hw_sensors">传感器</string>
+    <string name="hw_vibrate">震动</string>
+    <string name="hw_battery">电量与电池状态</string>
+    <string name="hw_mode_host">宿主真实</string>
+    <string name="hw_mode_sim">虚拟数据</string>
+    <string name="hw_mode_off">已禁用</string>
+    <string name="hw_note">摄像头、GPS、Wi-Fi、基站、传感器与电池由硬件桥接从本机转发或按虚拟数据模拟。设备身份等只读属性在下次启动生效，其余对运行中的虚拟机立即生效。</string></resources>

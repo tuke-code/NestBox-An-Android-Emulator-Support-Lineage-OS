@@ -37,6 +37,7 @@ import app.nestbox.vm.Catalog
 import android.content.Context
 import app.nestbox.vm.Snapshot
 import app.nestbox.vm.SpoofProfile
+import app.nestbox.vm.HardwareProfile
 import app.nestbox.vm.VmConfig
 import app.nestbox.vm.VmStatus
 import kotlinx.coroutines.Dispatchers
@@ -74,6 +75,8 @@ sealed interface UiEvent {
     data object AskNotifications : UiEvent
     /** Storage, to save boot logs and use the shared folder in /sdcard/Nestbox. */
     data object AskStorage : UiEvent
+    /** Runtime permissions for hardware forwarded from this phone. */
+    data class AskPermissions(val perms: List<String>) : UiEvent
 }
 
 /** A phone app; [apks] is the base APK followed by its split APKs. */
@@ -118,6 +121,8 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
 
     // Spoof editor
     val spoofDraft = MutableStateFlow(SpoofProfile())
+    /** Device mapping editor (camera, mic, GPS, Wi-Fi, Bluetooth, sensors, vibration, battery). */
+    val hwDraft = MutableStateFlow(HardwareProfile())
 
     /** Machine whose display should open, set by a notification tap. */
     val openVm = MutableStateFlow<String?>(null)
@@ -446,6 +451,37 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
         // A running machine takes the region and location now; device identity at its next start.
         val vm = repo.get(id) ?: return
         if (status(vm) == VmStatus.Running) viewModelScope.launch { engine.applySpoof(id, profile) }
+    }
+
+    fun openHardware(id: String) {
+        hwDraft.value = repo.get(id)?.hardware ?: HardwareProfile()
+    }
+
+    /** Asks for the host permissions the chosen hardware mapping needs (camera, mic, location, SIM). */
+    fun requestHardwarePermissions(hw: HardwareProfile) {
+        val needed = ArrayList<String>()
+        needed += Manifest.permission.RECORD_AUDIO
+        if (hw.cameraMode.startsWith("host")) needed += Manifest.permission.CAMERA
+        if (hw.locationMode == "host_gps" || hw.locationMode == "auto" || hw.wifiMode == "host_mirror") {
+            needed += Manifest.permission.ACCESS_FINE_LOCATION
+        }
+        if (hw.simMode == "host_share") {
+            needed += Manifest.permission.READ_PHONE_STATE
+            if (Build.VERSION.SDK_INT >= 33) needed += Manifest.permission.READ_PHONE_NUMBERS
+        }
+        val missing = needed.distinct().filter {
+            ContextCompat.checkSelfPermission(app, it) != PackageManager.PERMISSION_GRANTED
+        }
+        if (missing.isNotEmpty()) _events.tryEmit(UiEvent.AskPermissions(missing))
+    }
+
+    /** Saves the device mapping profile and applies it to a running machine right away. */
+    fun applyHardware(id: String) {
+        val hw = hwDraft.value
+        repo.update(id) { it.copy(hardware = hw) }
+        requestHardwarePermissions(hw)
+        val vm = repo.get(id) ?: return
+        if (status(vm) == VmStatus.Running) viewModelScope.launch { engine.applyHardware(id, hw) }
     }
 
     /** Reads the shared folder (machines see it live as /sdcard/Host). */

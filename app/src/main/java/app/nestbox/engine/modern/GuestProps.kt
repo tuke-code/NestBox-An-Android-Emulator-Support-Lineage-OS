@@ -50,7 +50,21 @@ object GuestProps {
         assets: android.content.res.AssetManager,
     ) {
         guest.mkdirs()
-        val props = (if (lowMemory) LOW_MEMORY else emptyList()) + rom.props + Spoof.bootProps(vm.spoof)
+        val hw = vm.hardware
+        val hwProps = listOf(
+            "ro.vos.vm_id=${vm.id}",
+            "ro.vos.hw_socket=vos-hw-${vm.id}",
+            "ro.radio.noril=no",
+            "ro.boot.qemu.wifi=1",
+            "telephony.lteOnGsmDevice=1",
+            "persist.vos.sim.mode=${hw.simMode}",
+            "persist.vos.camera.mode=${hw.cameraMode}",
+            "persist.vos.wifi.mode=${hw.wifiMode}",
+            "persist.vos.ethernet.enabled=${hw.ethernetEnabled}",
+            "persist.vos.location.mode=${hw.locationMode}",
+            "persist.vos.sensors.mode=${hw.sensorMode}",
+        )
+        val props = (if (lowMemory) LOW_MEMORY else emptyList()) + rom.props + Spoof.bootProps(vm.spoof) + hwProps
         File(guest, "nestbox.prop").writeText(props.joinToString(NL, postfix = NL))
         val remove = rom.remove + (if (vm.root) emptyList() else listOf(SU))
         File(guest, "nestbox.remove").writeText(remove.joinToString(NL, postfix = NL))
@@ -59,8 +73,13 @@ object GuestProps {
 
         val files = File(guest, "nestbox.files")
         files.deleteRecursively()
+        // assets/guest/common/ holds the shared hardware-bridge HALs; assets/guest/<rom id>/ overrides them
+        if (assets.list("guest/common").orEmpty().isNotEmpty()) copyAssetTree(assets, "guest/common", files)
         // assets/guest/<rom id>/ mirrors the guest: files a ROM needs on top of its images
         if (assets.list("guest/${rom.id}").orEmpty().isNotEmpty()) copyAssetTree(assets, "guest/${rom.id}", files)
+        ensureSimApn(File(files, "system/etc/apns-conf.xml"), Spoof.resolvedSim(vm.spoof))
+        // Force TelephonyProvider.onCreate() to verify apns-conf.xml checksum against telephony.db on boot.
+        File(guest, "rootless/data/user_de/0/com.android.providers.telephony/shared_prefs/build-id.xml").delete()
         val nbsu = File(libDir, "libnbsu.so")
         if (nbsu.isFile) {
             // nb-runas lets NestBox's own root commands run as another user (location as shell).
@@ -95,6 +114,18 @@ object GuestProps {
         dst.parentFile?.mkdirs()
         src.copyTo(dst, overwrite = true)
         Os.chmod(dst.path, mode)
+    }
+
+    /** Ensures the staged apns-conf.xml always contains an active default APN for the profile's SIM. */
+    private fun ensureSimApn(file: File, sim: Spoof.SimInfo?) {
+        if (sim == null || !file.isFile) return
+        val xml = file.readText()
+        if (xml.contains("mcc=\"${sim.mcc}\"") && xml.contains("mnc=\"${sim.mnc}\"")) return
+        val carrierEsc = sim.carrier.replace("&", "&amp;").replace("\"", "&quot;").replace("<", "&lt;")
+        val entry = "    <apn carrier=\"$carrierEsc\" mcc=\"${sim.mcc}\" mnc=\"${sim.mnc}\" apn=\"internet\" type=\"default,supl,mms,ia\" protocol=\"IPV4V6\" roaming_protocol=\"IPV4V6\" carrier_enabled=\"true\" />"
+        val updated = xml.replace("</apns>", "$entry\n</apns>")
+        file.writeText(updated)
+        Os.chmod(file.path, 0b110_100_100)
     }
 
     /** Writes or removes the block. Returns false when the rootfs is not extracted yet. */

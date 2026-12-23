@@ -14,6 +14,26 @@ import java.util.TimeZone
 object Spoof {
     private val PARTITIONS = listOf("", "product.", "system.", "vendor.", "odm.", "system_ext.")
 
+    data class SimInfo(val carrier: String, val mcc: String, val mnc: String, val country: String)
+
+    /** Resolves the simulated SIM carrier from the region, host SIM, or locale fallback. */
+    fun resolvedSim(p: SpoofProfile, hostSim: SimInfo? = null): SimInfo? {
+        if (!p.simulateSim) return null
+        if (p.region == "Off" && hostSim != null) return hostSim
+        val regionCode = if (p.region != "Off") p.region else {
+            val hostCountry = Locale.getDefault().country.uppercase(Locale.ROOT)
+            if (Catalog.regions.any { it.code == hostCountry }) hostCountry else "US"
+        }
+        val r = Catalog.region(regionCode)
+        val parts = r.mcc.split('/').map { it.filter(Char::isDigit) }
+        return SimInfo(
+            carrier = r.carrier,
+            mcc = parts.getOrElse(0) { "310" }.ifEmpty { "310" },
+            mnc = parts.getOrElse(1) { "260" }.ifEmpty { "260" },
+            country = Catalog.country(r),
+        )
+    }
+
     /** Properties set before boot. */
     fun bootProps(p: SpoofProfile): List<String> {
         val out = ArrayList<String>()

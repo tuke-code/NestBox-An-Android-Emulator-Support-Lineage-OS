@@ -1,10 +1,11 @@
-﻿package app.nestbox.engine.modern
+package app.nestbox.engine.modern
 
 import android.content.Context
 import android.view.KeyEvent
 import android.view.MotionEvent
 import android.view.Surface
 import app.nestbox.bridge.Spoof
+import app.nestbox.bridge.hw.HwBridgeServer
 import app.nestbox.engine.BootLogs
 import app.nestbox.engine.ProcUtil
 import app.nestbox.engine.VmEngine
@@ -13,15 +14,18 @@ import app.nestbox.engine.rom.RomStore
 import app.nestbox.host.HostInfo
 import app.nestbox.settings.AppSettings
 import app.nestbox.vm.Catalog
+import app.nestbox.vm.HardwareProfile
 import app.nestbox.vm.Health
 import app.nestbox.vm.SpoofProfile
 import app.nestbox.vm.VmConfig
 import com.hexadecinull.vineos.`native`.VineRuntime
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -59,6 +63,9 @@ class ModernEngine(
     private var viewW = 0
     private var viewH = 0
     private var watchdog: Job? = null
+    private var hwBridge: HwBridgeServer? = null
+    private var batteryJob: Job? = null
+    private var wifiSyncJob: Job? = null
 
     private fun guestDir(id: String) = File(base, "$id/guest")
 
@@ -149,6 +156,23 @@ class ModernEngine(
             // The rootfs only exists after the first boot extracts it, so this applies from the second boot.
             // NestBox's engine build applies these on every start, from the first boot.
             val rom = Catalog.rom(vm.romId)
+            hwBridge?.stop()
+            wifiSyncJob?.cancel()
+            val tawcrootDir = File(guestDir(vm.id), "rootless/tawcroot")
+            hwBridge = HwBridgeServer(
+                context = context,
+                host = host,
+                scope = scope,
+                initialVm = vm,
+                tawcrootDir = tawcrootDir,
+                onHostWifiChanged = {
+                    val curVm = this@ModernEngine.vm
+                    if (curVm != null && state.value is VmState.Running) {
+                        wifiSyncJob?.cancel()
+                        wifiSyncJob = scope.launch { applyNetworkTransport(curVm, explicitSwitch = false) }
+                    }
+                },
+            ).also { it.start() }
             GuestProps.writeOverlay(guestDir(vm.id), rom, settings.lowMemory, vm, context.applicationInfo.nativeLibraryDir, context.assets)
             if (vm.root) line("[nestbox] root on (su)", 0.46f)
             if (vm.shared) line("[nestbox] shared folder: /sdcard/Nestbox ↔ /sdcard/Host", 0.46f)
@@ -206,9 +230,113 @@ class ModernEngine(
             runCatching { h.request("exec", id, "8000", *cmd.toTypedArray(), timeoutMs = 10_000) }
         }
         vm?.spoof?.let { p ->
-            if (p.region != "Off") sh(Spoof.liveCommands(p).joinToString("; "), 20_000)
+            if (p.region != "Off" || p.simulateSim) runCatching { sh(Spoof.liveCommands(p).joinToString("; "), 20_000) }
             startLocation(p)
         }
+        vm?.let { applyNetworkTransport(it) }
+        startBatterySync()
+        vm?.let { applyHardwareRuntime(it.hardware) }
+    }
+
+    /** Mirrors the host battery's level, temperature and charging flags into the guest. */
+    private fun startBatterySync() {
+        batteryJob?.cancel()
+        batteryJob = scope.launch {
+            var prev: HostInfo.BatterySnapshot? = null
+            while (isActive && state.value is VmState.Running) {
+                val mode = vm?.hardware?.batteryMode ?: "host"
+                if (mode == "off") {
+                    runCatching { sh("cmd battery reset", 10_000) }
+                    prev = null
+                } else {
+                    val b = if (mode == "simulated") SIM_BATTERY else host.battery()
+                    if (b != null && b != prev) {
+                        val cmd = listOf(
+                            "cmd battery set present 1",
+                            "cmd battery set level ${b.level}",
+                            "cmd battery set temp ${b.tempDeciC}",
+                            "cmd battery set ac ${if (b.ac) 1 else 0}",
+                            "cmd battery set usb ${if (b.usb) 1 else 0}",
+                            "cmd battery set wireless ${if (b.wireless) 1 else 0}",
+                            "cmd battery set status ${b.status}",
+                        ).joinToString(" && ")
+                        if (runCatching { sh(cmd, 10_000) }.isSuccess) prev = b
+                    }
+                }
+                delay(15_000)
+            }
+        }
+    }
+
+    /** Applies the guest-side parts of a hardware profile: vibration, microphone privacy, Bluetooth. */
+    private suspend fun applyHardwareRuntime(hw: HardwareProfile) {
+        runCatching {
+            sh("settings put system vibrate_on ${if (hw.vibrateMode == "off") 0 else 1}", 8_000)
+        }
+        runCatching {
+            val micCmd = if (hw.micMode == "host") "cmd sensor_privacy disable 0 microphone" else "cmd sensor_privacy enable 0 microphone"
+            sh(micCmd, 8_000)
+        }
+        runCatching {
+            val btCmd = if (hw.bluetoothMode == "off") "cmd bluetooth_manager disable" else "cmd bluetooth_manager enable"
+            sh(btCmd, 8_000)
+        }
+    }
+
+    /** Switches the guest network transport between Ethernet (eth0), Wi-Fi (wlan0) and mobile data. */
+    private suspend fun applyNetworkTransport(v: VmConfig, explicitSwitch: Boolean = true) {
+        if (!settings.guestInternet) {
+            runCatching { sh("service call ethernet 13 i32 0; cmd wifi set-wifi-enabled disabled; cmd phone data disable", 10_000) }
+            return
+        }
+        val hw = v.hardware
+        if (hw.ethernetEnabled) {
+            if (explicitSwitch) {
+                runCatching { sh("cmd wifi set-verbose-logging disabled; service call ethernet 13 i32 1; cmd wifi set-wifi-enabled disabled; cmd phone data enable", 15_000) }
+            }
+            return
+        }
+        if (hw.wifiMode == "off") {
+            if (explicitSwitch) {
+                runCatching { sh("cmd wifi set-verbose-logging disabled; service call ethernet 13 i32 0; cmd wifi set-wifi-enabled disabled; cmd phone data enable", 15_000) }
+            }
+            return
+        }
+        if (!explicitSwitch && hw.wifiMode != "host_mirror") return
+
+        if (!explicitSwitch) {
+            val status = runCatching { sh("cmd wifi status", 5_000) }.getOrDefault("")
+            if ("Wifi is enabled" !in status) {
+                runCatching { sh("cmd phone data enable", 8_000) }
+                return
+            }
+        } else {
+            runCatching { sh("cmd wifi set-verbose-logging disabled; service call ethernet 13 i32 0; cmd phone data enable; cmd wifi set-wifi-enabled enabled; sleep 1", 12_000) }
+        }
+
+        val snap = hwBridge?.syncWifiNow()
+        val targetSsid = when {
+            hw.wifiMode == "simulated" -> hw.wifiSsid.takeIf { it.isNotBlank() }
+            snap?.connected == true -> snap.activeSsid?.takeIf { it.isNotBlank() }
+            else -> null
+        }
+        val forgetCmd = "for n in \$(cmd wifi list-networks 2>/dev/null | awk 'NR>1{print \$1}'); do cmd wifi forget-network \"\$n\"; done"
+        val wifiCmd = if (targetSsid != null) {
+            val safe = targetSsid.replace("\r", "").replace("\n", "").replace("\u0000", "")
+            val quoted = "'" + safe.replace("'", "'\"'\"'") + "'"
+            "cmd wifi start-scan; sleep 1; cmd wifi connect-network $quoted open"
+        } else {
+            "$forgetCmd; cmd wifi start-scan; cmd phone data enable"
+        }
+        runCatching { sh(wifiCmd, 15_000) }
+    }
+
+    private suspend fun shSafe(cmd: String, timeoutMs: Long): String? = try {
+        sh(cmd, timeoutMs)
+    } catch (e: CancellationException) {
+        throw e
+    } catch (_: Throwable) {
+        null
     }
 
     /** Runs a shell command line in the guest as root. Returns "exit=N" and the output. */
@@ -288,9 +416,23 @@ class ModernEngine(
         vm = v.copy(spoof = spoof)
         // Device identity and the rest apply from the next start.
         GuestProps.writeOverlay(guestDir(vmId), Catalog.rom(v.romId), settings.lowMemory, vm!!, context.applicationInfo.nativeLibraryDir, context.assets)
+        hwBridge?.updateConfig(vm!!)
         if (state.value !is VmState.Running) return@runCatching
         sh(Spoof.liveCommands(spoof).joinToString("; "), 20_000)
         startLocation(spoof)
+    }
+
+    override suspend fun applyHardware(vmId: String, hardware: HardwareProfile): Result<Unit> = runCatching {
+        val v = vm ?: throw IOException("The machine is not running")
+        val updated = v.copy(hardware = hardware)
+        vm = updated
+        GuestProps.writeOverlay(guestDir(vmId), Catalog.rom(updated.romId), settings.lowMemory, updated, context.applicationInfo.nativeLibraryDir, context.assets)
+        hwBridge?.updateConfig(updated)
+        if (state.value is VmState.Running) {
+            startLocation(updated.spoof)
+            applyNetworkTransport(updated)
+            applyHardwareRuntime(updated.hardware)
+        }
     }
 
     private var locationJob: Job? = null
@@ -304,12 +446,33 @@ class ModernEngine(
         locationJob?.cancel()
         val v = vm ?: return
         if (Catalog.rom(v.romId).sdk < 31) return
+        val hw = v.hardware
         val lat = p.lat
         val lng = p.lng
         val providers = listOf("gps", "network")
+        val removeMockCmd = providers.joinToString("; ") { "nb-runas 2000 cmd location providers remove-test-provider $it 2>/dev/null" }
+        if (hw.locationMode == "off") {
+            locationJob = scope.launch { shSafe(removeMockCmd, 15_000) }
+            return
+        }
         if (lat == null || lng == null) {
             locationJob = scope.launch {
-                runCatching { sh(providers.joinToString("; ") { "nb-runas 2000 cmd location providers remove-test-provider $it" }, 15_000) }
+                // A native GNSS HAL (VOS custom ROM) takes fixes from the hardware bridge; do not add mock providers.
+                val checkCmd = "[ \"\$(getprop init.svc.vos-gnss)\" = \"running\" ] || " +
+                    "service check android.hardware.gnss.IGnss/default 2>/dev/null | grep -q 'found'; echo \"RC=\$?\""
+                var checkOut = shSafe(checkCmd, 12_000)
+                if (checkOut == null || !checkOut.contains("RC=0")) {
+                    delay(400)
+                    ensureActive()
+                    checkOut = shSafe(checkCmd, 12_000)
+                }
+                ensureActive()
+                val hasNativeGnss = checkOut == null || checkOut.contains("RC=0")
+                if (hasNativeGnss) {
+                    shSafe("$removeMockCmd; cmd location set-location-enabled true", 15_000)
+                    return@launch
+                }
+                runCatching { sh(removeMockCmd, 15_000) }
             }
             return
         }
@@ -387,6 +550,9 @@ class ModernEngine(
             line(if (dir != null) "[nestbox] logs saved to $dir" else "[nestbox] could not save logs", 1f)
         }
         state.value = VmState.Failed(message, dir, synchronized(log) { log.toList() })
+        wifiSyncJob?.cancel()
+        hwBridge?.stop()
+        hwBridge = null
         runCatching { helper?.request("kill", v?.id.orEmpty(), timeoutMs = 10_000) }
         closeDisplay()
     }
@@ -476,6 +642,10 @@ class ModernEngine(
     override suspend fun stop(vmId: String) {
         watchdog?.cancel()
         locationJob?.cancel()
+        batteryJob?.cancel()
+        wifiSyncJob?.cancel()
+        hwBridge?.stop()
+        hwBridge = null
         // Powered off while still starting (a stuck boot): keep the logs that show where it hung.
         val v = vm
         if (v != null && state.value is VmState.Booting && settings.saveBootLogs) {
@@ -519,5 +689,7 @@ class ModernEngine(
 
     companion object {
         val KEYS = intArrayOf(KeyEvent.KEYCODE_BACK, KeyEvent.KEYCODE_HOME, KeyEvent.KEYCODE_APP_SWITCH)
+        /** Simulated battery used when the battery mapping is "simulated". */
+        private val SIM_BATTERY = HostInfo.BatterySnapshot(level = 78, tempDeciC = 320, ac = false, usb = true, wireless = false, status = 2)
     }
 }

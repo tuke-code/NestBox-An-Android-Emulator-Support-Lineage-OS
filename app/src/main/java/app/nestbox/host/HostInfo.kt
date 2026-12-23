@@ -52,6 +52,37 @@ class HostInfo(private val context: Context) {
         return (t / 10.0).toInt()
     }
 
+    data class BatterySnapshot(val level: Int, val tempDeciC: Int, val ac: Boolean, val usb: Boolean, val wireless: Boolean, val status: Int)
+
+    /** Reads the phone's current battery state from the sticky battery broadcast. */
+    fun battery(): BatterySnapshot? {
+        val i = context.registerReceiver(null, IntentFilter(Intent.ACTION_BATTERY_CHANGED)) ?: return null
+        val scale = i.getIntExtra(BatteryManager.EXTRA_SCALE, 100).coerceAtLeast(1)
+        val rawLevel = i.getIntExtra(BatteryManager.EXTRA_LEVEL, 85)
+        val level = ((rawLevel * 100f) / scale).toInt().coerceIn(0, 100)
+        val temp = i.getIntExtra(BatteryManager.EXTRA_TEMPERATURE, 370)
+        val plugged = i.getIntExtra(BatteryManager.EXTRA_PLUGGED, 0)
+        val status = i.getIntExtra(BatteryManager.EXTRA_STATUS, BatteryManager.BATTERY_STATUS_DISCHARGING)
+        return BatterySnapshot(
+            level = level,
+            tempDeciC = temp,
+            ac = (plugged and BatteryManager.BATTERY_PLUGGED_AC) != 0,
+            usb = (plugged and BatteryManager.BATTERY_PLUGGED_USB) != 0,
+            wireless = (plugged and BatteryManager.BATTERY_PLUGGED_WIRELESS) != 0,
+            status = status,
+        )
+    }
+
+    /** Reads the phone's SIM / network operator name and MCC/MNC when available. */
+    fun hostSim(): app.nestbox.bridge.Spoof.SimInfo? = runCatching {
+        val tm = context.getSystemService(android.telephony.TelephonyManager::class.java) ?: return@runCatching null
+        val op = tm.simOperator.ifBlank { tm.networkOperator }.filter(Char::isDigit)
+        if (op.length < 5) return@runCatching null
+        val carrier = tm.simOperatorName.ifBlank { tm.networkOperatorName }.ifBlank { "Carrier" }
+        val country = tm.simCountryIso.ifBlank { tm.networkCountryIso }.ifBlank { "in" }.lowercase()
+        app.nestbox.bridge.Spoof.SimInfo(carrier, op.substring(0, 3), op.substring(3), country)
+    }.getOrNull()
+
     companion object {
         /**
          * The real engines need a native arm64 phone. x86_64 emulators also list arm64 (through

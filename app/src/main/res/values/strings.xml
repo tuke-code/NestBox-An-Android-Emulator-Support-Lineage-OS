@@ -326,4 +326,20 @@
     <string name="diag_close">Close</string>
     <string name="diag_loading">Loading diagnostics…</string>
     <string name="diag_empty">No diagnostics available yet</string>
-</resources>
+    <string name="hw_title">Device mapping</string>
+    <string name="hw_sub">Nine capabilities, configured separately</string>
+    <string name="hw_reset">Restore defaults</string>
+    <string name="hw_apply">Apply to machine</string>
+    <string name="hw_camera">Camera</string>
+    <string name="hw_mic">Microphone</string>
+    <string name="hw_gps">GPS location</string>
+    <string name="hw_wifi">Wi-Fi</string>
+    <string name="hw_bluetooth">Bluetooth</string>
+    <string name="hw_cell">Cellular</string>
+    <string name="hw_sensors">Sensors</string>
+    <string name="hw_vibrate">Vibration</string>
+    <string name="hw_battery">Battery</string>
+    <string name="hw_mode_host">Host</string>
+    <string name="hw_mode_sim">Simulated</string>
+    <string name="hw_mode_off">Off</string>
+    <string name="hw_note">Camera, GPS, Wi-Fi, cellular, sensors and battery are forwarded from this phone or simulated by the hardware bridge. Device identity and other read-only properties apply from the next start; the rest applies immediately to a running machine.</string></resources>
