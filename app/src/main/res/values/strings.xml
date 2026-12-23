@@ -321,6 +321,8 @@
     <string name="sidebar_toast_saved">Screenshot saved to %1$s</string>
     <string name="sidebar_toast_failed">Screenshot failed</string>
     <string name="sidebar_toast_overlay">Allow Nestbox to display over other apps to use the floating sidebar</string>
+    <string name="sidebar_permission_banner">Floating sidebar needs the "display over other apps" permission. Without it the old sidebar is shown.</string>
+    <string name="sidebar_permission_grant">Allow</string>
     <string name="diag_title">Guest diagnostics</string>
     <string name="diag_copy">Copy</string>
     <string name="diag_close">Close</string>

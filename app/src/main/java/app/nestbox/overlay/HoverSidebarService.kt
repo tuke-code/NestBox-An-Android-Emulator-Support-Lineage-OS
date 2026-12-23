@@ -108,6 +108,7 @@ import app.nestbox.ui.HostApp
 import app.nestbox.ui.hostApps
 import app.nestbox.ui.components.NbIcon
 import app.nestbox.ui.components.NbIcons
+import app.nestbox.ui.components.FpsHudChip
 import app.nestbox.ui.components.StatusDot
 import app.nestbox.ui.theme.Nb
 import app.nestbox.ui.theme.NestboxTheme
@@ -206,7 +207,7 @@ class HoverSidebarService : Service() {
         wm = getSystemService(WindowManager::class.java)
         dockedRight = prefs.getBoolean(KEY_DOCKED_RIGHT, true)
         barYFraction = prefs.getFloat(KEY_BAR_Y_FRAC, DEFAULT_Y_FRACTION).coerceIn(MIN_Y_FRAC, MAX_Y_FRAC)
-        hudEnabled = prefs.getBoolean(KEY_FPS_HUD, false)
+        hudEnabled = FpsHud.isEnabled(this)
         observeRunningState()
     }
 
@@ -227,7 +228,10 @@ class HoverSidebarService : Service() {
             return START_NOT_STICKY
         }
         intent?.getStringExtra(EXTRA_VM_ID)?.let { id ->
-            if (runningVms.any { it.id == id }) selectedVmId = id
+            if (runningVms.any { it.id == id } && selectedVmId != id) {
+                selectedVmId = id
+                if (hudEnabled) applyHud(id)
+            }
         }
         ensureOverlayAttached()
         return START_NOT_STICKY
@@ -293,18 +297,10 @@ class HoverSidebarService : Service() {
         hudDataJob = scope.launch {
             launch { app.engine.health(vmId).collect { h -> hudFps = h.fps } }
             launch {
-                var lastTicks = -1L
-                var lastAt = 0L
+                val sampler = FpsHud.CpuSampler()
                 while (isActive) {
-                    val pid = vmProcessPid()
-                    val ticks = if (pid > 0) cpuTicks(pid) else -1L
-                    val now = android.os.SystemClock.elapsedRealtime()
-                    if (ticks >= 0 && lastTicks >= 0 && now > lastAt) {
-                        val pct = ((ticks - lastTicks) * 100.0 / ((now - lastAt) / 1000.0 * 100.0)).toInt()
-                        hudCpu = pct.coerceIn(0, 999)
-                    }
-                    lastTicks = ticks
-                    lastAt = now
+                    val pct = sampler.sample(FpsHud.machinePid(this@HoverSidebarService, vmId))
+                    if (pct >= 0) hudCpu = pct.coerceIn(0, 999)
                     delay(2000)
                 }
             }
@@ -318,7 +314,7 @@ class HoverSidebarService : Service() {
             setViewTreeLifecycleOwner(life)
             setViewTreeViewModelStoreOwner(life)
             setViewTreeSavedStateRegistryOwner(life)
-            setContent { NestboxTheme { HudChip() } }
+            setContent { NestboxTheme { FpsHudChip(hudFps, hudCpu) } }
         }
         val d = resources.displayMetrics.density
         val hudLp = WindowManager.LayoutParams(
@@ -350,52 +346,6 @@ class HoverSidebarService : Service() {
     private fun statusBarHeightPx(): Int {
         val id = resources.getIdentifier("status_bar_height", "dimen", "android")
         return if (id > 0) resources.getDimensionPixelSize(id) else (24 * resources.displayMetrics.density).toInt()
-    }
-
-    /** The pid of this app's machine process (":vm1" … ":vm3"). */
-    private fun vmProcessPid(): Int {
-        val prefix = packageName + ":vm"
-        val dirs = File("/proc").listFiles() ?: return -1
-        for (d in dirs) {
-            val pid = d.name.toIntOrNull() ?: continue
-            val cmd = runCatching { File(d, "cmdline").readText().trim('\u0000', '\n', ' ') }.getOrNull().orEmpty()
-            if (cmd.startsWith(prefix)) return pid
-        }
-        return -1
-    }
-
-    /** utime + stime (clock ticks) from /proc/<pid>/stat; -1 when it cannot be read. */
-    private fun cpuTicks(pid: Int): Long {
-        val stat = runCatching { File("/proc/$pid/stat").readText() }.getOrNull() ?: return -1
-        val close = stat.lastIndexOf(')')
-        if (close < 0) return -1
-        val fields = stat.substring(close + 2).split(' ')
-        val u = fields.getOrNull(11)?.toLongOrNull() ?: return -1
-        val s = fields.getOrNull(12)?.toLongOrNull() ?: return -1
-        return u + s
-    }
-
-    @Composable
-    private fun HudChip() {
-        val fps = hudFps
-        val cpu = hudCpu.coerceAtLeast(0)
-        Row(
-            Modifier
-                .clip(RoundedCornerShape(14.dp))
-                .background(Color(0xCC0D0D11))
-                .border(1.dp, Nb.Green.copy(alpha = 0.45f), RoundedCornerShape(14.dp))
-                .padding(horizontal = 10.dp, vertical = 6.dp),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(8.dp),
-        ) {
-            NbIcon(NbIcons.Speed, 14.dp, Nb.Green)
-            val text = when {
-                fps > 0 -> String.format(Locale.US, "%d FPS • %.1fms • %d%% CPU", fps, 1000f / fps, cpu)
-                fps == 0 -> String.format(Locale.US, "0 FPS • —ms • %d%% CPU", cpu)
-                else -> String.format(Locale.US, "正在连接 • %d%% CPU", cpu)
-            }
-            Text(text, style = ui(Nb.T11, 600, Nb.Green), maxLines = 1)
-        }
     }
 
     private fun edgeBoundsPx(): Pair<Int, Int> {
@@ -863,7 +813,9 @@ class HoverSidebarService : Service() {
                     modifier = Modifier.weight(1f).let { m ->
                         if (allRunning.size > 1) m.clickable {
                             val idx = allRunning.indexOfFirst { it.id == vm.id }
-                            selectedVmId = allRunning[(idx + 1) % allRunning.size].id
+                            val next = allRunning[(idx + 1) % allRunning.size].id
+                            selectedVmId = next
+                            if (hudEnabled) applyHud(next)
                         } else m
                     },
                 )
@@ -1304,7 +1256,7 @@ class HoverSidebarService : Service() {
             ToolRow("截取画面", "截取客户机画面 → PNG", NbIcons.Camera, Nb.Amber, if (shotBusy) "…" else "截图") { shotTick++ }
             ToolRow("Trinity FPS HUD", if (hudEnabled) "覆盖层可见" else "覆盖层已隐藏", NbIcons.Speed, Nb.Green, if (hudEnabled) "ON" else "OFF") {
                 hudEnabled = !hudEnabled
-                prefs.edit().putBoolean(KEY_FPS_HUD, hudEnabled).apply()
+                FpsHud.setEnabled(this@HoverSidebarService, hudEnabled)
                 applyHud(vm.id)
                 onInteract()
             }
@@ -1544,7 +1496,6 @@ class HoverSidebarService : Service() {
         private const val PREF_NAME = "hover_sidebar"
         private const val KEY_DOCKED_RIGHT = "docked_right"
         private const val KEY_BAR_Y_FRAC = "bar_y_fraction"
-        private const val KEY_FPS_HUD = "fps_hud"
         private const val DEFAULT_Y_FRACTION = 0.34f
         private const val MIN_Y_FRAC = 0.04f
         private const val MAX_Y_FRAC = 0.96f

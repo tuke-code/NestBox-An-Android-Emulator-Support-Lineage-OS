@@ -47,20 +47,33 @@ data class AppSettings(
     /** Android Go settings, smaller app heaps and fewer cached apps in Modern guests. */
     val lowMemory: Boolean = true,
     /** Edge-docked floating sidebar with system info, app install and shared files while a machine runs. */
-    val hoverSidebar: Boolean = false,
+    val hoverSidebar: Boolean = true,
+    /** True once the floating sidebar default was applied or the user flipped the switch. */
+    val sidebarConfigured: Boolean = false,
 )
 
 class SettingsStore(context: Context) {
     private val prefs = context.getSharedPreferences("settings", Context.MODE_PRIVATE)
     private val json = Json { ignoreUnknownKeys = true; encodeDefaults = true }
-    private val _settings = MutableStateFlow(
-        prefs.getString("app", null)?.let { runCatching { json.decodeFromString(AppSettings.serializer(), it) }.getOrNull() }
-            ?: AppSettings()
-    )
+    private val _settings = MutableStateFlow(load())
     val settings: StateFlow<AppSettings> = _settings.asStateFlow()
 
+    private fun load(): AppSettings {
+        val stored = prefs.getString("app", null)
+            ?.let { runCatching { json.decodeFromString(AppSettings.serializer(), it) }.getOrNull() }
+        val s = stored ?: AppSettings()
+        if (s.sidebarConfigured) return s
+        // The floating sidebar used to be off by default. Turn it on once for existing installs so
+        // every phone gets the same sidebar (and the same FPS HUD) instead of the old in-viewport one.
+        val n = s.copy(hoverSidebar = true, sidebarConfigured = true)
+        prefs.edit().putString("app", json.encodeToString(AppSettings.serializer(), n)).apply()
+        return n
+    }
+
     fun update(change: (AppSettings) -> AppSettings) {
-        val n = change(_settings.value)
+        val old = _settings.value
+        var n = change(old)
+        if (n.hoverSidebar != old.hoverSidebar) n = n.copy(sidebarConfigured = true)
         _settings.value = n
         prefs.edit().putString("app", json.encodeToString(AppSettings.serializer(), n)).apply()
     }

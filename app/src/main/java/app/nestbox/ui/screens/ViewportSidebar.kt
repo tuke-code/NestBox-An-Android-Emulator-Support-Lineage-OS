@@ -235,25 +235,6 @@ private fun SidebarActionRow(
     }
 }
 
-/** Small FPS readout shown over the guest display when the sidebar's FPS HUD is on. */
-@Composable
-fun BoxScope.FpsHudOverlay(fps: Int) {
-    Box(
-        modifier = Modifier
-            .align(Alignment.TopStart)
-            .systemBarsPadding()
-            .padding(start = 12.dp, top = 8.dp)
-            .clip(RoundedCornerShape(50))
-            .background(Color(0xCC111116))
-            .padding(horizontal = 10.dp, vertical = 5.dp),
-    ) {
-        Text(
-            text = if (fps > 0) "FPS $fps" else "FPS —",
-            style = mono(Nb.T11, 500, Nb.Green),
-        )
-    }
-}
-
 /** Diagnostics dialog: engine health text plus the guest kernel log tail. */
 @Composable
 fun GuestDiagnosticsDialog(text: String, loading: Boolean, onDismiss: () -> Unit, onCopy: () -> Unit) {
