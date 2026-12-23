@@ -34,20 +34,45 @@ class SimBridge(private val context: Context, private val host: HostInfo) {
         val hostSim = host.hostSim()
         val sim = Spoof.resolvedSim(spoof, hostSim) ?: Spoof.SimInfo("Carrier", "405", "872", "in")
         val shared = if (hw.simMode == "host_share") readHostSharedDetails() else null
+        // Virtual cell data comes from the per-machine text on the device mapping page.
+        val cell = if (hw.simMode == "simulated") parseVirtualCell(hw.cellVirtualText) else null
         return buildJsonObject {
             put("state", "READY")
             put("mode", hw.simMode)
-            put("carrier", shared?.carrier ?: sim.carrier)
-            put("mcc", shared?.mcc ?: sim.mcc)
-            put("mnc", shared?.mnc ?: sim.mnc)
-            put("country", shared?.country ?: sim.country)
+            put("carrier", shared?.carrier ?: cell?.carrier ?: sim.carrier)
+            put("mcc", shared?.mcc ?: cell?.mcc ?: sim.mcc)
+            put("mnc", shared?.mnc ?: cell?.mnc ?: sim.mnc)
+            put("country", shared?.country ?: cell?.country ?: sim.country)
             put("phoneNumber", shared?.phoneNumber ?: hw.simPhoneNumber)
             put("iccid", shared?.iccid ?: hw.simIccid)
             put("imsi", hw.simImsi)
             put("imei", hw.simImei)
-            put("networkType", shared?.networkType ?: hw.simNetworkType)
-            put("signalDbm", shared?.signalDbm ?: hw.simSignalDbm)
+            put("networkType", shared?.networkType ?: cell?.networkType ?: hw.simNetworkType)
+            put("signalDbm", shared?.signalDbm ?: cell?.signalDbm ?: hw.simSignalDbm)
         }.toString()
+    }
+
+    private data class VirtualCell(val carrier: String, val mcc: String, val mnc: String, val country: String, val networkType: String, val signalDbm: Int?)
+
+    /** Parses the first non-empty line: "LTE;mcc=460;mnc=01;operator=…;rsrp=-95;…". */
+    private fun parseVirtualCell(text: String): VirtualCell? {
+        val line = text.lineSequence().map { it.trim() }.firstOrNull { it.isNotEmpty() } ?: return null
+        val parts = line.split(';')
+        val f = HashMap<String, String>()
+        for (part in parts.drop(1)) {
+            val i = part.indexOf('=')
+            if (i > 0) f[part.substring(0, i).trim().lowercase()] = part.substring(i + 1).trim()
+        }
+        val mcc = f["mcc"]?.takeIf { it.length == 3 } ?: return null
+        val mnc = f["mnc"] ?: return null
+        val type = parts.firstOrNull()?.trim()?.uppercase()?.takeIf { it in setOf("GSM", "WCDMA", "LTE", "NR", "TDSCDMA") } ?: "LTE"
+        val rsrp = f["rsrp"]?.toIntOrNull() ?: f["ssrsrp"]?.toIntOrNull() ?: f["rssi"]?.toIntOrNull()
+        return VirtualCell(
+            carrier = f["operator"]?.ifEmpty { null } ?: f["short"]?.ifEmpty { null } ?: "Carrier",
+            mcc = mcc, mnc = mnc,
+            country = f["country"]?.lowercase()?.ifEmpty { null } ?: Spoof.resolvedSim(SpoofProfile(region = "US"))?.country ?: "us",
+            networkType = type, signalDbm = rsrp,
+        )
     }
 
     private data class SharedSim(

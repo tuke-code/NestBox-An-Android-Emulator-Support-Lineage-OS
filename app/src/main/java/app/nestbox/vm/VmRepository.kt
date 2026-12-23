@@ -54,9 +54,25 @@ class VmRepository(private val context: Context) {
             gone.forEach { app.nestbox.engine.MachineFiles.delete(context, it.id) }
             removeClassicLeftovers()
         }
-        if (list.isNotEmpty() || prefs.getBoolean("seeded", false)) return list
+        // 0.8.0 device mapping defaults: all nine capabilities map to the real host. Configs saved by
+        // the first build still carry the old simulated/auto defaults; convert them exactly once.
+        var list2 = list
+        if (!prefs.getBoolean("hw_defaults_host", false)) {
+            val migrated = list.map { vm ->
+                val hw = vm.hardware
+                vm.copy(hardware = hw.copy(
+                    simMode = if (hw.simMode == "simulated") "host_share" else hw.simMode,
+                    vibrateMode = if (hw.vibrateMode == "simulated") "host" else hw.vibrateMode,
+                    locationMode = if (hw.locationMode == "auto") "host_gps" else hw.locationMode,
+                ))
+            }
+            prefs.edit().putBoolean("hw_defaults_host", true).apply()
+            migrated.filterIndexed { i, m -> m != list[i] }.forEach(::write)
+            list2 = migrated
+        }
+        if (list2.isNotEmpty() || prefs.getBoolean("seeded", false)) return list2
         // Only the demo engine (emulators, non-arm64) gets the design's sample machines, so every state can be tried.
-        if (app.nestbox.host.HostInfo.realEngines) return list
+        if (app.nestbox.host.HostInfo.realEngines) return list2
         prefs.edit().putBoolean("seeded", true).apply()
         return demo().onEach(::write)
     }

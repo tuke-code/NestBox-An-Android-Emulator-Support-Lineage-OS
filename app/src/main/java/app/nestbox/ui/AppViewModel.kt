@@ -457,6 +457,38 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
         hwDraft.value = repo.get(id)?.hardware ?: HardwareProfile()
     }
 
+    /** "Restore default mapping": all nine back to the real host, without touching other settings. */
+    fun resetHardware(id: String) {
+        val defaults = HardwareProfile()
+        hwDraft.value = defaults
+        repo.update(id) { it.copy(hardware = defaults) }
+        val vm = repo.get(id) ?: return
+        if (status(vm) == VmStatus.Running) viewModelScope.launch { engine.applyHardware(id, defaults) }
+    }
+
+    /**
+     * Checks that a capability's mode can use the host. If its runtime permission is missing,
+     * asks for it and returns false: the capability keeps its previous mode, as the warning says.
+     */
+    fun ensureHardwarePermission(key: String, mode: String): Boolean {
+        if (mode != "host") return true
+        val needed = when (key) {
+            "camera" -> listOf(Manifest.permission.CAMERA)
+            "mic" -> listOf(Manifest.permission.RECORD_AUDIO)
+            "gps", "wifi" -> listOf(Manifest.permission.ACCESS_FINE_LOCATION)
+            "cell" -> listOf(Manifest.permission.READ_PHONE_STATE) +
+                if (Build.VERSION.SDK_INT >= 33) listOf(Manifest.permission.READ_PHONE_NUMBERS) else emptyList()
+            "bluetooth" -> listOf(Manifest.permission.BLUETOOTH_CONNECT)
+            else -> emptyList()
+        }
+        val missing = needed.filter {
+            ContextCompat.checkSelfPermission(app, it) != PackageManager.PERMISSION_GRANTED
+        }
+        if (missing.isEmpty()) return true
+        _events.tryEmit(UiEvent.AskPermissions(missing))
+        return false
+    }
+
     /** Asks for the host permissions the chosen hardware mapping needs (camera, mic, location, SIM). */
     fun requestHardwarePermissions(hw: HardwareProfile) {
         val needed = ArrayList<String>()

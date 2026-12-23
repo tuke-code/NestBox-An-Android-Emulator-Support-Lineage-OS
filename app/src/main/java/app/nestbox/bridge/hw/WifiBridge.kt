@@ -113,7 +113,9 @@ class WifiBridge(private val context: Context) {
                 aps = emptyList(),
             )
             "simulated" -> {
-                val aps = listOf(
+                // The virtual scan list is edited per machine on the device mapping page.
+                val parsed = parseVirtualAps(hw.wifiVirtualText)
+                val aps = if (parsed.isNotEmpty()) parsed else listOf(
                     WifiApSnapshot(
                         ssid = hw.wifiSsid,
                         bssid = hw.wifiBssid,
@@ -123,22 +125,23 @@ class WifiBridge(private val context: Context) {
                         connected = true,
                     ),
                     WifiApSnapshot(
-                        ssid = "VOS-5G",
-                        bssid = "02:00:00:57:44:20",
+                        ssid = "NestBox-Guest",
+                        bssid = "02:00:00:4E:42:59",
                         rssi = -58,
-                        freqMhz = 5745,
+                        freqMhz = 2437,
                         secured = true,
                         connected = false,
                     ),
                 )
+                val active = aps.firstOrNull { it.connected } ?: aps.firstOrNull()
                 WifiStateSnapshot(
                     enabled = true,
-                    connected = true,
+                    connected = active != null,
                     mode = "simulated",
-                    activeSsid = hw.wifiSsid,
-                    activeBssid = hw.wifiBssid,
-                    rssi = hw.wifiRssi.coerceIn(-100, -20),
-                    freqMhz = hw.wifiFreqMhz,
+                    activeSsid = active?.ssid,
+                    activeBssid = active?.bssid,
+                    rssi = active?.rssi ?: -127,
+                    freqMhz = active?.freqMhz ?: 2412,
                     linkSpeedMbps = 433,
                     aps = aps,
                 )
@@ -186,6 +189,35 @@ class WifiBridge(private val context: Context) {
     }
 
     fun stateJson(hw: HardwareProfile): String = stateJson(snapshot(hw))
+
+    /** Parses "ssid=…;bssid=…;frequency=…;rssi=…;security=WPA2" lines; the first open AP is the connected one. */
+    private fun parseVirtualAps(text: String): List<WifiApSnapshot> {
+        val out = ArrayList<WifiApSnapshot>()
+        for (line in text.lineSequence()) {
+            val t = line.trim()
+            if (t.isEmpty()) continue
+            val f = HashMap<String, String>()
+            for (part in t.split(';')) {
+                val i = part.indexOf('=')
+                if (i > 0) f[part.substring(0, i).trim().lowercase()] = part.substring(i + 1).trim()
+            }
+            val ssid = f["ssid"] ?: continue
+            if (ssid.isEmpty() || out.any { it.ssid == ssid }) continue
+            val sec = (f["security"] ?: "OPEN").uppercase()
+            out.add(
+                WifiApSnapshot(
+                    ssid = ssid,
+                    bssid = f["bssid"] ?: "02:00:00:4E:42:58",
+                    rssi = (f["rssi"]?.toIntOrNull() ?: -50).coerceIn(-100, -20),
+                    freqMhz = f["frequency"]?.toIntOrNull() ?: f["freq"]?.toIntOrNull() ?: 2412,
+                    secured = sec != "OPEN" && sec != "NONE",
+                    connected = sec == "OPEN" && out.none { it.connected },
+                )
+            )
+            if (out.size >= 16) break
+        }
+        return out
+    }
 
     fun stateJson(s: WifiStateSnapshot): String {
         if (!s.enabled) {

@@ -28,7 +28,7 @@ data class Snapshot(val name: String, @SerialName("when") val time: String, val 
 @Serializable
 data class HardwareProfile(
     /** "host_share" | "simulated" | "off" */
-    val simMode: String = "simulated",
+    val simMode: String = "host_share",
     val simPhoneNumber: String = "+919876500001",
     val simIccid: String = "8991872000000000001",
     val simImsi: String = "405872000000001",
@@ -49,19 +49,65 @@ data class HardwareProfile(
     val wifiRssi: Int = -48,
     val wifiFreqMhz: Int = 5180,
     /** "auto" | "host_gps" | "spoof" | "off" */
-    val locationMode: String = "auto",
+    val locationMode: String = "host_gps",
+    /** Virtual GPS fix used when [locationMode] is "spoof". */
+    val gpsLat: Double = 39.9042,
+    val gpsLng: Double = 116.4074,
+    val gpsAlt: Double = 43.5,
+    val gpsAccuracy: Float = 5.0f,
     /** "host" | "simulated" | "off" */
     val sensorMode: String = "host",
     /** "host" | "simulated" | "off" */
     val micMode: String = "host",
     /** "host" | "simulated" | "off" */
-    val vibrateMode: String = "simulated",
+    val vibrateMode: String = "host",
     /** "host" | "simulated" | "off" */
     val batteryMode: String = "host",
+    /** Virtual battery shown when [batteryMode] is "simulated". */
+    val batteryLevel: Int = 75,
+    val batteryCharging: Boolean = false,
     /** "host" | "simulated" | "off" */
     val bluetoothMode: String = "host",
     val bluetoothName: String = "NestBox",
-)
+    /** Virtual Wi-Fi scan list, one access point per line: ssid=…;bssid=…;frequency=…;rssi=…;security=WPA2 */
+    val wifiVirtualText: String = "ssid=NestBox-WiFi;bssid=02:00:00:4E:42:58;frequency=5180;rssi=-48;security=WPA2\n" +
+        "ssid=NestBox-Guest;bssid=02:00:00:4E:42:59;frequency=2437;rssi=-62;security=OPEN",
+    /** Virtual Bluetooth devices, one per line: name=…;address=…;kind=DUAL;rssi=…;class=0x240404 */
+    val bluetoothVirtualText: String = "name=NestBox;address=02:41:4E:44:56:42;kind=DUAL;rssi=-42;class=0x240404",
+    /** Virtual cells, one per line: LTE;mcc=460;mnc=01;operator=…;ci=…;tac=…;pci=…;rsrp=-95;… */
+    val cellVirtualText: String = "LTE;mcc=460;mnc=01;operator=China Unicom;short=China Unicom;ci=19088743;tac=9029;pci=123;earfcn=37900;band=40;bandwidth=20000;rsrp=-95;rsrq=-12;rssnr=150;registered=true",
+) {
+    /** The three-way mode ("host" | "simulated" | "off") of one capability, for the device mapping UI. */
+    fun modeOf(key: String): String = when (key) {
+        "camera" -> when (cameraMode) { "off" -> "off"; "simulated", "stream" -> "simulated"; else -> "host" }
+        "mic" -> micMode
+        "gps" -> when (locationMode) { "off" -> "off"; "spoof" -> "simulated"; else -> "host" }
+        "wifi" -> if (wifiMode == "host_mirror") "host" else wifiMode
+        "bluetooth" -> bluetoothMode
+        "cell" -> if (simMode == "host_share") "host" else simMode
+        "sensors" -> sensorMode
+        "vibrate" -> vibrateMode
+        "battery" -> batteryMode
+        else -> "off"
+    }
+
+    /** Returns a copy with one capability switched to a UI mode. */
+    fun withMode(key: String, mode: String): HardwareProfile = when (key) {
+        "camera" -> copy(cameraMode = when (mode) { "host" -> "host_both"; "simulated" -> "simulated"; else -> "off" })
+        "mic" -> copy(micMode = mode)
+        "gps" -> copy(locationMode = when (mode) { "host" -> "host_gps"; "simulated" -> "spoof"; else -> "off" })
+        "wifi" -> copy(wifiMode = if (mode == "host") "host_mirror" else mode, ethernetEnabled = false)
+        "bluetooth" -> copy(bluetoothMode = mode)
+        "cell" -> copy(simMode = if (mode == "host") "host_share" else mode)
+        "sensors" -> copy(sensorMode = mode)
+        "vibrate" -> copy(vibrateMode = mode)
+        "battery" -> copy(batteryMode = mode)
+        else -> this
+    }
+}
+
+/** Keys of the nine device mapping capabilities, in display order. */
+val HW_KEYS = listOf("camera", "mic", "gps", "wifi", "bluetooth", "cell", "sensors", "vibrate", "battery")
 
 /** Launchable app installed inside a guest VM. */
 @Serializable
