@@ -37,6 +37,7 @@ import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.foundation.gestures.detectHorizontalDragGestures
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -874,7 +875,7 @@ class HoverSidebarService : Service() {
             when (tab) {
                 HoverTab.Info -> InfoPanel(vm, health, onCollapse, onStatus = { statusMsg = it })
                 HoverTab.Apps -> AppsPanel(vm, busy, onBusy = onBusy, onStatus = { statusMsg = it })
-                HoverTab.Files -> FilesPanel(vm, onStatus = { statusMsg = it })
+                HoverTab.Files -> FilesPanel(vm, busy, onBusy = onBusy, onStatus = { statusMsg = it })
                 HoverTab.Tools -> ToolsPanel(vm, busy, onBusy = onBusy, onStatus = { statusMsg = it }, onInteract = onInteract, onCollapse = onCollapse)
             }
         }
@@ -1023,38 +1024,166 @@ class HoverSidebarService : Service() {
         }
     }
 
+    /** One entry in the guest's /sdcard, read straight from the machine's data folder on the host. */
+    private data class GuestFile(val name: String, val path: String, val isDir: Boolean, val sizeBytes: Long)
+
+    /** The guest's /sdcard is files/vms/<id>/guest/rootless/data/media/0 on the phone. */
+    private fun guestSdDir(vmId: String): File = File(filesDir, "vms/$vmId/guest/rootless/data/media/0")
+
+    private fun guestList(dir: File, guestPath: String): List<GuestFile> =
+        dir.listFiles().orEmpty()
+            .filter { !it.name.startsWith(".") && it.name != "Android" }
+            .map { GuestFile(it.name, "$guestPath/${it.name}", it.isDirectory, if (it.isDirectory) 0 else it.length()) }
+            .sortedWith(compareBy<GuestFile> { !it.isDir }.thenBy { it.name.lowercase() })
+
+    /** Copies [src] into [dstDir] (host-side path inside the guest's storage). */
+    private fun copyIntoGuest(src: File, dstDir: File): Result<File> = runCatching {
+        if (!src.isFile) throw IOException("文件不存在：${src.name}")
+        dstDir.mkdirs()
+        val dst = File(dstDir, src.name)
+        src.copyTo(dst, overwrite = true)
+        dst
+    }
+
+    /**
+     * VOS-style two-way file manager: Host → Guest browses the phone (with quick folders) and
+     * copies into the guest's Download (or Host = shared folder); Guest → Host browses the
+     * guest's /sdcard (the machine's data folder, no shell needed) and pulls into phone Download.
+     */
     @Composable
-    private fun FilesPanel(vm: VmConfig, onStatus: (String) -> Unit) {
+    private fun FilesPanel(vm: VmConfig, busy: Boolean, onBusy: (Boolean) -> Unit, onStatus: (String) -> Unit) {
         val scopeUi = rememberCoroutineScope()
-        var files by remember { mutableStateOf<List<File>>(emptyList()) }
+        val extRoot = remember { android.os.Environment.getExternalStorageDirectory() }
+        var hostToGuest by remember { mutableStateOf(true) }
+        var hostDir by remember { mutableStateOf(File(extRoot, "Download").takeIf { it.isDirectory } ?: extRoot) }
+        var guestDir by remember { mutableStateOf("/sdcard") }
+        var targetGuestDir by remember { mutableStateOf("/sdcard/Download") }
+        var targetHostDir by remember { mutableStateOf(File(extRoot, "Download")) }
+        var hostEntries by remember { mutableStateOf<List<File>>(emptyList()) }
+        var guestEntries by remember { mutableStateOf<List<GuestFile>>(emptyList()) }
         var tick by remember { mutableIntStateOf(0) }
-        LaunchedEffect(tick) {
-            files = withContext(Dispatchers.IO) {
-                SharedFolder.hostDir().listFiles()
-                    ?.filter { !it.name.startsWith(".") && it.name != "logs" }
-                    ?.sortedWith(compareBy<File> { !it.isDirectory }.thenBy { it.name.lowercase() })
-                    .orEmpty()
+
+        LaunchedEffect(hostToGuest, hostDir, guestDir, tick) {
+            if (hostToGuest) {
+                hostEntries = withContext(Dispatchers.IO) {
+                    hostDir.listFiles()
+                        ?.filter { !it.name.startsWith(".") && !it.name.startsWith(".nb_") }
+                        ?.sortedWith(compareBy<File> { !it.isDirectory }.thenBy { it.name.lowercase() })
+                        .orEmpty()
+                }
+            } else {
+                guestEntries = withContext(Dispatchers.IO) {
+                    val rel = guestDir.removePrefix("/sdcard").trimStart('/')
+                    val dir = if (rel.isEmpty()) guestSdDir(vm.id) else File(guestSdDir(vm.id), rel)
+                    if (!dir.isDirectory) emptyList() else guestList(dir, guestDir)
+                }
             }
         }
+
+        fun guestHostDir(path: String): File {
+            val rel = path.removePrefix("/sdcard").trimStart('/')
+            return if (rel.isEmpty()) guestSdDir(vm.id) else File(guestSdDir(vm.id), rel)
+        }
+
         Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            Text("共享文件夹 · /sdcard/Nestbox ↔ /sdcard/Host", style = mono(Nb.T10_5, 400, Nb.Text3), maxLines = 2)
-            Row(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically) {
-                Text("点击文件复制到虚拟机 Download", style = mono(Nb.T10_5, 400, Nb.Text3), modifier = Modifier.weight(1f), maxLines = 1, overflow = TextOverflow.Ellipsis)
+            // Direction toggle: Host → Guest / Guest → Host
+            Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(Nb.RPill)).background(Nb.Surface).padding(3.dp)) {
+                listOf(true to "Host → Guest", false to "Guest → Host").forEach { (dirFlag, label) ->
+                    val on = hostToGuest == dirFlag
+                    Box(
+                        Modifier.weight(1f).height(30.dp).clip(RoundedCornerShape(Nb.RPill))
+                            .background(if (on) Nb.Accent else Color.Transparent)
+                            .clickable { hostToGuest = dirFlag },
+                        contentAlignment = Alignment.Center,
+                    ) { Text(label, style = ui(Nb.T12, 600, if (on) Nb.OnAccent else Nb.Text3)) }
+                }
+            }
+
+            // Up + quick folders + refresh
+            Row(
+                Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
+                horizontalArrangement = Arrangement.spacedBy(6.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                HeaderBadge("↑ 上级") {
+                    if (hostToGuest) {
+                        hostDir.parentFile?.takeIf { it.path.startsWith(extRoot.path) }?.let { hostDir = it }
+                    } else {
+                        val trimmed = guestDir.trimEnd('/')
+                        val p = trimmed.substringBeforeLast('/', "")
+                        guestDir = if (trimmed.isEmpty() || p.isEmpty()) "/" else p
+                    }
+                }
+                if (hostToGuest) {
+                    listOf("Download" to File(extRoot, "Download"), "Nestbox" to SharedFolder.hostDir(),
+                        "Pictures" to File(extRoot, "Pictures"), "DCIM" to File(extRoot, "DCIM"), "/sdcard" to extRoot)
+                        .forEach { (lbl, dir) -> if (dir.isDirectory) HeaderBadge(lbl) { hostDir = dir } }
+                } else {
+                    listOf("Download" to "/sdcard/Download", "Host" to "/sdcard/Host",
+                        "Pictures" to "/sdcard/Pictures", "/sdcard" to "/sdcard")
+                        .forEach { (lbl, path) -> HeaderBadge(lbl) { guestDir = path } }
+                }
                 HeaderBadge("↻") { tick++ }
             }
-            LazyColumn(Modifier.fillMaxWidth().height(250.dp), verticalArrangement = Arrangement.spacedBy(5.dp)) {
-                if (files.isEmpty()) item {
-                    Text("共享文件夹为空", style = ui(Nb.T12, 400, Nb.Text3), modifier = Modifier.padding(8.dp))
+
+            // From / To row
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                Text(
+                    if (hostToGuest) "来自：${hostDir.path.replace(extRoot.path, "/sdcard")}" else "来自：$guestDir",
+                    style = mono(Nb.T10_5, 400, Nb.Text3), maxLines = 1, overflow = TextOverflow.Ellipsis,
+                    modifier = Modifier.weight(1f),
+                )
+                if (hostToGuest) {
+                    val alt = if (targetGuestDir == "/sdcard/Download") "/sdcard/Host" else "/sdcard/Download"
+                    HeaderBadge("到：${targetGuestDir.substringAfterLast('/')}") { targetGuestDir = alt }
+                } else {
+                    val dl = File(extRoot, "Download")
+                    HeaderBadge("到：${targetHostDir.name}") {
+                        targetHostDir = if (targetHostDir.path == dl.path) SharedFolder.hostDir() else dl
+                    }
                 }
-                items(files, key = { it.path }) { f ->
-                    FileRow(f.name, f.isDirectory, f.length(), false) {
-                        if (!f.isDirectory) {
-                            onStatus("正在复制 ${f.name}…")
-                            scopeUi.launch {
-                                val dst = guestDownloadDir(vm.id).apply { mkdirs() }
-                                val res = withContext(Dispatchers.IO) { runCatching { f.copyTo(File(dst, f.name), overwrite = true) } }
-                                res.onSuccess { onStatus("已复制到 /sdcard/Download/${f.name}") }
-                                    .onFailure { onStatus("复制失败：${it.message?.take(48)}") }
+            }
+
+            // File list
+            LazyColumn(Modifier.fillMaxWidth().height(235.dp), verticalArrangement = Arrangement.spacedBy(5.dp)) {
+                if (hostToGuest) {
+                    if (hostEntries.isEmpty()) item {
+                        Text("文件夹为空", style = ui(Nb.T12, 400, Nb.Text3), modifier = Modifier.padding(8.dp))
+                    }
+                    items(hostEntries, key = { it.path }) { f ->
+                        FileRow(f.name, f.isDirectory, f.length(), busy) {
+                            if (f.isDirectory) {
+                                hostDir = f
+                            } else if (!busy) {
+                                onBusy(true)
+                                onStatus("正在复制 ${f.name} → $targetGuestDir…")
+                                scopeUi.launch {
+                                    val dst = withContext(Dispatchers.IO) { guestHostDir(targetGuestDir) }
+                                    val res = withContext(Dispatchers.IO) { copyIntoGuest(f, dst) }
+                                    onBusy(false)
+                                    res.onSuccess { tick++; onStatus("已复制 → $targetGuestDir") }
+                                        .onFailure { onStatus("复制失败：${it.message?.take(60)}") }
+                                }
+                            }
+                        }
+                    }
+                } else {
+                    if (guestEntries.isEmpty()) item {
+                        Text("文件夹为空", style = ui(Nb.T12, 400, Nb.Text3), modifier = Modifier.padding(8.dp))
+                    }
+                    items(guestEntries, key = { it.path }) { e ->
+                        FileRow(e.name, e.isDir, e.sizeBytes, busy) {
+                            if (e.isDir) {
+                                guestDir = e.path
+                            } else if (!busy) {
+                                onBusy(true)
+                                onStatus("正在拉取 ${e.name} → 手机 Download…")
+                                scopeUi.launch {
+                                    val res = withContext(Dispatchers.IO) { copyIntoGuest(guestHostDir(e.path), targetHostDir) }
+                                    onBusy(false)
+                                    res.onSuccess { tick++; onStatus("已保存 → ${it.path.replace(extRoot.path, "/sdcard")}") }
+                                        .onFailure { onStatus("复制失败：${it.message?.take(60)}") }
+                                }
                             }
                         }
                     }
@@ -1349,7 +1478,7 @@ class HoverSidebarService : Service() {
                 Text(name, style = ui(Nb.T12_5, 500), maxLines = 1, overflow = TextOverflow.Ellipsis)
                 Text(if (isDir) "文件夹" else formatSize(sizeBytes), style = mono(Nb.T10_5, 400, Nb.Text3))
             }
-            Text(if (isDir) "—" else if (busy) "…" else "复制", style = mono(Nb.T11, 500, if (isDir) Nb.Text3 else Nb.Accent))
+            Text(if (isDir) "打开" else if (busy) "…" else "复制", style = mono(Nb.T11, 500, if (isDir) Nb.Text3 else Nb.Accent))
         }
     }
 
