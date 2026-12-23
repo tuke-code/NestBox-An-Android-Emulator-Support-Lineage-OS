@@ -44,6 +44,7 @@ import app.nestbox.ui.Routes
 import app.nestbox.ui.components.BackBar
 import app.nestbox.ui.components.CardRows
 import app.nestbox.ui.components.InfoRow
+import app.nestbox.ui.components.ListCard
 import app.nestbox.ui.components.NbIcon
 import app.nestbox.ui.components.NbIcons
 import app.nestbox.ui.components.NbToggle
@@ -132,6 +133,12 @@ fun DetailScreen(vm: AppViewModel, nav: NavHostController, id: String) {
             }
             Tile(NbIcons.Transfer, stringResource(R.string.detail_transfer), stringResource(R.string.detail_transfer_sub), Modifier.weight(1f)) { nav.navigate(Routes.transfer(v.id)) }
             Tile(NbIcons.Terminal, "ADB", stringResource(R.string.detail_adb_sub), Modifier.weight(1f)) { vm.copyAdb() }
+        }
+        ListCard {
+            InfoRow(NbIcons.Tune, stringResource(R.string.hw_title), stringResource(R.string.hw_sub), onClick = {
+                vm.openHardware(v.id)
+                nav.navigate(Routes.hardware(v.id))
+            }) { NbIcon(NbIcons.OpenInFull, 18.dp, Nb.Text3) }
         }
         Section(stringResource(R.string.section_system)) {
             CardRows(sysToggles) { t ->

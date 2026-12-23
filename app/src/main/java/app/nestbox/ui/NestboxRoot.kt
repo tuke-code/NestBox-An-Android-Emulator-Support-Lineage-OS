@@ -23,6 +23,7 @@ import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
 import app.nestbox.ui.components.ToastCard
 import app.nestbox.ui.screens.DetailScreen
+import app.nestbox.ui.screens.HardwareScreen
 import app.nestbox.ui.screens.HomeScreen
 import app.nestbox.ui.screens.RunScreen
 import app.nestbox.ui.screens.SettingsScreen
@@ -39,6 +40,7 @@ object Routes {
     const val Wizard = "wizard"
     fun detail(id: String) = "detail/$id"
     fun spoof(id: String) = "spoof/$id"
+    fun hardware(id: String) = "hardware/$id"
     fun transfer(id: String) = "transfer/$id"
     fun run(id: String) = "run/$id"
 }
@@ -56,12 +58,14 @@ fun NestboxRoot(vm: AppViewModel = viewModel()) {
     val toast by vm.toast.collectAsStateWithLifecycle()
     val openVm by vm.openVm.collectAsStateWithLifecycle()
     val askNotifications = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { }
+    val askMultiple = rememberLauncherForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) { }
     LaunchedEffect(Unit) {
         vm.events.collect { e ->
             when (e) {
                 UiEvent.AskNotifications ->
                     if (Build.VERSION.SDK_INT >= 33) askNotifications.launch(Manifest.permission.POST_NOTIFICATIONS)
                 UiEvent.AskStorage -> askNotifications.launch(Manifest.permission.WRITE_EXTERNAL_STORAGE)
+                is UiEvent.AskPermissions -> askMultiple.launch(e.perms.toTypedArray())
             }
         }
     }
@@ -80,6 +84,7 @@ fun NestboxRoot(vm: AppViewModel = viewModel()) {
             composable(Routes.Wizard) { WizardScreen(vm, nav) }
             composable("detail/{id}") { DetailScreen(vm, nav, it.arguments?.getString("id").orEmpty()) }
             composable("spoof/{id}") { SpoofScreen(vm, nav, it.arguments?.getString("id").orEmpty()) }
+            composable("hardware/{id}") { HardwareScreen(vm, nav, it.arguments?.getString("id").orEmpty()) }
             composable("transfer/{id}") { TransferScreen(vm, nav, it.arguments?.getString("id").orEmpty()) }
             composable("run/{id}") { RunScreen(vm, nav, it.arguments?.getString("id").orEmpty()) }
         }

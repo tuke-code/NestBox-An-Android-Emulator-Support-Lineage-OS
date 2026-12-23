@@ -36,6 +36,12 @@ import androidx.compose.material.icons.rounded.LightMode
 import androidx.compose.material.icons.rounded.LocationOn
 import androidx.compose.material.icons.rounded.Lock
 import androidx.compose.material.icons.rounded.Memory
+import androidx.compose.material.icons.rounded.Mic
+import androidx.compose.material.icons.rounded.Wifi
+import androidx.compose.material.icons.rounded.Bluetooth
+import androidx.compose.material.icons.rounded.Sensors
+import androidx.compose.material.icons.rounded.Vibration
+import androidx.compose.material.icons.rounded.CellTower
 import androidx.compose.material.icons.rounded.OpenInFull
 import androidx.compose.material.icons.rounded.PhoneAndroid
 import androidx.compose.material.icons.rounded.PhotoCamera
@@ -140,6 +146,14 @@ object NbIcons {
     }
 
     val Delete = Icons.Rounded.DeleteForever
+
+    // Device mapping
+    val Mic = Icons.Rounded.Mic
+    val Wifi = Icons.Rounded.Wifi
+    val Bluetooth = Icons.Rounded.Bluetooth
+    val Sensors = Icons.Rounded.Sensors
+    val Vibration = Icons.Rounded.Vibration
+    val SignalCellular = Icons.Rounded.CellTower
 
     fun preset(id: String) = when (id) {
         "battery" -> Battery
