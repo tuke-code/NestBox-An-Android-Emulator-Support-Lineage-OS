@@ -1563,6 +1563,15 @@ long tawcroot_netemu_setsockopt(const tawcroot_syscall_args *a, ucontext_t *uc)
 {
 	(void)uc;
 	int level = (int)a->b, opt = (int)a->c;
+	/* Android's ueventd asks for a 16 MiB uevent socket and aborts (SIGABRT) when
+	 * SO_RCVBUFFORCE fails. Inside the app sandbox there is no CAP_NET_ADMIN, and
+	 * some kernels cap SO_RCVBUF below 2*16 MiB (e.g. Redmi K70 Ultra), so the
+	 * readback is too small and the force call is refused: ueventd then exits with
+	 * "Could not open uevent socket". There is no real uevent traffic in the
+	 * fake network, so accept the buffer-size request instead of failing boot. */
+	if (level == NE_SOL_SOCKET && opt == 33 /* SO_RCVBUFFORCE */ &&
+	    (tawcroot_namespace.session & TAWC_NS_INIT_SESSION))
+		return 0;
 	int is_genl = 0;
 	uint32_t port = stub_port_kind(a->a, &is_genl);
 	if (port) {
