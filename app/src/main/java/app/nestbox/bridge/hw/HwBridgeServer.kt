@@ -115,10 +115,16 @@ class HwBridgeServer(
             }
         }
         wifiSyncJob = scope.launch(Dispatchers.IO) {
+            var tick = 0
             while (isActive) {
                 delay(4_000)
                 val cur = vm
-                val s = wifi.writeNetemuState(tawcrootDir, cur.hardware, refreshScans = false)
+                tick++
+                // The guest's Wi-Fi UI scans through netemu (tawcroot), which only reads
+                // vos-wifi.dat and never asks the host bridge for OP_WIFI_SCAN. Refresh the
+                // host's scan list here, otherwise only the connected AP would be visible.
+                val refreshScans = cur.hardware.wifiMode == "host_mirror" && tick % 2 == 0
+                val s = wifi.writeNetemuState(tawcrootDir, cur.hardware, refreshScans = refreshScans)
                 val key = Triple(s.mode, s.connected, s.activeSsid)
                 if (key != lastWifiKey) {
                     lastWifiKey = key
