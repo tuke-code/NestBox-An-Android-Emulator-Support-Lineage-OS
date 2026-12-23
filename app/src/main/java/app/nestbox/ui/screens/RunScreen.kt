@@ -55,6 +55,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.viewinterop.AndroidView
 import androidx.lifecycle.Lifecycle
 import app.nestbox.overlay.ScreenGrab
+import app.nestbox.overlay.GuestSession
 import androidx.lifecycle.compose.LifecycleEventEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavHostController
@@ -103,7 +104,10 @@ fun RunScreen(vm: AppViewModel, nav: NavHostController, id: String) {
         captureFrame(surfaceView) { bmp ->
             if (bmp != null) vm.saveLastFrame(id, bmp)
             vm.setVisible(id, false)
-            nav.toDetail(id)
+            // The frame copy is async; another navigation (e.g. the hover sidebar opening
+            // another machine) may have happened meanwhile, so only go back if still on this one.
+            if (nav.currentDestination?.route == "run/{id}" &&
+                nav.currentBackStackEntry?.arguments?.getString("id") == id) nav.toDetail(id)
         }
     }
 
@@ -112,7 +116,17 @@ fun RunScreen(vm: AppViewModel, nav: NavHostController, id: String) {
         view.keepScreenOn = settings.keepScreenOn
         onDispose { view.keepScreenOn = false }
     }
-    LifecycleEventEffect(Lifecycle.Event.ON_RESUME) { vm.setVisible(id, true) }
+    // The hover sidebar only exists while the guest display is the current screen.
+    DisposableEffect(id) {
+        GuestSession.activeVmId.value = id
+        onDispose {
+            vm.setVisible(id, false)
+            if (GuestSession.activeVmId.value == id) GuestSession.activeVmId.value = null
+        }
+    }
+    LifecycleEventEffect(Lifecycle.Event.ON_RESUME) {
+        vm.setVisible(id, true)
+    }
     // Leaving the app (home, recents) minimizes too, so coming back shows the card.
     LifecycleEventEffect(Lifecycle.Event.ON_PAUSE) { if (running) minimize() }
     BackHandler {
