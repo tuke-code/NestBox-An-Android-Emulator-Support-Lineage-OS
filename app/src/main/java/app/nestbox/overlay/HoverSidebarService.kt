@@ -956,6 +956,14 @@ class HoverSidebarService : Service() {
                     }
                     onCollapse()
                 }
+                ActionChip("控制台", Nb.Surface2, Nb.Text, Modifier.weight(1f)) {
+                    onCollapse()
+                    startActivity(
+                        Intent(this@HoverSidebarService, MainActivity::class.java)
+                            .putExtra(Notifications.EXTRA_CONSOLE_VM, vm.id)
+                            .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_SINGLE_TOP or Intent.FLAG_ACTIVITY_CLEAR_TOP),
+                    )
+                }
                 ActionChip("主页", Nb.Surface2, Nb.Text, Modifier.weight(1f)) { key(vm.id, KeyEvent.KEYCODE_HOME, onStatus) }
                 ActionChip("返回", Nb.Surface2, Nb.Text, Modifier.weight(1f)) { key(vm.id, KeyEvent.KEYCODE_BACK, onStatus) }
                 ActionChip("停止", Nb.Surface2, Nb.Red, Modifier.weight(1f)) {
@@ -1001,7 +1009,7 @@ class HoverSidebarService : Service() {
         Box(
             modifier.height(34.dp).clip(RoundedCornerShape(Nb.R12)).background(bg).clickable(onClick = onClick),
             contentAlignment = Alignment.Center,
-        ) { Text(label, style = ui(Nb.T12, 600, fg)) }
+        ) { Text(label, style = ui(Nb.T12, 600, fg), maxLines = 1) }
     }
 
     @Composable
@@ -1327,14 +1335,6 @@ class HoverSidebarService : Service() {
             }
             ToolRow("客户机主屏幕", "返回客户机桌面", NbIcons.Home, Nb.Text2, "主页") {
                 key(vm.id, KeyEvent.KEYCODE_HOME, onStatus)
-            }
-            ToolRow("控制台", "回到 NestBox 主界面", NbIcons.Back, Nb.Red, "返回") {
-                onCollapse()
-                startActivity(
-                    Intent(this@HoverSidebarService, MainActivity::class.java)
-                        .putExtra(Notifications.EXTRA_CONSOLE_VM, vm.id)
-                        .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_SINGLE_TOP or Intent.FLAG_ACTIVITY_CLEAR_TOP),
-                )
             }
         }
     }
