@@ -11,6 +11,7 @@ import android.net.NetworkRequest
 import android.net.wifi.WifiInfo
 import android.net.wifi.WifiManager
 import android.os.Build
+import android.os.SystemClock
 import android.system.Os
 import androidx.core.content.ContextCompat
 import app.nestbox.vm.HardwareProfile
@@ -59,6 +60,8 @@ class WifiBridge(private val context: Context) {
     private var cachedWifiNetHandle: Long = -1L
     @Volatile
     private var cachedScans: List<WifiApSnapshot> = emptyList()
+    @Volatile
+    private var lastScanRequestAt: Long = 0L
     private var wifiCallback: ConnectivityManager.NetworkCallback? = null
 
     fun startMonitor() {
@@ -149,7 +152,9 @@ class WifiBridge(private val context: Context) {
             else -> {
                 val cur = readHostWifi()
                 val scanned = if (refreshScans) {
-                    readHostScanResults().also { cachedScans = it }
+                    readHostScanResults().also {
+                        cachedScans = it
+                    }
                 } else {
                     cachedScans
                 }
@@ -405,6 +410,13 @@ class WifiBridge(private val context: Context) {
             PackageManager.PERMISSION_GRANTED
         ) {
             return@runCatching emptyList()
+        }
+        // Android keeps returning the last cached list when an app asks for a fresh scan;
+        // startScan() is what makes the host radio look for APs around it.
+        val now = SystemClock.elapsedRealtime()
+        if (now - lastScanRequestAt > 8_000L) {
+            lastScanRequestAt = now
+            runCatching { wm.startScan() }
         }
         @Suppress("DEPRECATION")
         val raw = wm.scanResults ?: return@runCatching emptyList()
