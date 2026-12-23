@@ -84,7 +84,8 @@ fun HardwareScreen(vm: AppViewModel, nav: NavHostController, id: String) {
         ),
         HwCap(
             "wifi", NbIcons.Wifi, stringResource(R.string.hw_wifi), listOf("host", "simulated", "off"),
-            current = { it.wifiMode }, set = { h, m -> h.copy(wifiMode = m, ethernetEnabled = false) },
+            current = { if (it.wifiMode == "host_mirror") "host" else it.wifiMode },
+            set = { h, m -> h.copy(wifiMode = if (m == "host") "host_mirror" else m, ethernetEnabled = false) },
         ),
         HwCap(
             "bluetooth", NbIcons.Bluetooth, stringResource(R.string.hw_bluetooth), listOf("host", "off"),
