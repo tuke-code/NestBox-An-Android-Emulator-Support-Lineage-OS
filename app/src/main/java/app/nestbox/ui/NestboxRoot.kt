@@ -29,6 +29,7 @@ import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import app.nestbox.ui.components.ToastCard
+import app.nestbox.overlay.GuestSession
 import app.nestbox.ui.screens.DetailScreen
 import app.nestbox.ui.screens.HardwareScreen
 import app.nestbox.ui.screens.HomeScreen

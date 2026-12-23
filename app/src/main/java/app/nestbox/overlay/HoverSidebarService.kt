@@ -217,7 +217,7 @@ class HoverSidebarService : Service() {
             Notifications.hover(this, currentName),
             ServiceInfo.FOREGROUND_SERVICE_TYPE_SPECIAL_USE,
         )
-        if (!Settings.canDrawOverlays(this) || !app.settings.settings.value.hoverSidebar) {
+        if (!Settings.canDrawOverlays(this) || !app.settings.settings.value.hoverSidebar || GuestSession.activeVmId.value == null) {
             stopSelf()
             return START_NOT_STICKY
         }
@@ -225,6 +225,9 @@ class HoverSidebarService : Service() {
         if (runningVms.isEmpty()) {
             stopSelf()
             return START_NOT_STICKY
+        }
+        intent?.getStringExtra(EXTRA_VM_ID)?.let { id ->
+            if (runningVms.any { it.id == id }) selectedVmId = id
         }
         ensureOverlayAttached()
         return START_NOT_STICKY
@@ -244,7 +247,8 @@ class HoverSidebarService : Service() {
     private fun observeRunningState() {
         scope.launch {
             while (isActive) {
-                if (!app.settings.settings.value.hoverSidebar || !Settings.canDrawOverlays(this@HoverSidebarService)) {
+                if (!app.settings.settings.value.hoverSidebar || !Settings.canDrawOverlays(this@HoverSidebarService) ||
+                    GuestSession.activeVmId.value == null) {
                     stopSelf()
                     break
                 }
@@ -941,11 +945,15 @@ class HoverSidebarService : Service() {
             }
             Row(horizontalArrangement = Arrangement.spacedBy(6.dp), modifier = Modifier.fillMaxWidth()) {
                 ActionChip("进入", Nb.Accent, Nb.OnAccent, Modifier.weight(1f)) {
-                    startActivity(
-                        Intent(this@HoverSidebarService, MainActivity::class.java)
-                            .putExtra(Notifications.EXTRA_OPEN_VM, vm.id)
-                            .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_SINGLE_TOP or Intent.FLAG_ACTIVITY_CLEAR_TOP),
-                    )
+                    // Already looking at this machine: just close the panel. Sending the intent
+                    // here would pause the activity and minimize the guest we are trying to keep.
+                    if (GuestSession.activeVmId.value != vm.id) {
+                        startActivity(
+                            Intent(this@HoverSidebarService, MainActivity::class.java)
+                                .putExtra(Notifications.EXTRA_OPEN_VM, vm.id)
+                                .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_SINGLE_TOP or Intent.FLAG_ACTIVITY_CLEAR_TOP),
+                        )
+                    }
                     onCollapse()
                 }
                 ActionChip("主页", Nb.Surface2, Nb.Text, Modifier.weight(1f)) { key(vm.id, KeyEvent.KEYCODE_HOME, onStatus) }
@@ -1532,6 +1540,7 @@ class HoverSidebarService : Service() {
     companion object {
         private const val NOTIFICATION_ID = 997
         private const val EXTRA_VM_NAME = "vmName"
+        private const val EXTRA_VM_ID = "vmId"
         private const val PREF_NAME = "hover_sidebar"
         private const val KEY_DOCKED_RIGHT = "docked_right"
         private const val KEY_BAR_Y_FRAC = "bar_y_fraction"
@@ -1545,10 +1554,11 @@ class HoverSidebarService : Service() {
         private const val PANEL_IDLE_HIDE_MS = 10000L
 
         /** Starts/updates or stops the floating sidebar according to running machines and the setting. */
-        fun sync(context: Context, enabled: Boolean, runningVmName: String?) {
+        fun sync(context: Context, enabled: Boolean, runningVmName: String?, runningVmId: String? = null) {
             val intent = Intent(context, HoverSidebarService::class.java)
             if (enabled && runningVmName != null && Settings.canDrawOverlays(context)) {
                 intent.putExtra(EXTRA_VM_NAME, runningVmName)
+                runningVmId?.let { intent.putExtra(EXTRA_VM_ID, it) }
                 runCatching { context.startForegroundService(intent) }
             } else {
                 runCatching { context.stopService(intent) }

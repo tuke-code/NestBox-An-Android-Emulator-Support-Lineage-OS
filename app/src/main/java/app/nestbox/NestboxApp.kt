@@ -5,6 +5,7 @@ import app.nestbox.engine.ServiceEngine
 import app.nestbox.engine.VmEngine
 import app.nestbox.host.HostInfo
 import app.nestbox.overlay.HoverSidebarService
+import app.nestbox.overlay.GuestSession
 import app.nestbox.service.Notifications
 import app.nestbox.settings.SettingsStore
 import app.nestbox.settings.SetupStore
@@ -44,6 +45,7 @@ class NestboxApp : Application() {
         // Each machine runs in its own VmService process with the container engine.
         engine = ServiceEngine(this) { settings.settings.value }
         appScope.launch { settings.settings.collect { syncHover() } }
+        appScope.launch { GuestSession.activeVmId.collect { syncHover() } }
         appScope.launch {
             repo.vms.collect { list ->
                 list.forEach { vm ->
@@ -63,7 +65,10 @@ class NestboxApp : Application() {
     fun syncHover() {
         if (!isUiProcess) return
         val enabled = settings.settings.value.hoverSidebar
-        val running = repo.vms.value.firstOrNull { engine.state(it.id).value == VmState.Running }
-        HoverSidebarService.sync(this, enabled, running?.name)
+        // Only while the guest display itself is on screen; the console pages must stay clean.
+        val activeId = GuestSession.activeVmId.value
+        val active = if (activeId != null && engine.state(activeId).value == VmState.Running) activeId else null
+        val name = active?.let { id -> repo.vms.value.firstOrNull { it.id == id }?.name }
+        HoverSidebarService.sync(this, enabled, name, active)
     }
 }
