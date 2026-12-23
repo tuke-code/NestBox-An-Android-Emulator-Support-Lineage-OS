@@ -93,10 +93,6 @@
                 android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE"
                 android:value="Displays floating quick tools and telemetry while a virtual machine is running" />
         </service>
-        <activity
-            android:name=".overlay.FileDropActivity"
-            android:exported="false"
-            android:theme="@android:style/Theme.Translucent.NoTitleBar" />
 
         <service
             android:name=".adb.PairingService"

@@ -1264,14 +1264,6 @@ class HoverSidebarService : Service() {
         }
 
         Column(Modifier.fillMaxWidth().verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-            ToolRow("文件投放", "选择手机文件 → 客户机 /sdcard/Download", NbIcons.UploadFile, Nb.Accent, "选择") {
-                startActivity(
-                    Intent(this@HoverSidebarService, FileDropActivity::class.java)
-                        .putExtra(FileDropActivity.EXTRA_VM_ID, vm.id)
-                        .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
-                )
-                onCollapse()
-            }
             ToolRow("截取画面", "截取客户机画面 → PNG", NbIcons.Camera, Nb.Amber, if (shotBusy) "…" else "截图") { shotTick++ }
             ToolRow("Trinity FPS HUD", if (hudEnabled) "覆盖层可见" else "覆盖层已隐藏", NbIcons.Speed, Nb.Green, if (hudEnabled) "ON" else "OFF") {
                 hudEnabled = !hudEnabled
