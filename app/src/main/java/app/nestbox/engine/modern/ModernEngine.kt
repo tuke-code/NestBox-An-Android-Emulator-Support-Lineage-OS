@@ -73,6 +73,15 @@ class ModernEngine(
 
     private fun guestDir(id: String) = File(base, "$id/guest")
 
+    /** Removes the previous run's engine sockets (see start). */
+    private fun clearStaleSockets(id: String) {
+        val run = File(guestDir(id), "rootless/run")
+        for (name in listOf("kumquat-gpu-0", "vine-gralloc", "wayland-0", "gl",
+                            "pulse/native", "vos/vos")) {
+            runCatching { File(run, name).delete() }
+        }
+    }
+
     private fun line(text: String, pct: Float) {
         synchronized(log) {
             log += text
@@ -144,6 +153,10 @@ class ModernEngine(
         this.vm = vm
         if (surface != null) this.surface = surface
         synchronized(log) { log.clear() }
+        // An engine that crashed (the GPU server's SIGSEGV, a killed process) leaves its
+        // unix sockets behind, and the next start failed with "Address already in use"
+        // until they were removed. The engine recreates them.
+        clearStaleSockets(vm.id)
         line("[nestbox] Modern engine · Wayondroid · ${vm.name}", 0f)
         try {
             prepare(vm) { p, t -> line(t, p * 0.4f) }
