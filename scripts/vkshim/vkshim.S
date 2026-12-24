@@ -1,4 +1,23 @@
 	.text
+	.globl vkAcquireDrmDisplayEXT
+	.type vkAcquireDrmDisplayEXT, %function
+vkAcquireDrmDisplayEXT:
+	stp x0, x1, [sp, #-16]!
+	stp x2, x3, [sp, #-16]!
+	stp x4, x5, [sp, #-16]!
+	stp x6, x7, [sp, #-16]!
+	stp x8, x9, [sp, #-16]!
+	stp x10, x11, [sp, #-16]!
+	mov w0, #0
+	bl nbv_resolve
+	mov x16, x0
+	ldp x10, x11, [sp], #16
+	ldp x8, x9, [sp], #16
+	ldp x6, x7, [sp], #16
+	ldp x4, x5, [sp], #16
+	ldp x2, x3, [sp], #16
+	ldp x0, x1, [sp], #16
+	br x16
 	.globl vkAcquireImageANDROID
 	.type vkAcquireImageANDROID, %function
 vkAcquireImageANDROID:
@@ -7,9 +26,11 @@ vkAcquireImageANDROID:
 	stp x4, x5, [sp, #-16]!
 	stp x6, x7, [sp, #-16]!
 	stp x8, x9, [sp, #-16]!
-	mov w0, #0
+	stp x10, x11, [sp, #-16]!
+	mov w0, #1
 	bl nbv_resolve
 	mov x16, x0
+	ldp x10, x11, [sp], #16
 	ldp x8, x9, [sp], #16
 	ldp x6, x7, [sp], #16
 	ldp x4, x5, [sp], #16
@@ -24,9 +45,11 @@ vkAcquireNextImage2KHR:
 	stp x4, x5, [sp, #-16]!
 	stp x6, x7, [sp, #-16]!
 	stp x8, x9, [sp, #-16]!
-	mov w0, #1
+	stp x10, x11, [sp, #-16]!
+	mov w0, #2
 	bl nbv_resolve
 	mov x16, x0
+	ldp x10, x11, [sp], #16
 	ldp x8, x9, [sp], #16
 	ldp x6, x7, [sp], #16
 	ldp x4, x5, [sp], #16
@@ -41,9 +64,49 @@ vkAcquireNextImageKHR:
 	stp x4, x5, [sp, #-16]!
 	stp x6, x7, [sp, #-16]!
 	stp x8, x9, [sp, #-16]!
-	mov w0, #2
+	stp x10, x11, [sp, #-16]!
+	mov w0, #3
 	bl nbv_resolve
 	mov x16, x0
+	ldp x10, x11, [sp], #16
+	ldp x8, x9, [sp], #16
+	ldp x6, x7, [sp], #16
+	ldp x4, x5, [sp], #16
+	ldp x2, x3, [sp], #16
+	ldp x0, x1, [sp], #16
+	br x16
+	.globl vkAcquirePerformanceConfigurationINTEL
+	.type vkAcquirePerformanceConfigurationINTEL, %function
+vkAcquirePerformanceConfigurationINTEL:
+	stp x0, x1, [sp, #-16]!
+	stp x2, x3, [sp, #-16]!
+	stp x4, x5, [sp, #-16]!
+	stp x6, x7, [sp, #-16]!
+	stp x8, x9, [sp, #-16]!
+	stp x10, x11, [sp, #-16]!
+	mov w0, #4
+	bl nbv_resolve
+	mov x16, x0
+	ldp x10, x11, [sp], #16
+	ldp x8, x9, [sp], #16
+	ldp x6, x7, [sp], #16
+	ldp x4, x5, [sp], #16
+	ldp x2, x3, [sp], #16
+	ldp x0, x1, [sp], #16
+	br x16
+	.globl vkAcquireProfilingLockKHR
+	.type vkAcquireProfilingLockKHR, %function
+vkAcquireProfilingLockKHR:
+	stp x0, x1, [sp, #-16]!
+	stp x2, x3, [sp, #-16]!
+	stp x4, x5, [sp, #-16]!
+	stp x6, x7, [sp, #-16]!
+	stp x8, x9, [sp, #-16]!
+	stp x10, x11, [sp, #-16]!
+	mov w0, #5
+	bl nbv_resolve
+	mov x16, x0
+	ldp x10, x11, [sp], #16
 	ldp x8, x9, [sp], #16
 	ldp x6, x7, [sp], #16
 	ldp x4, x5, [sp], #16
@@ -58,9 +121,11 @@ vkAllocateCommandBuffers:
 	stp x4, x5, [sp, #-16]!
 	stp x6, x7, [sp, #-16]!
 	stp x8, x9, [sp, #-16]!
-	mov w0, #3
+	stp x10, x11, [sp, #-16]!
+	mov w0, #6
 	bl nbv_resolve
 	mov x16, x0
+	ldp x10, x11, [sp], #16
 	ldp x8, x9, [sp], #16
 	ldp x6, x7, [sp], #16
 	ldp x4, x5, [sp], #16
@@ -75,9 +140,11 @@ vkAllocateDescriptorSets:
 	stp x4, x5, [sp, #-16]!
 	stp x6, x7, [sp, #-16]!
 	stp x8, x9, [sp, #-16]!
-	mov w0, #4
+	stp x10, x11, [sp, #-16]!
+	mov w0, #7
 	bl nbv_resolve
 	mov x16, x0
+	ldp x10, x11, [sp], #16
 	ldp x8, x9, [sp], #16
 	ldp x6, x7, [sp], #16
 	ldp x4, x5, [sp], #16
@@ -92,9 +159,11 @@ vkAllocateMemory:
 	stp x4, x5, [sp, #-16]!
 	stp x6, x7, [sp, #-16]!
 	stp x8, x9, [sp, #-16]!
-	mov w0, #5
+	stp x10, x11, [sp, #-16]!
+	mov w0, #8
 	bl nbv_resolve
 	mov x16, x0
+	ldp x10, x11, [sp], #16
 	ldp x8, x9, [sp], #16
 	ldp x6, x7, [sp], #16
 	ldp x4, x5, [sp], #16
@@ -109,9 +178,11 @@ vkBeginCommandBuffer:
 	stp x4, x5, [sp, #-16]!
 	stp x6, x7, [sp, #-16]!
 	stp x8, x9, [sp, #-16]!
-	mov w0, #6
+	stp x10, x11, [sp, #-16]!
+	mov w0, #9
 	bl nbv_resolve
 	mov x16, x0
+	ldp x10, x11, [sp], #16
 	ldp x8, x9, [sp], #16
 	ldp x6, x7, [sp], #16
 	ldp x4, x5, [sp], #16
@@ -126,9 +197,30 @@ vkBeginCommandBufferAsyncGOOGLE:
 	stp x4, x5, [sp, #-16]!
 	stp x6, x7, [sp, #-16]!
 	stp x8, x9, [sp, #-16]!
-	mov w0, #7
+	stp x10, x11, [sp, #-16]!
+	mov w0, #10
 	bl nbv_resolve
 	mov x16, x0
+	ldp x10, x11, [sp], #16
+	ldp x8, x9, [sp], #16
+	ldp x6, x7, [sp], #16
+	ldp x4, x5, [sp], #16
+	ldp x2, x3, [sp], #16
+	ldp x0, x1, [sp], #16
+	br x16
+	.globl vkBindAccelerationStructureMemoryNV
+	.type vkBindAccelerationStructureMemoryNV, %function
+vkBindAccelerationStructureMemoryNV:
+	stp x0, x1, [sp, #-16]!
+	stp x2, x3, [sp, #-16]!
+	stp x4, x5, [sp, #-16]!
+	stp x6, x7, [sp, #-16]!
+	stp x8, x9, [sp, #-16]!
+	stp x10, x11, [sp, #-16]!
+	mov w0, #11
+	bl nbv_resolve
+	mov x16, x0
+	ldp x10, x11, [sp], #16
 	ldp x8, x9, [sp], #16
 	ldp x6, x7, [sp], #16
 	ldp x4, x5, [sp], #16
@@ -143,9 +235,11 @@ vkBindBufferMemory:
 	stp x4, x5, [sp, #-16]!
 	stp x6, x7, [sp, #-16]!
 	stp x8, x9, [sp, #-16]!
-	mov w0, #8
+	stp x10, x11, [sp, #-16]!
+	mov w0, #12
 	bl nbv_resolve
 	mov x16, x0
+	ldp x10, x11, [sp], #16
 	ldp x8, x9, [sp], #16
 	ldp x6, x7, [sp], #16
 	ldp x4, x5, [sp], #16
@@ -160,9 +254,11 @@ vkBindBufferMemory2:
 	stp x4, x5, [sp, #-16]!
 	stp x6, x7, [sp, #-16]!
 	stp x8, x9, [sp, #-16]!
-	mov w0, #9
+	stp x10, x11, [sp, #-16]!
+	mov w0, #13
 	bl nbv_resolve
 	mov x16, x0
+	ldp x10, x11, [sp], #16
 	ldp x8, x9, [sp], #16
 	ldp x6, x7, [sp], #16
 	ldp x4, x5, [sp], #16
@@ -177,9 +273,11 @@ vkBindBufferMemory2KHR:
 	stp x4, x5, [sp, #-16]!
 	stp x6, x7, [sp, #-16]!
 	stp x8, x9, [sp, #-16]!
-	mov w0, #10
+	stp x10, x11, [sp, #-16]!
+	mov w0, #14
 	bl nbv_resolve
 	mov x16, x0
+	ldp x10, x11, [sp], #16
 	ldp x8, x9, [sp], #16
 	ldp x6, x7, [sp], #16
 	ldp x4, x5, [sp], #16
@@ -194,9 +292,11 @@ vkBindImageMemory:
 	stp x4, x5, [sp, #-16]!
 	stp x6, x7, [sp, #-16]!
 	stp x8, x9, [sp, #-16]!
-	mov w0, #11
+	stp x10, x11, [sp, #-16]!
+	mov w0, #15
 	bl nbv_resolve
 	mov x16, x0
+	ldp x10, x11, [sp], #16
 	ldp x8, x9, [sp], #16
 	ldp x6, x7, [sp], #16
 	ldp x4, x5, [sp], #16
@@ -211,9 +311,11 @@ vkBindImageMemory2:
 	stp x4, x5, [sp, #-16]!
 	stp x6, x7, [sp, #-16]!
 	stp x8, x9, [sp, #-16]!
-	mov w0, #12
+	stp x10, x11, [sp, #-16]!
+	mov w0, #16
 	bl nbv_resolve
 	mov x16, x0
+	ldp x10, x11, [sp], #16
 	ldp x8, x9, [sp], #16
 	ldp x6, x7, [sp], #16
 	ldp x4, x5, [sp], #16
@@ -228,9 +330,106 @@ vkBindImageMemory2KHR:
 	stp x4, x5, [sp, #-16]!
 	stp x6, x7, [sp, #-16]!
 	stp x8, x9, [sp, #-16]!
-	mov w0, #13
+	stp x10, x11, [sp, #-16]!
+	mov w0, #17
 	bl nbv_resolve
 	mov x16, x0
+	ldp x10, x11, [sp], #16
+	ldp x8, x9, [sp], #16
+	ldp x6, x7, [sp], #16
+	ldp x4, x5, [sp], #16
+	ldp x2, x3, [sp], #16
+	ldp x0, x1, [sp], #16
+	br x16
+	.globl vkBindOpticalFlowSessionImageNV
+	.type vkBindOpticalFlowSessionImageNV, %function
+vkBindOpticalFlowSessionImageNV:
+	stp x0, x1, [sp, #-16]!
+	stp x2, x3, [sp, #-16]!
+	stp x4, x5, [sp, #-16]!
+	stp x6, x7, [sp, #-16]!
+	stp x8, x9, [sp, #-16]!
+	stp x10, x11, [sp, #-16]!
+	mov w0, #18
+	bl nbv_resolve
+	mov x16, x0
+	ldp x10, x11, [sp], #16
+	ldp x8, x9, [sp], #16
+	ldp x6, x7, [sp], #16
+	ldp x4, x5, [sp], #16
+	ldp x2, x3, [sp], #16
+	ldp x0, x1, [sp], #16
+	br x16
+	.globl vkBindVideoSessionMemoryKHR
+	.type vkBindVideoSessionMemoryKHR, %function
+vkBindVideoSessionMemoryKHR:
+	stp x0, x1, [sp, #-16]!
+	stp x2, x3, [sp, #-16]!
+	stp x4, x5, [sp, #-16]!
+	stp x6, x7, [sp, #-16]!
+	stp x8, x9, [sp, #-16]!
+	stp x10, x11, [sp, #-16]!
+	mov w0, #19
+	bl nbv_resolve
+	mov x16, x0
+	ldp x10, x11, [sp], #16
+	ldp x8, x9, [sp], #16
+	ldp x6, x7, [sp], #16
+	ldp x4, x5, [sp], #16
+	ldp x2, x3, [sp], #16
+	ldp x0, x1, [sp], #16
+	br x16
+	.globl vkBuildAccelerationStructuresKHR
+	.type vkBuildAccelerationStructuresKHR, %function
+vkBuildAccelerationStructuresKHR:
+	stp x0, x1, [sp, #-16]!
+	stp x2, x3, [sp, #-16]!
+	stp x4, x5, [sp, #-16]!
+	stp x6, x7, [sp, #-16]!
+	stp x8, x9, [sp, #-16]!
+	stp x10, x11, [sp, #-16]!
+	mov w0, #20
+	bl nbv_resolve
+	mov x16, x0
+	ldp x10, x11, [sp], #16
+	ldp x8, x9, [sp], #16
+	ldp x6, x7, [sp], #16
+	ldp x4, x5, [sp], #16
+	ldp x2, x3, [sp], #16
+	ldp x0, x1, [sp], #16
+	br x16
+	.globl vkBuildMicromapsEXT
+	.type vkBuildMicromapsEXT, %function
+vkBuildMicromapsEXT:
+	stp x0, x1, [sp, #-16]!
+	stp x2, x3, [sp, #-16]!
+	stp x4, x5, [sp, #-16]!
+	stp x6, x7, [sp, #-16]!
+	stp x8, x9, [sp, #-16]!
+	stp x10, x11, [sp, #-16]!
+	mov w0, #21
+	bl nbv_resolve
+	mov x16, x0
+	ldp x10, x11, [sp], #16
+	ldp x8, x9, [sp], #16
+	ldp x6, x7, [sp], #16
+	ldp x4, x5, [sp], #16
+	ldp x2, x3, [sp], #16
+	ldp x0, x1, [sp], #16
+	br x16
+	.globl vkCmdBeginConditionalRenderingEXT
+	.type vkCmdBeginConditionalRenderingEXT, %function
+vkCmdBeginConditionalRenderingEXT:
+	stp x0, x1, [sp, #-16]!
+	stp x2, x3, [sp, #-16]!
+	stp x4, x5, [sp, #-16]!
+	stp x6, x7, [sp, #-16]!
+	stp x8, x9, [sp, #-16]!
+	stp x10, x11, [sp, #-16]!
+	mov w0, #22
+	bl nbv_resolve
+	mov x16, x0
+	ldp x10, x11, [sp], #16
 	ldp x8, x9, [sp], #16
 	ldp x6, x7, [sp], #16
 	ldp x4, x5, [sp], #16
@@ -245,9 +444,11 @@ vkCmdBeginDebugUtilsLabelEXT:
 	stp x4, x5, [sp, #-16]!
 	stp x6, x7, [sp, #-16]!
 	stp x8, x9, [sp, #-16]!
-	mov w0, #14
+	stp x10, x11, [sp, #-16]!
+	mov w0, #23
 	bl nbv_resolve
 	mov x16, x0
+	ldp x10, x11, [sp], #16
 	ldp x8, x9, [sp], #16
 	ldp x6, x7, [sp], #16
 	ldp x4, x5, [sp], #16
@@ -262,9 +463,11 @@ vkCmdBeginQuery:
 	stp x4, x5, [sp, #-16]!
 	stp x6, x7, [sp, #-16]!
 	stp x8, x9, [sp, #-16]!
-	mov w0, #15
+	stp x10, x11, [sp, #-16]!
+	mov w0, #24
 	bl nbv_resolve
 	mov x16, x0
+	ldp x10, x11, [sp], #16
 	ldp x8, x9, [sp], #16
 	ldp x6, x7, [sp], #16
 	ldp x4, x5, [sp], #16
@@ -279,9 +482,11 @@ vkCmdBeginQueryIndexedEXT:
 	stp x4, x5, [sp, #-16]!
 	stp x6, x7, [sp, #-16]!
 	stp x8, x9, [sp, #-16]!
-	mov w0, #16
+	stp x10, x11, [sp, #-16]!
+	mov w0, #25
 	bl nbv_resolve
 	mov x16, x0
+	ldp x10, x11, [sp], #16
 	ldp x8, x9, [sp], #16
 	ldp x6, x7, [sp], #16
 	ldp x4, x5, [sp], #16
@@ -296,9 +501,11 @@ vkCmdBeginRenderPass:
 	stp x4, x5, [sp, #-16]!
 	stp x6, x7, [sp, #-16]!
 	stp x8, x9, [sp, #-16]!
-	mov w0, #17
+	stp x10, x11, [sp, #-16]!
+	mov w0, #26
 	bl nbv_resolve
 	mov x16, x0
+	ldp x10, x11, [sp], #16
 	ldp x8, x9, [sp], #16
 	ldp x6, x7, [sp], #16
 	ldp x4, x5, [sp], #16
@@ -313,9 +520,11 @@ vkCmdBeginRenderPass2:
 	stp x4, x5, [sp, #-16]!
 	stp x6, x7, [sp, #-16]!
 	stp x8, x9, [sp, #-16]!
-	mov w0, #18
+	stp x10, x11, [sp, #-16]!
+	mov w0, #27
 	bl nbv_resolve
 	mov x16, x0
+	ldp x10, x11, [sp], #16
 	ldp x8, x9, [sp], #16
 	ldp x6, x7, [sp], #16
 	ldp x4, x5, [sp], #16
@@ -330,9 +539,11 @@ vkCmdBeginRenderPass2KHR:
 	stp x4, x5, [sp, #-16]!
 	stp x6, x7, [sp, #-16]!
 	stp x8, x9, [sp, #-16]!
-	mov w0, #19
+	stp x10, x11, [sp, #-16]!
+	mov w0, #28
 	bl nbv_resolve
 	mov x16, x0
+	ldp x10, x11, [sp], #16
 	ldp x8, x9, [sp], #16
 	ldp x6, x7, [sp], #16
 	ldp x4, x5, [sp], #16
@@ -347,9 +558,11 @@ vkCmdBeginRendering:
 	stp x4, x5, [sp, #-16]!
 	stp x6, x7, [sp, #-16]!
 	stp x8, x9, [sp, #-16]!
-	mov w0, #20
+	stp x10, x11, [sp, #-16]!
+	mov w0, #29
 	bl nbv_resolve
 	mov x16, x0
+	ldp x10, x11, [sp], #16
 	ldp x8, x9, [sp], #16
 	ldp x6, x7, [sp], #16
 	ldp x4, x5, [sp], #16
@@ -364,9 +577,11 @@ vkCmdBeginRenderingKHR:
 	stp x4, x5, [sp, #-16]!
 	stp x6, x7, [sp, #-16]!
 	stp x8, x9, [sp, #-16]!
-	mov w0, #21
+	stp x10, x11, [sp, #-16]!
+	mov w0, #30
 	bl nbv_resolve
 	mov x16, x0
+	ldp x10, x11, [sp], #16
 	ldp x8, x9, [sp], #16
 	ldp x6, x7, [sp], #16
 	ldp x4, x5, [sp], #16
@@ -381,9 +596,87 @@ vkCmdBeginTransformFeedbackEXT:
 	stp x4, x5, [sp, #-16]!
 	stp x6, x7, [sp, #-16]!
 	stp x8, x9, [sp, #-16]!
-	mov w0, #22
+	stp x10, x11, [sp, #-16]!
+	mov w0, #31
 	bl nbv_resolve
 	mov x16, x0
+	ldp x10, x11, [sp], #16
+	ldp x8, x9, [sp], #16
+	ldp x6, x7, [sp], #16
+	ldp x4, x5, [sp], #16
+	ldp x2, x3, [sp], #16
+	ldp x0, x1, [sp], #16
+	br x16
+	.globl vkCmdBeginVideoCodingKHR
+	.type vkCmdBeginVideoCodingKHR, %function
+vkCmdBeginVideoCodingKHR:
+	stp x0, x1, [sp, #-16]!
+	stp x2, x3, [sp, #-16]!
+	stp x4, x5, [sp, #-16]!
+	stp x6, x7, [sp, #-16]!
+	stp x8, x9, [sp, #-16]!
+	stp x10, x11, [sp, #-16]!
+	mov w0, #32
+	bl nbv_resolve
+	mov x16, x0
+	ldp x10, x11, [sp], #16
+	ldp x8, x9, [sp], #16
+	ldp x6, x7, [sp], #16
+	ldp x4, x5, [sp], #16
+	ldp x2, x3, [sp], #16
+	ldp x0, x1, [sp], #16
+	br x16
+	.globl vkCmdBindDescriptorBufferEmbeddedSamplers2EXT
+	.type vkCmdBindDescriptorBufferEmbeddedSamplers2EXT, %function
+vkCmdBindDescriptorBufferEmbeddedSamplers2EXT:
+	stp x0, x1, [sp, #-16]!
+	stp x2, x3, [sp, #-16]!
+	stp x4, x5, [sp, #-16]!
+	stp x6, x7, [sp, #-16]!
+	stp x8, x9, [sp, #-16]!
+	stp x10, x11, [sp, #-16]!
+	mov w0, #33
+	bl nbv_resolve
+	mov x16, x0
+	ldp x10, x11, [sp], #16
+	ldp x8, x9, [sp], #16
+	ldp x6, x7, [sp], #16
+	ldp x4, x5, [sp], #16
+	ldp x2, x3, [sp], #16
+	ldp x0, x1, [sp], #16
+	br x16
+	.globl vkCmdBindDescriptorBufferEmbeddedSamplersEXT
+	.type vkCmdBindDescriptorBufferEmbeddedSamplersEXT, %function
+vkCmdBindDescriptorBufferEmbeddedSamplersEXT:
+	stp x0, x1, [sp, #-16]!
+	stp x2, x3, [sp, #-16]!
+	stp x4, x5, [sp, #-16]!
+	stp x6, x7, [sp, #-16]!
+	stp x8, x9, [sp, #-16]!
+	stp x10, x11, [sp, #-16]!
+	mov w0, #34
+	bl nbv_resolve
+	mov x16, x0
+	ldp x10, x11, [sp], #16
+	ldp x8, x9, [sp], #16
+	ldp x6, x7, [sp], #16
+	ldp x4, x5, [sp], #16
+	ldp x2, x3, [sp], #16
+	ldp x0, x1, [sp], #16
+	br x16
+	.globl vkCmdBindDescriptorBuffersEXT
+	.type vkCmdBindDescriptorBuffersEXT, %function
+vkCmdBindDescriptorBuffersEXT:
+	stp x0, x1, [sp, #-16]!
+	stp x2, x3, [sp, #-16]!
+	stp x4, x5, [sp, #-16]!
+	stp x6, x7, [sp, #-16]!
+	stp x8, x9, [sp, #-16]!
+	stp x10, x11, [sp, #-16]!
+	mov w0, #35
+	bl nbv_resolve
+	mov x16, x0
+	ldp x10, x11, [sp], #16
 	ldp x8, x9, [sp], #16
 	ldp x6, x7, [sp], #16
 	ldp x4, x5, [sp], #16
@@ -398,9 +691,11 @@ vkCmdBindDescriptorSets:
 	stp x4, x5, [sp, #-16]!
 	stp x6, x7, [sp, #-16]!
 	stp x8, x9, [sp, #-16]!
-	mov w0, #23
+	stp x10, x11, [sp, #-16]!
+	mov w0, #36
 	bl nbv_resolve
 	mov x16, x0
+	ldp x10, x11, [sp], #16
 	ldp x8, x9, [sp], #16
 	ldp x6, x7, [sp], #16
 	ldp x4, x5, [sp], #16
@@ -415,9 +710,30 @@ vkCmdBindDescriptorSets2:
 	stp x4, x5, [sp, #-16]!
 	stp x6, x7, [sp, #-16]!
 	stp x8, x9, [sp, #-16]!
-	mov w0, #24
+	stp x10, x11, [sp, #-16]!
+	mov w0, #37
 	bl nbv_resolve
 	mov x16, x0
+	ldp x10, x11, [sp], #16
+	ldp x8, x9, [sp], #16
+	ldp x6, x7, [sp], #16
+	ldp x4, x5, [sp], #16
+	ldp x2, x3, [sp], #16
+	ldp x0, x1, [sp], #16
+	br x16
+	.globl vkCmdBindDescriptorSets2KHR
+	.type vkCmdBindDescriptorSets2KHR, %function
+vkCmdBindDescriptorSets2KHR:
+	stp x0, x1, [sp, #-16]!
+	stp x2, x3, [sp, #-16]!
+	stp x4, x5, [sp, #-16]!
+	stp x6, x7, [sp, #-16]!
+	stp x8, x9, [sp, #-16]!
+	stp x10, x11, [sp, #-16]!
+	mov w0, #38
+	bl nbv_resolve
+	mov x16, x0
+	ldp x10, x11, [sp], #16
 	ldp x8, x9, [sp], #16
 	ldp x6, x7, [sp], #16
 	ldp x4, x5, [sp], #16
@@ -432,9 +748,11 @@ vkCmdBindIndexBuffer:
 	stp x4, x5, [sp, #-16]!
 	stp x6, x7, [sp, #-16]!
 	stp x8, x9, [sp, #-16]!
-	mov w0, #25
+	stp x10, x11, [sp, #-16]!
+	mov w0, #39
 	bl nbv_resolve
 	mov x16, x0
+	ldp x10, x11, [sp], #16
 	ldp x8, x9, [sp], #16
 	ldp x6, x7, [sp], #16
 	ldp x4, x5, [sp], #16
@@ -449,9 +767,11 @@ vkCmdBindIndexBuffer2:
 	stp x4, x5, [sp, #-16]!
 	stp x6, x7, [sp, #-16]!
 	stp x8, x9, [sp, #-16]!
-	mov w0, #26
+	stp x10, x11, [sp, #-16]!
+	mov w0, #40
 	bl nbv_resolve
 	mov x16, x0
+	ldp x10, x11, [sp], #16
 	ldp x8, x9, [sp], #16
 	ldp x6, x7, [sp], #16
 	ldp x4, x5, [sp], #16
@@ -466,9 +786,30 @@ vkCmdBindIndexBuffer2KHR:
 	stp x4, x5, [sp, #-16]!
 	stp x6, x7, [sp, #-16]!
 	stp x8, x9, [sp, #-16]!
-	mov w0, #27
+	stp x10, x11, [sp, #-16]!
+	mov w0, #41
 	bl nbv_resolve
 	mov x16, x0
+	ldp x10, x11, [sp], #16
+	ldp x8, x9, [sp], #16
+	ldp x6, x7, [sp], #16
+	ldp x4, x5, [sp], #16
+	ldp x2, x3, [sp], #16
+	ldp x0, x1, [sp], #16
+	br x16
+	.globl vkCmdBindInvocationMaskHUAWEI
+	.type vkCmdBindInvocationMaskHUAWEI, %function
+vkCmdBindInvocationMaskHUAWEI:
+	stp x0, x1, [sp, #-16]!
+	stp x2, x3, [sp, #-16]!
+	stp x4, x5, [sp, #-16]!
+	stp x6, x7, [sp, #-16]!
+	stp x8, x9, [sp, #-16]!
+	stp x10, x11, [sp, #-16]!
+	mov w0, #42
+	bl nbv_resolve
+	mov x16, x0
+	ldp x10, x11, [sp], #16
 	ldp x8, x9, [sp], #16
 	ldp x6, x7, [sp], #16
 	ldp x4, x5, [sp], #16
@@ -483,9 +824,68 @@ vkCmdBindPipeline:
 	stp x4, x5, [sp, #-16]!
 	stp x6, x7, [sp, #-16]!
 	stp x8, x9, [sp, #-16]!
-	mov w0, #28
+	stp x10, x11, [sp, #-16]!
+	mov w0, #43
 	bl nbv_resolve
 	mov x16, x0
+	ldp x10, x11, [sp], #16
+	ldp x8, x9, [sp], #16
+	ldp x6, x7, [sp], #16
+	ldp x4, x5, [sp], #16
+	ldp x2, x3, [sp], #16
+	ldp x0, x1, [sp], #16
+	br x16
+	.globl vkCmdBindPipelineShaderGroupNV
+	.type vkCmdBindPipelineShaderGroupNV, %function
+vkCmdBindPipelineShaderGroupNV:
+	stp x0, x1, [sp, #-16]!
+	stp x2, x3, [sp, #-16]!
+	stp x4, x5, [sp, #-16]!
+	stp x6, x7, [sp, #-16]!
+	stp x8, x9, [sp, #-16]!
+	stp x10, x11, [sp, #-16]!
+	mov w0, #44
+	bl nbv_resolve
+	mov x16, x0
+	ldp x10, x11, [sp], #16
+	ldp x8, x9, [sp], #16
+	ldp x6, x7, [sp], #16
+	ldp x4, x5, [sp], #16
+	ldp x2, x3, [sp], #16
+	ldp x0, x1, [sp], #16
+	br x16
+	.globl vkCmdBindShadersEXT
+	.type vkCmdBindShadersEXT, %function
+vkCmdBindShadersEXT:
+	stp x0, x1, [sp, #-16]!
+	stp x2, x3, [sp, #-16]!
+	stp x4, x5, [sp, #-16]!
+	stp x6, x7, [sp, #-16]!
+	stp x8, x9, [sp, #-16]!
+	stp x10, x11, [sp, #-16]!
+	mov w0, #45
+	bl nbv_resolve
+	mov x16, x0
+	ldp x10, x11, [sp], #16
+	ldp x8, x9, [sp], #16
+	ldp x6, x7, [sp], #16
+	ldp x4, x5, [sp], #16
+	ldp x2, x3, [sp], #16
+	ldp x0, x1, [sp], #16
+	br x16
+	.globl vkCmdBindShadingRateImageNV
+	.type vkCmdBindShadingRateImageNV, %function
+vkCmdBindShadingRateImageNV:
+	stp x0, x1, [sp, #-16]!
+	stp x2, x3, [sp, #-16]!
+	stp x4, x5, [sp, #-16]!
+	stp x6, x7, [sp, #-16]!
+	stp x8, x9, [sp, #-16]!
+	stp x10, x11, [sp, #-16]!
+	mov w0, #46
+	bl nbv_resolve
+	mov x16, x0
+	ldp x10, x11, [sp], #16
 	ldp x8, x9, [sp], #16
 	ldp x6, x7, [sp], #16
 	ldp x4, x5, [sp], #16
@@ -500,9 +900,11 @@ vkCmdBindTransformFeedbackBuffersEXT:
 	stp x4, x5, [sp, #-16]!
 	stp x6, x7, [sp, #-16]!
 	stp x8, x9, [sp, #-16]!
-	mov w0, #29
+	stp x10, x11, [sp, #-16]!
+	mov w0, #47
 	bl nbv_resolve
 	mov x16, x0
+	ldp x10, x11, [sp], #16
 	ldp x8, x9, [sp], #16
 	ldp x6, x7, [sp], #16
 	ldp x4, x5, [sp], #16
@@ -517,9 +919,11 @@ vkCmdBindVertexBuffers:
 	stp x4, x5, [sp, #-16]!
 	stp x6, x7, [sp, #-16]!
 	stp x8, x9, [sp, #-16]!
-	mov w0, #30
+	stp x10, x11, [sp, #-16]!
+	mov w0, #48
 	bl nbv_resolve
 	mov x16, x0
+	ldp x10, x11, [sp], #16
 	ldp x8, x9, [sp], #16
 	ldp x6, x7, [sp], #16
 	ldp x4, x5, [sp], #16
@@ -534,9 +938,11 @@ vkCmdBindVertexBuffers2:
 	stp x4, x5, [sp, #-16]!
 	stp x6, x7, [sp, #-16]!
 	stp x8, x9, [sp, #-16]!
-	mov w0, #31
+	stp x10, x11, [sp, #-16]!
+	mov w0, #49
 	bl nbv_resolve
 	mov x16, x0
+	ldp x10, x11, [sp], #16
 	ldp x8, x9, [sp], #16
 	ldp x6, x7, [sp], #16
 	ldp x4, x5, [sp], #16
@@ -551,9 +957,11 @@ vkCmdBindVertexBuffers2EXT:
 	stp x4, x5, [sp, #-16]!
 	stp x6, x7, [sp, #-16]!
 	stp x8, x9, [sp, #-16]!
-	mov w0, #32
+	stp x10, x11, [sp, #-16]!
+	mov w0, #50
 	bl nbv_resolve
 	mov x16, x0
+	ldp x10, x11, [sp], #16
 	ldp x8, x9, [sp], #16
 	ldp x6, x7, [sp], #16
 	ldp x4, x5, [sp], #16
@@ -568,9 +976,11 @@ vkCmdBlitImage:
 	stp x4, x5, [sp, #-16]!
 	stp x6, x7, [sp, #-16]!
 	stp x8, x9, [sp, #-16]!
-	mov w0, #33
+	stp x10, x11, [sp, #-16]!
+	mov w0, #51
 	bl nbv_resolve
 	mov x16, x0
+	ldp x10, x11, [sp], #16
 	ldp x8, x9, [sp], #16
 	ldp x6, x7, [sp], #16
 	ldp x4, x5, [sp], #16
@@ -585,9 +995,11 @@ vkCmdBlitImage2:
 	stp x4, x5, [sp, #-16]!
 	stp x6, x7, [sp, #-16]!
 	stp x8, x9, [sp, #-16]!
-	mov w0, #34
+	stp x10, x11, [sp, #-16]!
+	mov w0, #52
 	bl nbv_resolve
 	mov x16, x0
+	ldp x10, x11, [sp], #16
 	ldp x8, x9, [sp], #16
 	ldp x6, x7, [sp], #16
 	ldp x4, x5, [sp], #16
@@ -602,9 +1014,87 @@ vkCmdBlitImage2KHR:
 	stp x4, x5, [sp, #-16]!
 	stp x6, x7, [sp, #-16]!
 	stp x8, x9, [sp, #-16]!
-	mov w0, #35
+	stp x10, x11, [sp, #-16]!
+	mov w0, #53
 	bl nbv_resolve
 	mov x16, x0
+	ldp x10, x11, [sp], #16
+	ldp x8, x9, [sp], #16
+	ldp x6, x7, [sp], #16
+	ldp x4, x5, [sp], #16
+	ldp x2, x3, [sp], #16
+	ldp x0, x1, [sp], #16
+	br x16
+	.globl vkCmdBuildAccelerationStructureNV
+	.type vkCmdBuildAccelerationStructureNV, %function
+vkCmdBuildAccelerationStructureNV:
+	stp x0, x1, [sp, #-16]!
+	stp x2, x3, [sp, #-16]!
+	stp x4, x5, [sp, #-16]!
+	stp x6, x7, [sp, #-16]!
+	stp x8, x9, [sp, #-16]!
+	stp x10, x11, [sp, #-16]!
+	mov w0, #54
+	bl nbv_resolve
+	mov x16, x0
+	ldp x10, x11, [sp], #16
+	ldp x8, x9, [sp], #16
+	ldp x6, x7, [sp], #16
+	ldp x4, x5, [sp], #16
+	ldp x2, x3, [sp], #16
+	ldp x0, x1, [sp], #16
+	br x16
+	.globl vkCmdBuildAccelerationStructuresIndirectKHR
+	.type vkCmdBuildAccelerationStructuresIndirectKHR, %function
+vkCmdBuildAccelerationStructuresIndirectKHR:
+	stp x0, x1, [sp, #-16]!
+	stp x2, x3, [sp, #-16]!
+	stp x4, x5, [sp, #-16]!
+	stp x6, x7, [sp, #-16]!
+	stp x8, x9, [sp, #-16]!
+	stp x10, x11, [sp, #-16]!
+	mov w0, #55
+	bl nbv_resolve
+	mov x16, x0
+	ldp x10, x11, [sp], #16
+	ldp x8, x9, [sp], #16
+	ldp x6, x7, [sp], #16
+	ldp x4, x5, [sp], #16
+	ldp x2, x3, [sp], #16
+	ldp x0, x1, [sp], #16
+	br x16
+	.globl vkCmdBuildAccelerationStructuresKHR
+	.type vkCmdBuildAccelerationStructuresKHR, %function
+vkCmdBuildAccelerationStructuresKHR:
+	stp x0, x1, [sp, #-16]!
+	stp x2, x3, [sp, #-16]!
+	stp x4, x5, [sp, #-16]!
+	stp x6, x7, [sp, #-16]!
+	stp x8, x9, [sp, #-16]!
+	stp x10, x11, [sp, #-16]!
+	mov w0, #56
+	bl nbv_resolve
+	mov x16, x0
+	ldp x10, x11, [sp], #16
+	ldp x8, x9, [sp], #16
+	ldp x6, x7, [sp], #16
+	ldp x4, x5, [sp], #16
+	ldp x2, x3, [sp], #16
+	ldp x0, x1, [sp], #16
+	br x16
+	.globl vkCmdBuildMicromapsEXT
+	.type vkCmdBuildMicromapsEXT, %function
+vkCmdBuildMicromapsEXT:
+	stp x0, x1, [sp, #-16]!
+	stp x2, x3, [sp, #-16]!
+	stp x4, x5, [sp, #-16]!
+	stp x6, x7, [sp, #-16]!
+	stp x8, x9, [sp, #-16]!
+	stp x10, x11, [sp, #-16]!
+	mov w0, #57
+	bl nbv_resolve
+	mov x16, x0
+	ldp x10, x11, [sp], #16
 	ldp x8, x9, [sp], #16
 	ldp x6, x7, [sp], #16
 	ldp x4, x5, [sp], #16
@@ -619,9 +1109,11 @@ vkCmdClearAttachments:
 	stp x4, x5, [sp, #-16]!
 	stp x6, x7, [sp, #-16]!
 	stp x8, x9, [sp, #-16]!
-	mov w0, #36
+	stp x10, x11, [sp, #-16]!
+	mov w0, #58
 	bl nbv_resolve
 	mov x16, x0
+	ldp x10, x11, [sp], #16
 	ldp x8, x9, [sp], #16
 	ldp x6, x7, [sp], #16
 	ldp x4, x5, [sp], #16
@@ -636,9 +1128,11 @@ vkCmdClearColorImage:
 	stp x4, x5, [sp, #-16]!
 	stp x6, x7, [sp, #-16]!
 	stp x8, x9, [sp, #-16]!
-	mov w0, #37
+	stp x10, x11, [sp, #-16]!
+	mov w0, #59
 	bl nbv_resolve
 	mov x16, x0
+	ldp x10, x11, [sp], #16
 	ldp x8, x9, [sp], #16
 	ldp x6, x7, [sp], #16
 	ldp x4, x5, [sp], #16
@@ -653,9 +1147,87 @@ vkCmdClearDepthStencilImage:
 	stp x4, x5, [sp, #-16]!
 	stp x6, x7, [sp, #-16]!
 	stp x8, x9, [sp, #-16]!
-	mov w0, #38
+	stp x10, x11, [sp, #-16]!
+	mov w0, #60
 	bl nbv_resolve
 	mov x16, x0
+	ldp x10, x11, [sp], #16
+	ldp x8, x9, [sp], #16
+	ldp x6, x7, [sp], #16
+	ldp x4, x5, [sp], #16
+	ldp x2, x3, [sp], #16
+	ldp x0, x1, [sp], #16
+	br x16
+	.globl vkCmdControlVideoCodingKHR
+	.type vkCmdControlVideoCodingKHR, %function
+vkCmdControlVideoCodingKHR:
+	stp x0, x1, [sp, #-16]!
+	stp x2, x3, [sp, #-16]!
+	stp x4, x5, [sp, #-16]!
+	stp x6, x7, [sp, #-16]!
+	stp x8, x9, [sp, #-16]!
+	stp x10, x11, [sp, #-16]!
+	mov w0, #61
+	bl nbv_resolve
+	mov x16, x0
+	ldp x10, x11, [sp], #16
+	ldp x8, x9, [sp], #16
+	ldp x6, x7, [sp], #16
+	ldp x4, x5, [sp], #16
+	ldp x2, x3, [sp], #16
+	ldp x0, x1, [sp], #16
+	br x16
+	.globl vkCmdCopyAccelerationStructureKHR
+	.type vkCmdCopyAccelerationStructureKHR, %function
+vkCmdCopyAccelerationStructureKHR:
+	stp x0, x1, [sp, #-16]!
+	stp x2, x3, [sp, #-16]!
+	stp x4, x5, [sp, #-16]!
+	stp x6, x7, [sp, #-16]!
+	stp x8, x9, [sp, #-16]!
+	stp x10, x11, [sp, #-16]!
+	mov w0, #62
+	bl nbv_resolve
+	mov x16, x0
+	ldp x10, x11, [sp], #16
+	ldp x8, x9, [sp], #16
+	ldp x6, x7, [sp], #16
+	ldp x4, x5, [sp], #16
+	ldp x2, x3, [sp], #16
+	ldp x0, x1, [sp], #16
+	br x16
+	.globl vkCmdCopyAccelerationStructureNV
+	.type vkCmdCopyAccelerationStructureNV, %function
+vkCmdCopyAccelerationStructureNV:
+	stp x0, x1, [sp, #-16]!
+	stp x2, x3, [sp, #-16]!
+	stp x4, x5, [sp, #-16]!
+	stp x6, x7, [sp, #-16]!
+	stp x8, x9, [sp, #-16]!
+	stp x10, x11, [sp, #-16]!
+	mov w0, #63
+	bl nbv_resolve
+	mov x16, x0
+	ldp x10, x11, [sp], #16
+	ldp x8, x9, [sp], #16
+	ldp x6, x7, [sp], #16
+	ldp x4, x5, [sp], #16
+	ldp x2, x3, [sp], #16
+	ldp x0, x1, [sp], #16
+	br x16
+	.globl vkCmdCopyAccelerationStructureToMemoryKHR
+	.type vkCmdCopyAccelerationStructureToMemoryKHR, %function
+vkCmdCopyAccelerationStructureToMemoryKHR:
+	stp x0, x1, [sp, #-16]!
+	stp x2, x3, [sp, #-16]!
+	stp x4, x5, [sp, #-16]!
+	stp x6, x7, [sp, #-16]!
+	stp x8, x9, [sp, #-16]!
+	stp x10, x11, [sp, #-16]!
+	mov w0, #64
+	bl nbv_resolve
+	mov x16, x0
+	ldp x10, x11, [sp], #16
 	ldp x8, x9, [sp], #16
 	ldp x6, x7, [sp], #16
 	ldp x4, x5, [sp], #16
@@ -670,9 +1242,11 @@ vkCmdCopyBuffer:
 	stp x4, x5, [sp, #-16]!
 	stp x6, x7, [sp, #-16]!
 	stp x8, x9, [sp, #-16]!
-	mov w0, #39
+	stp x10, x11, [sp, #-16]!
+	mov w0, #65
 	bl nbv_resolve
 	mov x16, x0
+	ldp x10, x11, [sp], #16
 	ldp x8, x9, [sp], #16
 	ldp x6, x7, [sp], #16
 	ldp x4, x5, [sp], #16
@@ -687,9 +1261,11 @@ vkCmdCopyBuffer2:
 	stp x4, x5, [sp, #-16]!
 	stp x6, x7, [sp, #-16]!
 	stp x8, x9, [sp, #-16]!
-	mov w0, #40
+	stp x10, x11, [sp, #-16]!
+	mov w0, #66
 	bl nbv_resolve
 	mov x16, x0
+	ldp x10, x11, [sp], #16
 	ldp x8, x9, [sp], #16
 	ldp x6, x7, [sp], #16
 	ldp x4, x5, [sp], #16
@@ -704,9 +1280,11 @@ vkCmdCopyBuffer2KHR:
 	stp x4, x5, [sp, #-16]!
 	stp x6, x7, [sp, #-16]!
 	stp x8, x9, [sp, #-16]!
-	mov w0, #41
+	stp x10, x11, [sp, #-16]!
+	mov w0, #67
 	bl nbv_resolve
 	mov x16, x0
+	ldp x10, x11, [sp], #16
 	ldp x8, x9, [sp], #16
 	ldp x6, x7, [sp], #16
 	ldp x4, x5, [sp], #16
@@ -721,9 +1299,11 @@ vkCmdCopyBufferToImage:
 	stp x4, x5, [sp, #-16]!
 	stp x6, x7, [sp, #-16]!
 	stp x8, x9, [sp, #-16]!
-	mov w0, #42
+	stp x10, x11, [sp, #-16]!
+	mov w0, #68
 	bl nbv_resolve
 	mov x16, x0
+	ldp x10, x11, [sp], #16
 	ldp x8, x9, [sp], #16
 	ldp x6, x7, [sp], #16
 	ldp x4, x5, [sp], #16
@@ -738,9 +1318,11 @@ vkCmdCopyBufferToImage2:
 	stp x4, x5, [sp, #-16]!
 	stp x6, x7, [sp, #-16]!
 	stp x8, x9, [sp, #-16]!
-	mov w0, #43
+	stp x10, x11, [sp, #-16]!
+	mov w0, #69
 	bl nbv_resolve
 	mov x16, x0
+	ldp x10, x11, [sp], #16
 	ldp x8, x9, [sp], #16
 	ldp x6, x7, [sp], #16
 	ldp x4, x5, [sp], #16
@@ -755,9 +1337,11 @@ vkCmdCopyBufferToImage2EP17VkCommandBuffer_TPhmPK24VkCopyBuffer:
 	stp x4, x5, [sp, #-16]!
 	stp x6, x7, [sp, #-16]!
 	stp x8, x9, [sp, #-16]!
-	mov w0, #44
+	stp x10, x11, [sp, #-16]!
+	mov w0, #70
 	bl nbv_resolve
 	mov x16, x0
+	ldp x10, x11, [sp], #16
 	ldp x8, x9, [sp], #16
 	ldp x6, x7, [sp], #16
 	ldp x4, x5, [sp], #16
@@ -772,9 +1356,11 @@ vkCmdCopyBufferToImage2KHR:
 	stp x4, x5, [sp, #-16]!
 	stp x6, x7, [sp, #-16]!
 	stp x8, x9, [sp, #-16]!
-	mov w0, #45
+	stp x10, x11, [sp, #-16]!
+	mov w0, #71
 	bl nbv_resolve
 	mov x16, x0
+	ldp x10, x11, [sp], #16
 	ldp x8, x9, [sp], #16
 	ldp x6, x7, [sp], #16
 	ldp x4, x5, [sp], #16
@@ -789,9 +1375,11 @@ vkCmdCopyBufferToImageEP17VkCommandBuffer_TPhmP9VkImage_T13VkIm:
 	stp x4, x5, [sp, #-16]!
 	stp x6, x7, [sp, #-16]!
 	stp x8, x9, [sp, #-16]!
-	mov w0, #46
+	stp x10, x11, [sp, #-16]!
+	mov w0, #72
 	bl nbv_resolve
 	mov x16, x0
+	ldp x10, x11, [sp], #16
 	ldp x8, x9, [sp], #16
 	ldp x6, x7, [sp], #16
 	ldp x4, x5, [sp], #16
@@ -806,9 +1394,11 @@ vkCmdCopyBufferToImageImpl:
 	stp x4, x5, [sp, #-16]!
 	stp x6, x7, [sp, #-16]!
 	stp x8, x9, [sp, #-16]!
-	mov w0, #47
+	stp x10, x11, [sp, #-16]!
+	mov w0, #73
 	bl nbv_resolve
 	mov x16, x0
+	ldp x10, x11, [sp], #16
 	ldp x8, x9, [sp], #16
 	ldp x6, x7, [sp], #16
 	ldp x4, x5, [sp], #16
@@ -823,9 +1413,11 @@ vkCmdCopyBufferToImageImplI17VkBufferImageCopyEEvP17VkCommandBu:
 	stp x4, x5, [sp, #-16]!
 	stp x6, x7, [sp, #-16]!
 	stp x8, x9, [sp, #-16]!
-	mov w0, #48
+	stp x10, x11, [sp, #-16]!
+	mov w0, #74
 	bl nbv_resolve
 	mov x16, x0
+	ldp x10, x11, [sp], #16
 	ldp x8, x9, [sp], #16
 	ldp x6, x7, [sp], #16
 	ldp x4, x5, [sp], #16
@@ -840,9 +1432,11 @@ vkCmdCopyBufferToImageImplI18VkBufferImageCopy2EEvP17VkCommandB:
 	stp x4, x5, [sp, #-16]!
 	stp x6, x7, [sp, #-16]!
 	stp x8, x9, [sp, #-16]!
-	mov w0, #49
+	stp x10, x11, [sp, #-16]!
+	mov w0, #75
 	bl nbv_resolve
 	mov x16, x0
+	ldp x10, x11, [sp], #16
 	ldp x8, x9, [sp], #16
 	ldp x6, x7, [sp], #16
 	ldp x4, x5, [sp], #16
@@ -857,9 +1451,11 @@ vkCmdCopyImage:
 	stp x4, x5, [sp, #-16]!
 	stp x6, x7, [sp, #-16]!
 	stp x8, x9, [sp, #-16]!
-	mov w0, #50
+	stp x10, x11, [sp, #-16]!
+	mov w0, #76
 	bl nbv_resolve
 	mov x16, x0
+	ldp x10, x11, [sp], #16
 	ldp x8, x9, [sp], #16
 	ldp x6, x7, [sp], #16
 	ldp x4, x5, [sp], #16
@@ -874,9 +1470,11 @@ vkCmdCopyImage2:
 	stp x4, x5, [sp, #-16]!
 	stp x6, x7, [sp, #-16]!
 	stp x8, x9, [sp, #-16]!
-	mov w0, #51
+	stp x10, x11, [sp, #-16]!
+	mov w0, #77
 	bl nbv_resolve
 	mov x16, x0
+	ldp x10, x11, [sp], #16
 	ldp x8, x9, [sp], #16
 	ldp x6, x7, [sp], #16
 	ldp x4, x5, [sp], #16
@@ -891,9 +1489,11 @@ vkCmdCopyImage2KHR:
 	stp x4, x5, [sp, #-16]!
 	stp x6, x7, [sp, #-16]!
 	stp x8, x9, [sp, #-16]!
-	mov w0, #52
+	stp x10, x11, [sp, #-16]!
+	mov w0, #78
 	bl nbv_resolve
 	mov x16, x0
+	ldp x10, x11, [sp], #16
 	ldp x8, x9, [sp], #16
 	ldp x6, x7, [sp], #16
 	ldp x4, x5, [sp], #16
@@ -908,9 +1508,11 @@ vkCmdCopyImageToBuffer:
 	stp x4, x5, [sp, #-16]!
 	stp x6, x7, [sp, #-16]!
 	stp x8, x9, [sp, #-16]!
-	mov w0, #53
+	stp x10, x11, [sp, #-16]!
+	mov w0, #79
 	bl nbv_resolve
 	mov x16, x0
+	ldp x10, x11, [sp], #16
 	ldp x8, x9, [sp], #16
 	ldp x6, x7, [sp], #16
 	ldp x4, x5, [sp], #16
@@ -925,9 +1527,11 @@ vkCmdCopyImageToBuffer2:
 	stp x4, x5, [sp, #-16]!
 	stp x6, x7, [sp, #-16]!
 	stp x8, x9, [sp, #-16]!
-	mov w0, #54
+	stp x10, x11, [sp, #-16]!
+	mov w0, #80
 	bl nbv_resolve
 	mov x16, x0
+	ldp x10, x11, [sp], #16
 	ldp x8, x9, [sp], #16
 	ldp x6, x7, [sp], #16
 	ldp x4, x5, [sp], #16
@@ -942,9 +1546,125 @@ vkCmdCopyImageToBuffer2KHR:
 	stp x4, x5, [sp, #-16]!
 	stp x6, x7, [sp, #-16]!
 	stp x8, x9, [sp, #-16]!
-	mov w0, #55
+	stp x10, x11, [sp, #-16]!
+	mov w0, #81
 	bl nbv_resolve
 	mov x16, x0
+	ldp x10, x11, [sp], #16
+	ldp x8, x9, [sp], #16
+	ldp x6, x7, [sp], #16
+	ldp x4, x5, [sp], #16
+	ldp x2, x3, [sp], #16
+	ldp x0, x1, [sp], #16
+	br x16
+	.globl vkCmdCopyMemoryIndirectNV
+	.type vkCmdCopyMemoryIndirectNV, %function
+vkCmdCopyMemoryIndirectNV:
+	stp x0, x1, [sp, #-16]!
+	stp x2, x3, [sp, #-16]!
+	stp x4, x5, [sp, #-16]!
+	stp x6, x7, [sp, #-16]!
+	stp x8, x9, [sp, #-16]!
+	stp x10, x11, [sp, #-16]!
+	mov w0, #82
+	bl nbv_resolve
+	mov x16, x0
+	ldp x10, x11, [sp], #16
+	ldp x8, x9, [sp], #16
+	ldp x6, x7, [sp], #16
+	ldp x4, x5, [sp], #16
+	ldp x2, x3, [sp], #16
+	ldp x0, x1, [sp], #16
+	br x16
+	.globl vkCmdCopyMemoryToAccelerationStructureKHR
+	.type vkCmdCopyMemoryToAccelerationStructureKHR, %function
+vkCmdCopyMemoryToAccelerationStructureKHR:
+	stp x0, x1, [sp, #-16]!
+	stp x2, x3, [sp, #-16]!
+	stp x4, x5, [sp, #-16]!
+	stp x6, x7, [sp, #-16]!
+	stp x8, x9, [sp, #-16]!
+	stp x10, x11, [sp, #-16]!
+	mov w0, #83
+	bl nbv_resolve
+	mov x16, x0
+	ldp x10, x11, [sp], #16
+	ldp x8, x9, [sp], #16
+	ldp x6, x7, [sp], #16
+	ldp x4, x5, [sp], #16
+	ldp x2, x3, [sp], #16
+	ldp x0, x1, [sp], #16
+	br x16
+	.globl vkCmdCopyMemoryToImageIndirectNV
+	.type vkCmdCopyMemoryToImageIndirectNV, %function
+vkCmdCopyMemoryToImageIndirectNV:
+	stp x0, x1, [sp, #-16]!
+	stp x2, x3, [sp, #-16]!
+	stp x4, x5, [sp, #-16]!
+	stp x6, x7, [sp, #-16]!
+	stp x8, x9, [sp, #-16]!
+	stp x10, x11, [sp, #-16]!
+	mov w0, #84
+	bl nbv_resolve
+	mov x16, x0
+	ldp x10, x11, [sp], #16
+	ldp x8, x9, [sp], #16
+	ldp x6, x7, [sp], #16
+	ldp x4, x5, [sp], #16
+	ldp x2, x3, [sp], #16
+	ldp x0, x1, [sp], #16
+	br x16
+	.globl vkCmdCopyMemoryToMicromapEXT
+	.type vkCmdCopyMemoryToMicromapEXT, %function
+vkCmdCopyMemoryToMicromapEXT:
+	stp x0, x1, [sp, #-16]!
+	stp x2, x3, [sp, #-16]!
+	stp x4, x5, [sp, #-16]!
+	stp x6, x7, [sp, #-16]!
+	stp x8, x9, [sp, #-16]!
+	stp x10, x11, [sp, #-16]!
+	mov w0, #85
+	bl nbv_resolve
+	mov x16, x0
+	ldp x10, x11, [sp], #16
+	ldp x8, x9, [sp], #16
+	ldp x6, x7, [sp], #16
+	ldp x4, x5, [sp], #16
+	ldp x2, x3, [sp], #16
+	ldp x0, x1, [sp], #16
+	br x16
+	.globl vkCmdCopyMicromapEXT
+	.type vkCmdCopyMicromapEXT, %function
+vkCmdCopyMicromapEXT:
+	stp x0, x1, [sp, #-16]!
+	stp x2, x3, [sp, #-16]!
+	stp x4, x5, [sp, #-16]!
+	stp x6, x7, [sp, #-16]!
+	stp x8, x9, [sp, #-16]!
+	stp x10, x11, [sp, #-16]!
+	mov w0, #86
+	bl nbv_resolve
+	mov x16, x0
+	ldp x10, x11, [sp], #16
+	ldp x8, x9, [sp], #16
+	ldp x6, x7, [sp], #16
+	ldp x4, x5, [sp], #16
+	ldp x2, x3, [sp], #16
+	ldp x0, x1, [sp], #16
+	br x16
+	.globl vkCmdCopyMicromapToMemoryEXT
+	.type vkCmdCopyMicromapToMemoryEXT, %function
+vkCmdCopyMicromapToMemoryEXT:
+	stp x0, x1, [sp, #-16]!
+	stp x2, x3, [sp, #-16]!
+	stp x4, x5, [sp, #-16]!
+	stp x6, x7, [sp, #-16]!
+	stp x8, x9, [sp, #-16]!
+	stp x10, x11, [sp, #-16]!
+	mov w0, #87
+	bl nbv_resolve
+	mov x16, x0
+	ldp x10, x11, [sp], #16
 	ldp x8, x9, [sp], #16
 	ldp x6, x7, [sp], #16
 	ldp x4, x5, [sp], #16
@@ -959,9 +1679,163 @@ vkCmdCopyQueryPoolResults:
 	stp x4, x5, [sp, #-16]!
 	stp x6, x7, [sp, #-16]!
 	stp x8, x9, [sp, #-16]!
-	mov w0, #56
+	stp x10, x11, [sp, #-16]!
+	mov w0, #88
 	bl nbv_resolve
 	mov x16, x0
+	ldp x10, x11, [sp], #16
+	ldp x8, x9, [sp], #16
+	ldp x6, x7, [sp], #16
+	ldp x4, x5, [sp], #16
+	ldp x2, x3, [sp], #16
+	ldp x0, x1, [sp], #16
+	br x16
+	.globl vkCmdCuLaunchKernelNVX
+	.type vkCmdCuLaunchKernelNVX, %function
+vkCmdCuLaunchKernelNVX:
+	stp x0, x1, [sp, #-16]!
+	stp x2, x3, [sp, #-16]!
+	stp x4, x5, [sp, #-16]!
+	stp x6, x7, [sp, #-16]!
+	stp x8, x9, [sp, #-16]!
+	stp x10, x11, [sp, #-16]!
+	mov w0, #89
+	bl nbv_resolve
+	mov x16, x0
+	ldp x10, x11, [sp], #16
+	ldp x8, x9, [sp], #16
+	ldp x6, x7, [sp], #16
+	ldp x4, x5, [sp], #16
+	ldp x2, x3, [sp], #16
+	ldp x0, x1, [sp], #16
+	br x16
+	.globl vkCmdCudaLaunchKernelNV
+	.type vkCmdCudaLaunchKernelNV, %function
+vkCmdCudaLaunchKernelNV:
+	stp x0, x1, [sp, #-16]!
+	stp x2, x3, [sp, #-16]!
+	stp x4, x5, [sp, #-16]!
+	stp x6, x7, [sp, #-16]!
+	stp x8, x9, [sp, #-16]!
+	stp x10, x11, [sp, #-16]!
+	mov w0, #90
+	bl nbv_resolve
+	mov x16, x0
+	ldp x10, x11, [sp], #16
+	ldp x8, x9, [sp], #16
+	ldp x6, x7, [sp], #16
+	ldp x4, x5, [sp], #16
+	ldp x2, x3, [sp], #16
+	ldp x0, x1, [sp], #16
+	br x16
+	.globl vkCmdDebugMarkerBeginEXT
+	.type vkCmdDebugMarkerBeginEXT, %function
+vkCmdDebugMarkerBeginEXT:
+	stp x0, x1, [sp, #-16]!
+	stp x2, x3, [sp, #-16]!
+	stp x4, x5, [sp, #-16]!
+	stp x6, x7, [sp, #-16]!
+	stp x8, x9, [sp, #-16]!
+	stp x10, x11, [sp, #-16]!
+	mov w0, #91
+	bl nbv_resolve
+	mov x16, x0
+	ldp x10, x11, [sp], #16
+	ldp x8, x9, [sp], #16
+	ldp x6, x7, [sp], #16
+	ldp x4, x5, [sp], #16
+	ldp x2, x3, [sp], #16
+	ldp x0, x1, [sp], #16
+	br x16
+	.globl vkCmdDebugMarkerEndEXT
+	.type vkCmdDebugMarkerEndEXT, %function
+vkCmdDebugMarkerEndEXT:
+	stp x0, x1, [sp, #-16]!
+	stp x2, x3, [sp, #-16]!
+	stp x4, x5, [sp, #-16]!
+	stp x6, x7, [sp, #-16]!
+	stp x8, x9, [sp, #-16]!
+	stp x10, x11, [sp, #-16]!
+	mov w0, #92
+	bl nbv_resolve
+	mov x16, x0
+	ldp x10, x11, [sp], #16
+	ldp x8, x9, [sp], #16
+	ldp x6, x7, [sp], #16
+	ldp x4, x5, [sp], #16
+	ldp x2, x3, [sp], #16
+	ldp x0, x1, [sp], #16
+	br x16
+	.globl vkCmdDebugMarkerInsertEXT
+	.type vkCmdDebugMarkerInsertEXT, %function
+vkCmdDebugMarkerInsertEXT:
+	stp x0, x1, [sp, #-16]!
+	stp x2, x3, [sp, #-16]!
+	stp x4, x5, [sp, #-16]!
+	stp x6, x7, [sp, #-16]!
+	stp x8, x9, [sp, #-16]!
+	stp x10, x11, [sp, #-16]!
+	mov w0, #93
+	bl nbv_resolve
+	mov x16, x0
+	ldp x10, x11, [sp], #16
+	ldp x8, x9, [sp], #16
+	ldp x6, x7, [sp], #16
+	ldp x4, x5, [sp], #16
+	ldp x2, x3, [sp], #16
+	ldp x0, x1, [sp], #16
+	br x16
+	.globl vkCmdDecodeVideoKHR
+	.type vkCmdDecodeVideoKHR, %function
+vkCmdDecodeVideoKHR:
+	stp x0, x1, [sp, #-16]!
+	stp x2, x3, [sp, #-16]!
+	stp x4, x5, [sp, #-16]!
+	stp x6, x7, [sp, #-16]!
+	stp x8, x9, [sp, #-16]!
+	stp x10, x11, [sp, #-16]!
+	mov w0, #94
+	bl nbv_resolve
+	mov x16, x0
+	ldp x10, x11, [sp], #16
+	ldp x8, x9, [sp], #16
+	ldp x6, x7, [sp], #16
+	ldp x4, x5, [sp], #16
+	ldp x2, x3, [sp], #16
+	ldp x0, x1, [sp], #16
+	br x16
+	.globl vkCmdDecompressMemoryIndirectCountNV
+	.type vkCmdDecompressMemoryIndirectCountNV, %function
+vkCmdDecompressMemoryIndirectCountNV:
+	stp x0, x1, [sp, #-16]!
+	stp x2, x3, [sp, #-16]!
+	stp x4, x5, [sp, #-16]!
+	stp x6, x7, [sp, #-16]!
+	stp x8, x9, [sp, #-16]!
+	stp x10, x11, [sp, #-16]!
+	mov w0, #95
+	bl nbv_resolve
+	mov x16, x0
+	ldp x10, x11, [sp], #16
+	ldp x8, x9, [sp], #16
+	ldp x6, x7, [sp], #16
+	ldp x4, x5, [sp], #16
+	ldp x2, x3, [sp], #16
+	ldp x0, x1, [sp], #16
+	br x16
+	.globl vkCmdDecompressMemoryNV
+	.type vkCmdDecompressMemoryNV, %function
+vkCmdDecompressMemoryNV:
+	stp x0, x1, [sp, #-16]!
+	stp x2, x3, [sp, #-16]!
+	stp x4, x5, [sp, #-16]!
+	stp x6, x7, [sp, #-16]!
+	stp x8, x9, [sp, #-16]!
+	stp x10, x11, [sp, #-16]!
+	mov w0, #96
+	bl nbv_resolve
+	mov x16, x0
+	ldp x10, x11, [sp], #16
 	ldp x8, x9, [sp], #16
 	ldp x6, x7, [sp], #16
 	ldp x4, x5, [sp], #16
@@ -976,9 +1850,11 @@ vkCmdDispatch:
 	stp x4, x5, [sp, #-16]!
 	stp x6, x7, [sp, #-16]!
 	stp x8, x9, [sp, #-16]!
-	mov w0, #57
+	stp x10, x11, [sp, #-16]!
+	mov w0, #97
 	bl nbv_resolve
 	mov x16, x0
+	ldp x10, x11, [sp], #16
 	ldp x8, x9, [sp], #16
 	ldp x6, x7, [sp], #16
 	ldp x4, x5, [sp], #16
@@ -993,9 +1869,30 @@ vkCmdDispatchBase:
 	stp x4, x5, [sp, #-16]!
 	stp x6, x7, [sp, #-16]!
 	stp x8, x9, [sp, #-16]!
-	mov w0, #58
+	stp x10, x11, [sp, #-16]!
+	mov w0, #98
 	bl nbv_resolve
 	mov x16, x0
+	ldp x10, x11, [sp], #16
+	ldp x8, x9, [sp], #16
+	ldp x6, x7, [sp], #16
+	ldp x4, x5, [sp], #16
+	ldp x2, x3, [sp], #16
+	ldp x0, x1, [sp], #16
+	br x16
+	.globl vkCmdDispatchBaseKHR
+	.type vkCmdDispatchBaseKHR, %function
+vkCmdDispatchBaseKHR:
+	stp x0, x1, [sp, #-16]!
+	stp x2, x3, [sp, #-16]!
+	stp x4, x5, [sp, #-16]!
+	stp x6, x7, [sp, #-16]!
+	stp x8, x9, [sp, #-16]!
+	stp x10, x11, [sp, #-16]!
+	mov w0, #99
+	bl nbv_resolve
+	mov x16, x0
+	ldp x10, x11, [sp], #16
 	ldp x8, x9, [sp], #16
 	ldp x6, x7, [sp], #16
 	ldp x4, x5, [sp], #16
@@ -1010,9 +1907,11 @@ vkCmdDispatchIndirect:
 	stp x4, x5, [sp, #-16]!
 	stp x6, x7, [sp, #-16]!
 	stp x8, x9, [sp, #-16]!
-	mov w0, #59
+	stp x10, x11, [sp, #-16]!
+	mov w0, #100
 	bl nbv_resolve
 	mov x16, x0
+	ldp x10, x11, [sp], #16
 	ldp x8, x9, [sp], #16
 	ldp x6, x7, [sp], #16
 	ldp x4, x5, [sp], #16
@@ -1027,9 +1926,49 @@ vkCmdDraw:
 	stp x4, x5, [sp, #-16]!
 	stp x6, x7, [sp, #-16]!
 	stp x8, x9, [sp, #-16]!
-	mov w0, #60
+	stp x10, x11, [sp, #-16]!
+	mov w0, #101
 	bl nbv_resolve
 	mov x16, x0
+	ldp x10, x11, [sp], #16
+	ldp x8, x9, [sp], #16
+	ldp x6, x7, [sp], #16
+	ldp x4, x5, [sp], #16
+	ldp x2, x3, [sp], #16
+	ldp x0, x1, [sp], #16
+	br x16
+	.globl vkCmdDrawClusterHUAWEI
+	.type vkCmdDrawClusterHUAWEI, %function
+vkCmdDrawClusterHUAWEI:
+	stp x0, x1, [sp, #-16]!
+	stp x2, x3, [sp, #-16]!
+	stp x4, x5, [sp, #-16]!
+	stp x6, x7, [sp, #-16]!
+	stp x8, x9, [sp, #-16]!
+	stp x10, x11, [sp, #-16]!
+	mov w0, #102
+	bl nbv_resolve
+	mov x16, x0
+	ldp x10, x11, [sp], #16
+	ldp x8, x9, [sp], #16
+	ldp x6, x7, [sp], #16
+	ldp x4, x5, [sp], #16
+	ldp x2, x3, [sp], #16
+	ldp x0, x1, [sp], #16
+	br x16
+	.globl vkCmdDrawClusterIndirectHUAWEI
+	.type vkCmdDrawClusterIndirectHUAWEI, %function
+vkCmdDrawClusterIndirectHUAWEI:
+	stp x0, x1, [sp, #-16]!
+	stp x2, x3, [sp, #-16]!
+	stp x4, x5, [sp, #-16]!
+	stp x6, x7, [sp, #-16]!
+	stp x8, x9, [sp, #-16]!
+	stp x10, x11, [sp, #-16]!
+	mov w0, #103
+	bl nbv_resolve
+	mov x16, x0
+	ldp x10, x11, [sp], #16
 	ldp x8, x9, [sp], #16
 	ldp x6, x7, [sp], #16
 	ldp x4, x5, [sp], #16
@@ -1044,9 +1983,11 @@ vkCmdDrawIndexed:
 	stp x4, x5, [sp, #-16]!
 	stp x6, x7, [sp, #-16]!
 	stp x8, x9, [sp, #-16]!
-	mov w0, #61
+	stp x10, x11, [sp, #-16]!
+	mov w0, #104
 	bl nbv_resolve
 	mov x16, x0
+	ldp x10, x11, [sp], #16
 	ldp x8, x9, [sp], #16
 	ldp x6, x7, [sp], #16
 	ldp x4, x5, [sp], #16
@@ -1061,9 +2002,11 @@ vkCmdDrawIndexedIndirect:
 	stp x4, x5, [sp, #-16]!
 	stp x6, x7, [sp, #-16]!
 	stp x8, x9, [sp, #-16]!
-	mov w0, #62
+	stp x10, x11, [sp, #-16]!
+	mov w0, #105
 	bl nbv_resolve
 	mov x16, x0
+	ldp x10, x11, [sp], #16
 	ldp x8, x9, [sp], #16
 	ldp x6, x7, [sp], #16
 	ldp x4, x5, [sp], #16
@@ -1078,9 +2021,49 @@ vkCmdDrawIndexedIndirectCount:
 	stp x4, x5, [sp, #-16]!
 	stp x6, x7, [sp, #-16]!
 	stp x8, x9, [sp, #-16]!
-	mov w0, #63
+	stp x10, x11, [sp, #-16]!
+	mov w0, #106
 	bl nbv_resolve
 	mov x16, x0
+	ldp x10, x11, [sp], #16
+	ldp x8, x9, [sp], #16
+	ldp x6, x7, [sp], #16
+	ldp x4, x5, [sp], #16
+	ldp x2, x3, [sp], #16
+	ldp x0, x1, [sp], #16
+	br x16
+	.globl vkCmdDrawIndexedIndirectCountAMD
+	.type vkCmdDrawIndexedIndirectCountAMD, %function
+vkCmdDrawIndexedIndirectCountAMD:
+	stp x0, x1, [sp, #-16]!
+	stp x2, x3, [sp, #-16]!
+	stp x4, x5, [sp, #-16]!
+	stp x6, x7, [sp, #-16]!
+	stp x8, x9, [sp, #-16]!
+	stp x10, x11, [sp, #-16]!
+	mov w0, #107
+	bl nbv_resolve
+	mov x16, x0
+	ldp x10, x11, [sp], #16
+	ldp x8, x9, [sp], #16
+	ldp x6, x7, [sp], #16
+	ldp x4, x5, [sp], #16
+	ldp x2, x3, [sp], #16
+	ldp x0, x1, [sp], #16
+	br x16
+	.globl vkCmdDrawIndexedIndirectCountKHR
+	.type vkCmdDrawIndexedIndirectCountKHR, %function
+vkCmdDrawIndexedIndirectCountKHR:
+	stp x0, x1, [sp, #-16]!
+	stp x2, x3, [sp, #-16]!
+	stp x4, x5, [sp, #-16]!
+	stp x6, x7, [sp, #-16]!
+	stp x8, x9, [sp, #-16]!
+	stp x10, x11, [sp, #-16]!
+	mov w0, #108
+	bl nbv_resolve
+	mov x16, x0
+	ldp x10, x11, [sp], #16
 	ldp x8, x9, [sp], #16
 	ldp x6, x7, [sp], #16
 	ldp x4, x5, [sp], #16
@@ -1095,9 +2078,11 @@ vkCmdDrawIndirect:
 	stp x4, x5, [sp, #-16]!
 	stp x6, x7, [sp, #-16]!
 	stp x8, x9, [sp, #-16]!
-	mov w0, #64
+	stp x10, x11, [sp, #-16]!
+	mov w0, #109
 	bl nbv_resolve
 	mov x16, x0
+	ldp x10, x11, [sp], #16
 	ldp x8, x9, [sp], #16
 	ldp x6, x7, [sp], #16
 	ldp x4, x5, [sp], #16
@@ -1112,9 +2097,11 @@ vkCmdDrawIndirectByteCountEXT:
 	stp x4, x5, [sp, #-16]!
 	stp x6, x7, [sp, #-16]!
 	stp x8, x9, [sp, #-16]!
-	mov w0, #65
+	stp x10, x11, [sp, #-16]!
+	mov w0, #110
 	bl nbv_resolve
 	mov x16, x0
+	ldp x10, x11, [sp], #16
 	ldp x8, x9, [sp], #16
 	ldp x6, x7, [sp], #16
 	ldp x4, x5, [sp], #16
@@ -1129,9 +2116,239 @@ vkCmdDrawIndirectCount:
 	stp x4, x5, [sp, #-16]!
 	stp x6, x7, [sp, #-16]!
 	stp x8, x9, [sp, #-16]!
-	mov w0, #66
+	stp x10, x11, [sp, #-16]!
+	mov w0, #111
 	bl nbv_resolve
 	mov x16, x0
+	ldp x10, x11, [sp], #16
+	ldp x8, x9, [sp], #16
+	ldp x6, x7, [sp], #16
+	ldp x4, x5, [sp], #16
+	ldp x2, x3, [sp], #16
+	ldp x0, x1, [sp], #16
+	br x16
+	.globl vkCmdDrawIndirectCountAMD
+	.type vkCmdDrawIndirectCountAMD, %function
+vkCmdDrawIndirectCountAMD:
+	stp x0, x1, [sp, #-16]!
+	stp x2, x3, [sp, #-16]!
+	stp x4, x5, [sp, #-16]!
+	stp x6, x7, [sp, #-16]!
+	stp x8, x9, [sp, #-16]!
+	stp x10, x11, [sp, #-16]!
+	mov w0, #112
+	bl nbv_resolve
+	mov x16, x0
+	ldp x10, x11, [sp], #16
+	ldp x8, x9, [sp], #16
+	ldp x6, x7, [sp], #16
+	ldp x4, x5, [sp], #16
+	ldp x2, x3, [sp], #16
+	ldp x0, x1, [sp], #16
+	br x16
+	.globl vkCmdDrawIndirectCountKHR
+	.type vkCmdDrawIndirectCountKHR, %function
+vkCmdDrawIndirectCountKHR:
+	stp x0, x1, [sp, #-16]!
+	stp x2, x3, [sp, #-16]!
+	stp x4, x5, [sp, #-16]!
+	stp x6, x7, [sp, #-16]!
+	stp x8, x9, [sp, #-16]!
+	stp x10, x11, [sp, #-16]!
+	mov w0, #113
+	bl nbv_resolve
+	mov x16, x0
+	ldp x10, x11, [sp], #16
+	ldp x8, x9, [sp], #16
+	ldp x6, x7, [sp], #16
+	ldp x4, x5, [sp], #16
+	ldp x2, x3, [sp], #16
+	ldp x0, x1, [sp], #16
+	br x16
+	.globl vkCmdDrawMeshTasksEXT
+	.type vkCmdDrawMeshTasksEXT, %function
+vkCmdDrawMeshTasksEXT:
+	stp x0, x1, [sp, #-16]!
+	stp x2, x3, [sp, #-16]!
+	stp x4, x5, [sp, #-16]!
+	stp x6, x7, [sp, #-16]!
+	stp x8, x9, [sp, #-16]!
+	stp x10, x11, [sp, #-16]!
+	mov w0, #114
+	bl nbv_resolve
+	mov x16, x0
+	ldp x10, x11, [sp], #16
+	ldp x8, x9, [sp], #16
+	ldp x6, x7, [sp], #16
+	ldp x4, x5, [sp], #16
+	ldp x2, x3, [sp], #16
+	ldp x0, x1, [sp], #16
+	br x16
+	.globl vkCmdDrawMeshTasksIndirectCountEXT
+	.type vkCmdDrawMeshTasksIndirectCountEXT, %function
+vkCmdDrawMeshTasksIndirectCountEXT:
+	stp x0, x1, [sp, #-16]!
+	stp x2, x3, [sp, #-16]!
+	stp x4, x5, [sp, #-16]!
+	stp x6, x7, [sp, #-16]!
+	stp x8, x9, [sp, #-16]!
+	stp x10, x11, [sp, #-16]!
+	mov w0, #115
+	bl nbv_resolve
+	mov x16, x0
+	ldp x10, x11, [sp], #16
+	ldp x8, x9, [sp], #16
+	ldp x6, x7, [sp], #16
+	ldp x4, x5, [sp], #16
+	ldp x2, x3, [sp], #16
+	ldp x0, x1, [sp], #16
+	br x16
+	.globl vkCmdDrawMeshTasksIndirectCountNV
+	.type vkCmdDrawMeshTasksIndirectCountNV, %function
+vkCmdDrawMeshTasksIndirectCountNV:
+	stp x0, x1, [sp, #-16]!
+	stp x2, x3, [sp, #-16]!
+	stp x4, x5, [sp, #-16]!
+	stp x6, x7, [sp, #-16]!
+	stp x8, x9, [sp, #-16]!
+	stp x10, x11, [sp, #-16]!
+	mov w0, #116
+	bl nbv_resolve
+	mov x16, x0
+	ldp x10, x11, [sp], #16
+	ldp x8, x9, [sp], #16
+	ldp x6, x7, [sp], #16
+	ldp x4, x5, [sp], #16
+	ldp x2, x3, [sp], #16
+	ldp x0, x1, [sp], #16
+	br x16
+	.globl vkCmdDrawMeshTasksIndirectEXT
+	.type vkCmdDrawMeshTasksIndirectEXT, %function
+vkCmdDrawMeshTasksIndirectEXT:
+	stp x0, x1, [sp, #-16]!
+	stp x2, x3, [sp, #-16]!
+	stp x4, x5, [sp, #-16]!
+	stp x6, x7, [sp, #-16]!
+	stp x8, x9, [sp, #-16]!
+	stp x10, x11, [sp, #-16]!
+	mov w0, #117
+	bl nbv_resolve
+	mov x16, x0
+	ldp x10, x11, [sp], #16
+	ldp x8, x9, [sp], #16
+	ldp x6, x7, [sp], #16
+	ldp x4, x5, [sp], #16
+	ldp x2, x3, [sp], #16
+	ldp x0, x1, [sp], #16
+	br x16
+	.globl vkCmdDrawMeshTasksIndirectNV
+	.type vkCmdDrawMeshTasksIndirectNV, %function
+vkCmdDrawMeshTasksIndirectNV:
+	stp x0, x1, [sp, #-16]!
+	stp x2, x3, [sp, #-16]!
+	stp x4, x5, [sp, #-16]!
+	stp x6, x7, [sp, #-16]!
+	stp x8, x9, [sp, #-16]!
+	stp x10, x11, [sp, #-16]!
+	mov w0, #118
+	bl nbv_resolve
+	mov x16, x0
+	ldp x10, x11, [sp], #16
+	ldp x8, x9, [sp], #16
+	ldp x6, x7, [sp], #16
+	ldp x4, x5, [sp], #16
+	ldp x2, x3, [sp], #16
+	ldp x0, x1, [sp], #16
+	br x16
+	.globl vkCmdDrawMeshTasksNV
+	.type vkCmdDrawMeshTasksNV, %function
+vkCmdDrawMeshTasksNV:
+	stp x0, x1, [sp, #-16]!
+	stp x2, x3, [sp, #-16]!
+	stp x4, x5, [sp, #-16]!
+	stp x6, x7, [sp, #-16]!
+	stp x8, x9, [sp, #-16]!
+	stp x10, x11, [sp, #-16]!
+	mov w0, #119
+	bl nbv_resolve
+	mov x16, x0
+	ldp x10, x11, [sp], #16
+	ldp x8, x9, [sp], #16
+	ldp x6, x7, [sp], #16
+	ldp x4, x5, [sp], #16
+	ldp x2, x3, [sp], #16
+	ldp x0, x1, [sp], #16
+	br x16
+	.globl vkCmdDrawMultiEXT
+	.type vkCmdDrawMultiEXT, %function
+vkCmdDrawMultiEXT:
+	stp x0, x1, [sp, #-16]!
+	stp x2, x3, [sp, #-16]!
+	stp x4, x5, [sp, #-16]!
+	stp x6, x7, [sp, #-16]!
+	stp x8, x9, [sp, #-16]!
+	stp x10, x11, [sp, #-16]!
+	mov w0, #120
+	bl nbv_resolve
+	mov x16, x0
+	ldp x10, x11, [sp], #16
+	ldp x8, x9, [sp], #16
+	ldp x6, x7, [sp], #16
+	ldp x4, x5, [sp], #16
+	ldp x2, x3, [sp], #16
+	ldp x0, x1, [sp], #16
+	br x16
+	.globl vkCmdDrawMultiIndexedEXT
+	.type vkCmdDrawMultiIndexedEXT, %function
+vkCmdDrawMultiIndexedEXT:
+	stp x0, x1, [sp, #-16]!
+	stp x2, x3, [sp, #-16]!
+	stp x4, x5, [sp, #-16]!
+	stp x6, x7, [sp, #-16]!
+	stp x8, x9, [sp, #-16]!
+	stp x10, x11, [sp, #-16]!
+	mov w0, #121
+	bl nbv_resolve
+	mov x16, x0
+	ldp x10, x11, [sp], #16
+	ldp x8, x9, [sp], #16
+	ldp x6, x7, [sp], #16
+	ldp x4, x5, [sp], #16
+	ldp x2, x3, [sp], #16
+	ldp x0, x1, [sp], #16
+	br x16
+	.globl vkCmdEncodeVideoKHR
+	.type vkCmdEncodeVideoKHR, %function
+vkCmdEncodeVideoKHR:
+	stp x0, x1, [sp, #-16]!
+	stp x2, x3, [sp, #-16]!
+	stp x4, x5, [sp, #-16]!
+	stp x6, x7, [sp, #-16]!
+	stp x8, x9, [sp, #-16]!
+	stp x10, x11, [sp, #-16]!
+	mov w0, #122
+	bl nbv_resolve
+	mov x16, x0
+	ldp x10, x11, [sp], #16
+	ldp x8, x9, [sp], #16
+	ldp x6, x7, [sp], #16
+	ldp x4, x5, [sp], #16
+	ldp x2, x3, [sp], #16
+	ldp x0, x1, [sp], #16
+	br x16
+	.globl vkCmdEndConditionalRenderingEXT
+	.type vkCmdEndConditionalRenderingEXT, %function
+vkCmdEndConditionalRenderingEXT:
+	stp x0, x1, [sp, #-16]!
+	stp x2, x3, [sp, #-16]!
+	stp x4, x5, [sp, #-16]!
+	stp x6, x7, [sp, #-16]!
+	stp x8, x9, [sp, #-16]!
+	stp x10, x11, [sp, #-16]!
+	mov w0, #123
+	bl nbv_resolve
+	mov x16, x0
+	ldp x10, x11, [sp], #16
 	ldp x8, x9, [sp], #16
 	ldp x6, x7, [sp], #16
 	ldp x4, x5, [sp], #16
@@ -1146,9 +2363,11 @@ vkCmdEndDebugUtilsLabelEXT:
 	stp x4, x5, [sp, #-16]!
 	stp x6, x7, [sp, #-16]!
 	stp x8, x9, [sp, #-16]!
-	mov w0, #67
+	stp x10, x11, [sp, #-16]!
+	mov w0, #124
 	bl nbv_resolve
 	mov x16, x0
+	ldp x10, x11, [sp], #16
 	ldp x8, x9, [sp], #16
 	ldp x6, x7, [sp], #16
 	ldp x4, x5, [sp], #16
@@ -1163,9 +2382,11 @@ vkCmdEndQuery:
 	stp x4, x5, [sp, #-16]!
 	stp x6, x7, [sp, #-16]!
 	stp x8, x9, [sp, #-16]!
-	mov w0, #68
+	stp x10, x11, [sp, #-16]!
+	mov w0, #125
 	bl nbv_resolve
 	mov x16, x0
+	ldp x10, x11, [sp], #16
 	ldp x8, x9, [sp], #16
 	ldp x6, x7, [sp], #16
 	ldp x4, x5, [sp], #16
@@ -1180,9 +2401,11 @@ vkCmdEndQueryIndexedEXT:
 	stp x4, x5, [sp, #-16]!
 	stp x6, x7, [sp, #-16]!
 	stp x8, x9, [sp, #-16]!
-	mov w0, #69
+	stp x10, x11, [sp, #-16]!
+	mov w0, #126
 	bl nbv_resolve
 	mov x16, x0
+	ldp x10, x11, [sp], #16
 	ldp x8, x9, [sp], #16
 	ldp x6, x7, [sp], #16
 	ldp x4, x5, [sp], #16
@@ -1197,9 +2420,11 @@ vkCmdEndRenderPass:
 	stp x4, x5, [sp, #-16]!
 	stp x6, x7, [sp, #-16]!
 	stp x8, x9, [sp, #-16]!
-	mov w0, #70
+	stp x10, x11, [sp, #-16]!
+	mov w0, #127
 	bl nbv_resolve
 	mov x16, x0
+	ldp x10, x11, [sp], #16
 	ldp x8, x9, [sp], #16
 	ldp x6, x7, [sp], #16
 	ldp x4, x5, [sp], #16
@@ -1214,9 +2439,11 @@ vkCmdEndRenderPass2:
 	stp x4, x5, [sp, #-16]!
 	stp x6, x7, [sp, #-16]!
 	stp x8, x9, [sp, #-16]!
-	mov w0, #71
+	stp x10, x11, [sp, #-16]!
+	mov w0, #128
 	bl nbv_resolve
 	mov x16, x0
+	ldp x10, x11, [sp], #16
 	ldp x8, x9, [sp], #16
 	ldp x6, x7, [sp], #16
 	ldp x4, x5, [sp], #16
@@ -1231,9 +2458,11 @@ vkCmdEndRenderPass2KHR:
 	stp x4, x5, [sp, #-16]!
 	stp x6, x7, [sp, #-16]!
 	stp x8, x9, [sp, #-16]!
-	mov w0, #72
+	stp x10, x11, [sp, #-16]!
+	mov w0, #129
 	bl nbv_resolve
 	mov x16, x0
+	ldp x10, x11, [sp], #16
 	ldp x8, x9, [sp], #16
 	ldp x6, x7, [sp], #16
 	ldp x4, x5, [sp], #16
@@ -1248,9 +2477,11 @@ vkCmdEndRendering:
 	stp x4, x5, [sp, #-16]!
 	stp x6, x7, [sp, #-16]!
 	stp x8, x9, [sp, #-16]!
-	mov w0, #73
+	stp x10, x11, [sp, #-16]!
+	mov w0, #130
 	bl nbv_resolve
 	mov x16, x0
+	ldp x10, x11, [sp], #16
 	ldp x8, x9, [sp], #16
 	ldp x6, x7, [sp], #16
 	ldp x4, x5, [sp], #16
@@ -1265,9 +2496,11 @@ vkCmdEndRenderingKHR:
 	stp x4, x5, [sp, #-16]!
 	stp x6, x7, [sp, #-16]!
 	stp x8, x9, [sp, #-16]!
-	mov w0, #74
+	stp x10, x11, [sp, #-16]!
+	mov w0, #131
 	bl nbv_resolve
 	mov x16, x0
+	ldp x10, x11, [sp], #16
 	ldp x8, x9, [sp], #16
 	ldp x6, x7, [sp], #16
 	ldp x4, x5, [sp], #16
@@ -1282,9 +2515,30 @@ vkCmdEndTransformFeedbackEXT:
 	stp x4, x5, [sp, #-16]!
 	stp x6, x7, [sp, #-16]!
 	stp x8, x9, [sp, #-16]!
-	mov w0, #75
+	stp x10, x11, [sp, #-16]!
+	mov w0, #132
 	bl nbv_resolve
 	mov x16, x0
+	ldp x10, x11, [sp], #16
+	ldp x8, x9, [sp], #16
+	ldp x6, x7, [sp], #16
+	ldp x4, x5, [sp], #16
+	ldp x2, x3, [sp], #16
+	ldp x0, x1, [sp], #16
+	br x16
+	.globl vkCmdEndVideoCodingKHR
+	.type vkCmdEndVideoCodingKHR, %function
+vkCmdEndVideoCodingKHR:
+	stp x0, x1, [sp, #-16]!
+	stp x2, x3, [sp, #-16]!
+	stp x4, x5, [sp, #-16]!
+	stp x6, x7, [sp, #-16]!
+	stp x8, x9, [sp, #-16]!
+	stp x10, x11, [sp, #-16]!
+	mov w0, #133
+	bl nbv_resolve
+	mov x16, x0
+	ldp x10, x11, [sp], #16
 	ldp x8, x9, [sp], #16
 	ldp x6, x7, [sp], #16
 	ldp x4, x5, [sp], #16
@@ -1299,9 +2553,30 @@ vkCmdExecuteCommands:
 	stp x4, x5, [sp, #-16]!
 	stp x6, x7, [sp, #-16]!
 	stp x8, x9, [sp, #-16]!
-	mov w0, #76
+	stp x10, x11, [sp, #-16]!
+	mov w0, #134
 	bl nbv_resolve
 	mov x16, x0
+	ldp x10, x11, [sp], #16
+	ldp x8, x9, [sp], #16
+	ldp x6, x7, [sp], #16
+	ldp x4, x5, [sp], #16
+	ldp x2, x3, [sp], #16
+	ldp x0, x1, [sp], #16
+	br x16
+	.globl vkCmdExecuteGeneratedCommandsNV
+	.type vkCmdExecuteGeneratedCommandsNV, %function
+vkCmdExecuteGeneratedCommandsNV:
+	stp x0, x1, [sp, #-16]!
+	stp x2, x3, [sp, #-16]!
+	stp x4, x5, [sp, #-16]!
+	stp x6, x7, [sp, #-16]!
+	stp x8, x9, [sp, #-16]!
+	stp x10, x11, [sp, #-16]!
+	mov w0, #135
+	bl nbv_resolve
+	mov x16, x0
+	ldp x10, x11, [sp], #16
 	ldp x8, x9, [sp], #16
 	ldp x6, x7, [sp], #16
 	ldp x4, x5, [sp], #16
@@ -1316,9 +2591,11 @@ vkCmdFillBuffer:
 	stp x4, x5, [sp, #-16]!
 	stp x6, x7, [sp, #-16]!
 	stp x8, x9, [sp, #-16]!
-	mov w0, #77
+	stp x10, x11, [sp, #-16]!
+	mov w0, #136
 	bl nbv_resolve
 	mov x16, x0
+	ldp x10, x11, [sp], #16
 	ldp x8, x9, [sp], #16
 	ldp x6, x7, [sp], #16
 	ldp x4, x5, [sp], #16
@@ -1333,9 +2610,11 @@ vkCmdInsertDebugUtilsLabelEXT:
 	stp x4, x5, [sp, #-16]!
 	stp x6, x7, [sp, #-16]!
 	stp x8, x9, [sp, #-16]!
-	mov w0, #78
+	stp x10, x11, [sp, #-16]!
+	mov w0, #137
 	bl nbv_resolve
 	mov x16, x0
+	ldp x10, x11, [sp], #16
 	ldp x8, x9, [sp], #16
 	ldp x6, x7, [sp], #16
 	ldp x4, x5, [sp], #16
@@ -1350,9 +2629,11 @@ vkCmdNextSubpass:
 	stp x4, x5, [sp, #-16]!
 	stp x6, x7, [sp, #-16]!
 	stp x8, x9, [sp, #-16]!
-	mov w0, #79
+	stp x10, x11, [sp, #-16]!
+	mov w0, #138
 	bl nbv_resolve
 	mov x16, x0
+	ldp x10, x11, [sp], #16
 	ldp x8, x9, [sp], #16
 	ldp x6, x7, [sp], #16
 	ldp x4, x5, [sp], #16
@@ -1367,9 +2648,11 @@ vkCmdNextSubpass2:
 	stp x4, x5, [sp, #-16]!
 	stp x6, x7, [sp, #-16]!
 	stp x8, x9, [sp, #-16]!
-	mov w0, #80
+	stp x10, x11, [sp, #-16]!
+	mov w0, #139
 	bl nbv_resolve
 	mov x16, x0
+	ldp x10, x11, [sp], #16
 	ldp x8, x9, [sp], #16
 	ldp x6, x7, [sp], #16
 	ldp x4, x5, [sp], #16
@@ -1384,9 +2667,30 @@ vkCmdNextSubpass2KHR:
 	stp x4, x5, [sp, #-16]!
 	stp x6, x7, [sp, #-16]!
 	stp x8, x9, [sp, #-16]!
-	mov w0, #81
+	stp x10, x11, [sp, #-16]!
+	mov w0, #140
 	bl nbv_resolve
 	mov x16, x0
+	ldp x10, x11, [sp], #16
+	ldp x8, x9, [sp], #16
+	ldp x6, x7, [sp], #16
+	ldp x4, x5, [sp], #16
+	ldp x2, x3, [sp], #16
+	ldp x0, x1, [sp], #16
+	br x16
+	.globl vkCmdOpticalFlowExecuteNV
+	.type vkCmdOpticalFlowExecuteNV, %function
+vkCmdOpticalFlowExecuteNV:
+	stp x0, x1, [sp, #-16]!
+	stp x2, x3, [sp, #-16]!
+	stp x4, x5, [sp, #-16]!
+	stp x6, x7, [sp, #-16]!
+	stp x8, x9, [sp, #-16]!
+	stp x10, x11, [sp, #-16]!
+	mov w0, #141
+	bl nbv_resolve
+	mov x16, x0
+	ldp x10, x11, [sp], #16
 	ldp x8, x9, [sp], #16
 	ldp x6, x7, [sp], #16
 	ldp x4, x5, [sp], #16
@@ -1401,9 +2705,11 @@ vkCmdPipelineBarrier:
 	stp x4, x5, [sp, #-16]!
 	stp x6, x7, [sp, #-16]!
 	stp x8, x9, [sp, #-16]!
-	mov w0, #82
+	stp x10, x11, [sp, #-16]!
+	mov w0, #142
 	bl nbv_resolve
 	mov x16, x0
+	ldp x10, x11, [sp], #16
 	ldp x8, x9, [sp], #16
 	ldp x6, x7, [sp], #16
 	ldp x4, x5, [sp], #16
@@ -1418,9 +2724,11 @@ vkCmdPipelineBarrier2:
 	stp x4, x5, [sp, #-16]!
 	stp x6, x7, [sp, #-16]!
 	stp x8, x9, [sp, #-16]!
-	mov w0, #83
+	stp x10, x11, [sp, #-16]!
+	mov w0, #143
 	bl nbv_resolve
 	mov x16, x0
+	ldp x10, x11, [sp], #16
 	ldp x8, x9, [sp], #16
 	ldp x6, x7, [sp], #16
 	ldp x4, x5, [sp], #16
@@ -1435,9 +2743,30 @@ vkCmdPipelineBarrier2KHR:
 	stp x4, x5, [sp, #-16]!
 	stp x6, x7, [sp, #-16]!
 	stp x8, x9, [sp, #-16]!
-	mov w0, #84
+	stp x10, x11, [sp, #-16]!
+	mov w0, #144
 	bl nbv_resolve
 	mov x16, x0
+	ldp x10, x11, [sp], #16
+	ldp x8, x9, [sp], #16
+	ldp x6, x7, [sp], #16
+	ldp x4, x5, [sp], #16
+	ldp x2, x3, [sp], #16
+	ldp x0, x1, [sp], #16
+	br x16
+	.globl vkCmdPreprocessGeneratedCommandsNV
+	.type vkCmdPreprocessGeneratedCommandsNV, %function
+vkCmdPreprocessGeneratedCommandsNV:
+	stp x0, x1, [sp, #-16]!
+	stp x2, x3, [sp, #-16]!
+	stp x4, x5, [sp, #-16]!
+	stp x6, x7, [sp, #-16]!
+	stp x8, x9, [sp, #-16]!
+	stp x10, x11, [sp, #-16]!
+	mov w0, #145
+	bl nbv_resolve
+	mov x16, x0
+	ldp x10, x11, [sp], #16
 	ldp x8, x9, [sp], #16
 	ldp x6, x7, [sp], #16
 	ldp x4, x5, [sp], #16
@@ -1452,9 +2781,11 @@ vkCmdPushConstants:
 	stp x4, x5, [sp, #-16]!
 	stp x6, x7, [sp, #-16]!
 	stp x8, x9, [sp, #-16]!
-	mov w0, #85
+	stp x10, x11, [sp, #-16]!
+	mov w0, #146
 	bl nbv_resolve
 	mov x16, x0
+	ldp x10, x11, [sp], #16
 	ldp x8, x9, [sp], #16
 	ldp x6, x7, [sp], #16
 	ldp x4, x5, [sp], #16
@@ -1469,9 +2800,30 @@ vkCmdPushConstants2:
 	stp x4, x5, [sp, #-16]!
 	stp x6, x7, [sp, #-16]!
 	stp x8, x9, [sp, #-16]!
-	mov w0, #86
+	stp x10, x11, [sp, #-16]!
+	mov w0, #147
 	bl nbv_resolve
 	mov x16, x0
+	ldp x10, x11, [sp], #16
+	ldp x8, x9, [sp], #16
+	ldp x6, x7, [sp], #16
+	ldp x4, x5, [sp], #16
+	ldp x2, x3, [sp], #16
+	ldp x0, x1, [sp], #16
+	br x16
+	.globl vkCmdPushConstants2KHR
+	.type vkCmdPushConstants2KHR, %function
+vkCmdPushConstants2KHR:
+	stp x0, x1, [sp, #-16]!
+	stp x2, x3, [sp, #-16]!
+	stp x4, x5, [sp, #-16]!
+	stp x6, x7, [sp, #-16]!
+	stp x8, x9, [sp, #-16]!
+	stp x10, x11, [sp, #-16]!
+	mov w0, #148
+	bl nbv_resolve
+	mov x16, x0
+	ldp x10, x11, [sp], #16
 	ldp x8, x9, [sp], #16
 	ldp x6, x7, [sp], #16
 	ldp x4, x5, [sp], #16
@@ -1486,9 +2838,11 @@ vkCmdPushDescriptorSet:
 	stp x4, x5, [sp, #-16]!
 	stp x6, x7, [sp, #-16]!
 	stp x8, x9, [sp, #-16]!
-	mov w0, #87
+	stp x10, x11, [sp, #-16]!
+	mov w0, #149
 	bl nbv_resolve
 	mov x16, x0
+	ldp x10, x11, [sp], #16
 	ldp x8, x9, [sp], #16
 	ldp x6, x7, [sp], #16
 	ldp x4, x5, [sp], #16
@@ -1503,9 +2857,49 @@ vkCmdPushDescriptorSet2:
 	stp x4, x5, [sp, #-16]!
 	stp x6, x7, [sp, #-16]!
 	stp x8, x9, [sp, #-16]!
-	mov w0, #88
+	stp x10, x11, [sp, #-16]!
+	mov w0, #150
 	bl nbv_resolve
 	mov x16, x0
+	ldp x10, x11, [sp], #16
+	ldp x8, x9, [sp], #16
+	ldp x6, x7, [sp], #16
+	ldp x4, x5, [sp], #16
+	ldp x2, x3, [sp], #16
+	ldp x0, x1, [sp], #16
+	br x16
+	.globl vkCmdPushDescriptorSet2KHR
+	.type vkCmdPushDescriptorSet2KHR, %function
+vkCmdPushDescriptorSet2KHR:
+	stp x0, x1, [sp, #-16]!
+	stp x2, x3, [sp, #-16]!
+	stp x4, x5, [sp, #-16]!
+	stp x6, x7, [sp, #-16]!
+	stp x8, x9, [sp, #-16]!
+	stp x10, x11, [sp, #-16]!
+	mov w0, #151
+	bl nbv_resolve
+	mov x16, x0
+	ldp x10, x11, [sp], #16
+	ldp x8, x9, [sp], #16
+	ldp x6, x7, [sp], #16
+	ldp x4, x5, [sp], #16
+	ldp x2, x3, [sp], #16
+	ldp x0, x1, [sp], #16
+	br x16
+	.globl vkCmdPushDescriptorSetKHR
+	.type vkCmdPushDescriptorSetKHR, %function
+vkCmdPushDescriptorSetKHR:
+	stp x0, x1, [sp, #-16]!
+	stp x2, x3, [sp, #-16]!
+	stp x4, x5, [sp, #-16]!
+	stp x6, x7, [sp, #-16]!
+	stp x8, x9, [sp, #-16]!
+	stp x10, x11, [sp, #-16]!
+	mov w0, #152
+	bl nbv_resolve
+	mov x16, x0
+	ldp x10, x11, [sp], #16
 	ldp x8, x9, [sp], #16
 	ldp x6, x7, [sp], #16
 	ldp x4, x5, [sp], #16
@@ -1520,9 +2914,11 @@ vkCmdPushDescriptorSetWithTemplate:
 	stp x4, x5, [sp, #-16]!
 	stp x6, x7, [sp, #-16]!
 	stp x8, x9, [sp, #-16]!
-	mov w0, #89
+	stp x10, x11, [sp, #-16]!
+	mov w0, #153
 	bl nbv_resolve
 	mov x16, x0
+	ldp x10, x11, [sp], #16
 	ldp x8, x9, [sp], #16
 	ldp x6, x7, [sp], #16
 	ldp x4, x5, [sp], #16
@@ -1537,9 +2933,49 @@ vkCmdPushDescriptorSetWithTemplate2:
 	stp x4, x5, [sp, #-16]!
 	stp x6, x7, [sp, #-16]!
 	stp x8, x9, [sp, #-16]!
-	mov w0, #90
+	stp x10, x11, [sp, #-16]!
+	mov w0, #154
 	bl nbv_resolve
 	mov x16, x0
+	ldp x10, x11, [sp], #16
+	ldp x8, x9, [sp], #16
+	ldp x6, x7, [sp], #16
+	ldp x4, x5, [sp], #16
+	ldp x2, x3, [sp], #16
+	ldp x0, x1, [sp], #16
+	br x16
+	.globl vkCmdPushDescriptorSetWithTemplate2KHR
+	.type vkCmdPushDescriptorSetWithTemplate2KHR, %function
+vkCmdPushDescriptorSetWithTemplate2KHR:
+	stp x0, x1, [sp, #-16]!
+	stp x2, x3, [sp, #-16]!
+	stp x4, x5, [sp, #-16]!
+	stp x6, x7, [sp, #-16]!
+	stp x8, x9, [sp, #-16]!
+	stp x10, x11, [sp, #-16]!
+	mov w0, #155
+	bl nbv_resolve
+	mov x16, x0
+	ldp x10, x11, [sp], #16
+	ldp x8, x9, [sp], #16
+	ldp x6, x7, [sp], #16
+	ldp x4, x5, [sp], #16
+	ldp x2, x3, [sp], #16
+	ldp x0, x1, [sp], #16
+	br x16
+	.globl vkCmdPushDescriptorSetWithTemplateKHR
+	.type vkCmdPushDescriptorSetWithTemplateKHR, %function
+vkCmdPushDescriptorSetWithTemplateKHR:
+	stp x0, x1, [sp, #-16]!
+	stp x2, x3, [sp, #-16]!
+	stp x4, x5, [sp, #-16]!
+	stp x6, x7, [sp, #-16]!
+	stp x8, x9, [sp, #-16]!
+	stp x10, x11, [sp, #-16]!
+	mov w0, #156
+	bl nbv_resolve
+	mov x16, x0
+	ldp x10, x11, [sp], #16
 	ldp x8, x9, [sp], #16
 	ldp x6, x7, [sp], #16
 	ldp x4, x5, [sp], #16
@@ -1554,9 +2990,11 @@ vkCmdResetEvent:
 	stp x4, x5, [sp, #-16]!
 	stp x6, x7, [sp, #-16]!
 	stp x8, x9, [sp, #-16]!
-	mov w0, #91
+	stp x10, x11, [sp, #-16]!
+	mov w0, #157
 	bl nbv_resolve
 	mov x16, x0
+	ldp x10, x11, [sp], #16
 	ldp x8, x9, [sp], #16
 	ldp x6, x7, [sp], #16
 	ldp x4, x5, [sp], #16
@@ -1571,9 +3009,11 @@ vkCmdResetEvent2:
 	stp x4, x5, [sp, #-16]!
 	stp x6, x7, [sp, #-16]!
 	stp x8, x9, [sp, #-16]!
-	mov w0, #92
+	stp x10, x11, [sp, #-16]!
+	mov w0, #158
 	bl nbv_resolve
 	mov x16, x0
+	ldp x10, x11, [sp], #16
 	ldp x8, x9, [sp], #16
 	ldp x6, x7, [sp], #16
 	ldp x4, x5, [sp], #16
@@ -1588,9 +3028,11 @@ vkCmdResetEvent2KHR:
 	stp x4, x5, [sp, #-16]!
 	stp x6, x7, [sp, #-16]!
 	stp x8, x9, [sp, #-16]!
-	mov w0, #93
+	stp x10, x11, [sp, #-16]!
+	mov w0, #159
 	bl nbv_resolve
 	mov x16, x0
+	ldp x10, x11, [sp], #16
 	ldp x8, x9, [sp], #16
 	ldp x6, x7, [sp], #16
 	ldp x4, x5, [sp], #16
@@ -1605,9 +3047,11 @@ vkCmdResetQueryPool:
 	stp x4, x5, [sp, #-16]!
 	stp x6, x7, [sp, #-16]!
 	stp x8, x9, [sp, #-16]!
-	mov w0, #94
+	stp x10, x11, [sp, #-16]!
+	mov w0, #160
 	bl nbv_resolve
 	mov x16, x0
+	ldp x10, x11, [sp], #16
 	ldp x8, x9, [sp], #16
 	ldp x6, x7, [sp], #16
 	ldp x4, x5, [sp], #16
@@ -1622,9 +3066,11 @@ vkCmdResolveImage:
 	stp x4, x5, [sp, #-16]!
 	stp x6, x7, [sp, #-16]!
 	stp x8, x9, [sp, #-16]!
-	mov w0, #95
+	stp x10, x11, [sp, #-16]!
+	mov w0, #161
 	bl nbv_resolve
 	mov x16, x0
+	ldp x10, x11, [sp], #16
 	ldp x8, x9, [sp], #16
 	ldp x6, x7, [sp], #16
 	ldp x4, x5, [sp], #16
@@ -1639,9 +3085,11 @@ vkCmdResolveImage2:
 	stp x4, x5, [sp, #-16]!
 	stp x6, x7, [sp, #-16]!
 	stp x8, x9, [sp, #-16]!
-	mov w0, #96
+	stp x10, x11, [sp, #-16]!
+	mov w0, #162
 	bl nbv_resolve
 	mov x16, x0
+	ldp x10, x11, [sp], #16
 	ldp x8, x9, [sp], #16
 	ldp x6, x7, [sp], #16
 	ldp x4, x5, [sp], #16
@@ -1656,9 +3104,68 @@ vkCmdResolveImage2KHR:
 	stp x4, x5, [sp, #-16]!
 	stp x6, x7, [sp, #-16]!
 	stp x8, x9, [sp, #-16]!
-	mov w0, #97
+	stp x10, x11, [sp, #-16]!
+	mov w0, #163
 	bl nbv_resolve
 	mov x16, x0
+	ldp x10, x11, [sp], #16
+	ldp x8, x9, [sp], #16
+	ldp x6, x7, [sp], #16
+	ldp x4, x5, [sp], #16
+	ldp x2, x3, [sp], #16
+	ldp x0, x1, [sp], #16
+	br x16
+	.globl vkCmdSetAlphaToCoverageEnableEXT
+	.type vkCmdSetAlphaToCoverageEnableEXT, %function
+vkCmdSetAlphaToCoverageEnableEXT:
+	stp x0, x1, [sp, #-16]!
+	stp x2, x3, [sp, #-16]!
+	stp x4, x5, [sp, #-16]!
+	stp x6, x7, [sp, #-16]!
+	stp x8, x9, [sp, #-16]!
+	stp x10, x11, [sp, #-16]!
+	mov w0, #164
+	bl nbv_resolve
+	mov x16, x0
+	ldp x10, x11, [sp], #16
+	ldp x8, x9, [sp], #16
+	ldp x6, x7, [sp], #16
+	ldp x4, x5, [sp], #16
+	ldp x2, x3, [sp], #16
+	ldp x0, x1, [sp], #16
+	br x16
+	.globl vkCmdSetAlphaToOneEnableEXT
+	.type vkCmdSetAlphaToOneEnableEXT, %function
+vkCmdSetAlphaToOneEnableEXT:
+	stp x0, x1, [sp, #-16]!
+	stp x2, x3, [sp, #-16]!
+	stp x4, x5, [sp, #-16]!
+	stp x6, x7, [sp, #-16]!
+	stp x8, x9, [sp, #-16]!
+	stp x10, x11, [sp, #-16]!
+	mov w0, #165
+	bl nbv_resolve
+	mov x16, x0
+	ldp x10, x11, [sp], #16
+	ldp x8, x9, [sp], #16
+	ldp x6, x7, [sp], #16
+	ldp x4, x5, [sp], #16
+	ldp x2, x3, [sp], #16
+	ldp x0, x1, [sp], #16
+	br x16
+	.globl vkCmdSetAttachmentFeedbackLoopEnableEXT
+	.type vkCmdSetAttachmentFeedbackLoopEnableEXT, %function
+vkCmdSetAttachmentFeedbackLoopEnableEXT:
+	stp x0, x1, [sp, #-16]!
+	stp x2, x3, [sp, #-16]!
+	stp x4, x5, [sp, #-16]!
+	stp x6, x7, [sp, #-16]!
+	stp x8, x9, [sp, #-16]!
+	stp x10, x11, [sp, #-16]!
+	mov w0, #166
+	bl nbv_resolve
+	mov x16, x0
+	ldp x10, x11, [sp], #16
 	ldp x8, x9, [sp], #16
 	ldp x6, x7, [sp], #16
 	ldp x4, x5, [sp], #16
@@ -1673,9 +3180,11 @@ vkCmdSetBlendConstants:
 	stp x4, x5, [sp, #-16]!
 	stp x6, x7, [sp, #-16]!
 	stp x8, x9, [sp, #-16]!
-	mov w0, #98
+	stp x10, x11, [sp, #-16]!
+	mov w0, #167
 	bl nbv_resolve
 	mov x16, x0
+	ldp x10, x11, [sp], #16
 	ldp x8, x9, [sp], #16
 	ldp x6, x7, [sp], #16
 	ldp x4, x5, [sp], #16
@@ -1690,9 +3199,87 @@ vkCmdSetCheckpointNV:
 	stp x4, x5, [sp, #-16]!
 	stp x6, x7, [sp, #-16]!
 	stp x8, x9, [sp, #-16]!
-	mov w0, #99
+	stp x10, x11, [sp, #-16]!
+	mov w0, #168
 	bl nbv_resolve
 	mov x16, x0
+	ldp x10, x11, [sp], #16
+	ldp x8, x9, [sp], #16
+	ldp x6, x7, [sp], #16
+	ldp x4, x5, [sp], #16
+	ldp x2, x3, [sp], #16
+	ldp x0, x1, [sp], #16
+	br x16
+	.globl vkCmdSetCoarseSampleOrderNV
+	.type vkCmdSetCoarseSampleOrderNV, %function
+vkCmdSetCoarseSampleOrderNV:
+	stp x0, x1, [sp, #-16]!
+	stp x2, x3, [sp, #-16]!
+	stp x4, x5, [sp, #-16]!
+	stp x6, x7, [sp, #-16]!
+	stp x8, x9, [sp, #-16]!
+	stp x10, x11, [sp, #-16]!
+	mov w0, #169
+	bl nbv_resolve
+	mov x16, x0
+	ldp x10, x11, [sp], #16
+	ldp x8, x9, [sp], #16
+	ldp x6, x7, [sp], #16
+	ldp x4, x5, [sp], #16
+	ldp x2, x3, [sp], #16
+	ldp x0, x1, [sp], #16
+	br x16
+	.globl vkCmdSetColorBlendAdvancedEXT
+	.type vkCmdSetColorBlendAdvancedEXT, %function
+vkCmdSetColorBlendAdvancedEXT:
+	stp x0, x1, [sp, #-16]!
+	stp x2, x3, [sp, #-16]!
+	stp x4, x5, [sp, #-16]!
+	stp x6, x7, [sp, #-16]!
+	stp x8, x9, [sp, #-16]!
+	stp x10, x11, [sp, #-16]!
+	mov w0, #170
+	bl nbv_resolve
+	mov x16, x0
+	ldp x10, x11, [sp], #16
+	ldp x8, x9, [sp], #16
+	ldp x6, x7, [sp], #16
+	ldp x4, x5, [sp], #16
+	ldp x2, x3, [sp], #16
+	ldp x0, x1, [sp], #16
+	br x16
+	.globl vkCmdSetColorBlendEnableEXT
+	.type vkCmdSetColorBlendEnableEXT, %function
+vkCmdSetColorBlendEnableEXT:
+	stp x0, x1, [sp, #-16]!
+	stp x2, x3, [sp, #-16]!
+	stp x4, x5, [sp, #-16]!
+	stp x6, x7, [sp, #-16]!
+	stp x8, x9, [sp, #-16]!
+	stp x10, x11, [sp, #-16]!
+	mov w0, #171
+	bl nbv_resolve
+	mov x16, x0
+	ldp x10, x11, [sp], #16
+	ldp x8, x9, [sp], #16
+	ldp x6, x7, [sp], #16
+	ldp x4, x5, [sp], #16
+	ldp x2, x3, [sp], #16
+	ldp x0, x1, [sp], #16
+	br x16
+	.globl vkCmdSetColorBlendEquationEXT
+	.type vkCmdSetColorBlendEquationEXT, %function
+vkCmdSetColorBlendEquationEXT:
+	stp x0, x1, [sp, #-16]!
+	stp x2, x3, [sp, #-16]!
+	stp x4, x5, [sp, #-16]!
+	stp x6, x7, [sp, #-16]!
+	stp x8, x9, [sp, #-16]!
+	stp x10, x11, [sp, #-16]!
+	mov w0, #172
+	bl nbv_resolve
+	mov x16, x0
+	ldp x10, x11, [sp], #16
 	ldp x8, x9, [sp], #16
 	ldp x6, x7, [sp], #16
 	ldp x4, x5, [sp], #16
@@ -1707,9 +3294,163 @@ vkCmdSetColorWriteEnableEXT:
 	stp x4, x5, [sp, #-16]!
 	stp x6, x7, [sp, #-16]!
 	stp x8, x9, [sp, #-16]!
-	mov w0, #100
+	stp x10, x11, [sp, #-16]!
+	mov w0, #173
 	bl nbv_resolve
 	mov x16, x0
+	ldp x10, x11, [sp], #16
+	ldp x8, x9, [sp], #16
+	ldp x6, x7, [sp], #16
+	ldp x4, x5, [sp], #16
+	ldp x2, x3, [sp], #16
+	ldp x0, x1, [sp], #16
+	br x16
+	.globl vkCmdSetColorWriteMaskEXT
+	.type vkCmdSetColorWriteMaskEXT, %function
+vkCmdSetColorWriteMaskEXT:
+	stp x0, x1, [sp, #-16]!
+	stp x2, x3, [sp, #-16]!
+	stp x4, x5, [sp, #-16]!
+	stp x6, x7, [sp, #-16]!
+	stp x8, x9, [sp, #-16]!
+	stp x10, x11, [sp, #-16]!
+	mov w0, #174
+	bl nbv_resolve
+	mov x16, x0
+	ldp x10, x11, [sp], #16
+	ldp x8, x9, [sp], #16
+	ldp x6, x7, [sp], #16
+	ldp x4, x5, [sp], #16
+	ldp x2, x3, [sp], #16
+	ldp x0, x1, [sp], #16
+	br x16
+	.globl vkCmdSetConservativeRasterizationModeEXT
+	.type vkCmdSetConservativeRasterizationModeEXT, %function
+vkCmdSetConservativeRasterizationModeEXT:
+	stp x0, x1, [sp, #-16]!
+	stp x2, x3, [sp, #-16]!
+	stp x4, x5, [sp, #-16]!
+	stp x6, x7, [sp, #-16]!
+	stp x8, x9, [sp, #-16]!
+	stp x10, x11, [sp, #-16]!
+	mov w0, #175
+	bl nbv_resolve
+	mov x16, x0
+	ldp x10, x11, [sp], #16
+	ldp x8, x9, [sp], #16
+	ldp x6, x7, [sp], #16
+	ldp x4, x5, [sp], #16
+	ldp x2, x3, [sp], #16
+	ldp x0, x1, [sp], #16
+	br x16
+	.globl vkCmdSetCoverageModulationModeNV
+	.type vkCmdSetCoverageModulationModeNV, %function
+vkCmdSetCoverageModulationModeNV:
+	stp x0, x1, [sp, #-16]!
+	stp x2, x3, [sp, #-16]!
+	stp x4, x5, [sp, #-16]!
+	stp x6, x7, [sp, #-16]!
+	stp x8, x9, [sp, #-16]!
+	stp x10, x11, [sp, #-16]!
+	mov w0, #176
+	bl nbv_resolve
+	mov x16, x0
+	ldp x10, x11, [sp], #16
+	ldp x8, x9, [sp], #16
+	ldp x6, x7, [sp], #16
+	ldp x4, x5, [sp], #16
+	ldp x2, x3, [sp], #16
+	ldp x0, x1, [sp], #16
+	br x16
+	.globl vkCmdSetCoverageModulationTableEnableNV
+	.type vkCmdSetCoverageModulationTableEnableNV, %function
+vkCmdSetCoverageModulationTableEnableNV:
+	stp x0, x1, [sp, #-16]!
+	stp x2, x3, [sp, #-16]!
+	stp x4, x5, [sp, #-16]!
+	stp x6, x7, [sp, #-16]!
+	stp x8, x9, [sp, #-16]!
+	stp x10, x11, [sp, #-16]!
+	mov w0, #177
+	bl nbv_resolve
+	mov x16, x0
+	ldp x10, x11, [sp], #16
+	ldp x8, x9, [sp], #16
+	ldp x6, x7, [sp], #16
+	ldp x4, x5, [sp], #16
+	ldp x2, x3, [sp], #16
+	ldp x0, x1, [sp], #16
+	br x16
+	.globl vkCmdSetCoverageModulationTableNV
+	.type vkCmdSetCoverageModulationTableNV, %function
+vkCmdSetCoverageModulationTableNV:
+	stp x0, x1, [sp, #-16]!
+	stp x2, x3, [sp, #-16]!
+	stp x4, x5, [sp, #-16]!
+	stp x6, x7, [sp, #-16]!
+	stp x8, x9, [sp, #-16]!
+	stp x10, x11, [sp, #-16]!
+	mov w0, #178
+	bl nbv_resolve
+	mov x16, x0
+	ldp x10, x11, [sp], #16
+	ldp x8, x9, [sp], #16
+	ldp x6, x7, [sp], #16
+	ldp x4, x5, [sp], #16
+	ldp x2, x3, [sp], #16
+	ldp x0, x1, [sp], #16
+	br x16
+	.globl vkCmdSetCoverageReductionModeNV
+	.type vkCmdSetCoverageReductionModeNV, %function
+vkCmdSetCoverageReductionModeNV:
+	stp x0, x1, [sp, #-16]!
+	stp x2, x3, [sp, #-16]!
+	stp x4, x5, [sp, #-16]!
+	stp x6, x7, [sp, #-16]!
+	stp x8, x9, [sp, #-16]!
+	stp x10, x11, [sp, #-16]!
+	mov w0, #179
+	bl nbv_resolve
+	mov x16, x0
+	ldp x10, x11, [sp], #16
+	ldp x8, x9, [sp], #16
+	ldp x6, x7, [sp], #16
+	ldp x4, x5, [sp], #16
+	ldp x2, x3, [sp], #16
+	ldp x0, x1, [sp], #16
+	br x16
+	.globl vkCmdSetCoverageToColorEnableNV
+	.type vkCmdSetCoverageToColorEnableNV, %function
+vkCmdSetCoverageToColorEnableNV:
+	stp x0, x1, [sp, #-16]!
+	stp x2, x3, [sp, #-16]!
+	stp x4, x5, [sp, #-16]!
+	stp x6, x7, [sp, #-16]!
+	stp x8, x9, [sp, #-16]!
+	stp x10, x11, [sp, #-16]!
+	mov w0, #180
+	bl nbv_resolve
+	mov x16, x0
+	ldp x10, x11, [sp], #16
+	ldp x8, x9, [sp], #16
+	ldp x6, x7, [sp], #16
+	ldp x4, x5, [sp], #16
+	ldp x2, x3, [sp], #16
+	ldp x0, x1, [sp], #16
+	br x16
+	.globl vkCmdSetCoverageToColorLocationNV
+	.type vkCmdSetCoverageToColorLocationNV, %function
+vkCmdSetCoverageToColorLocationNV:
+	stp x0, x1, [sp, #-16]!
+	stp x2, x3, [sp, #-16]!
+	stp x4, x5, [sp, #-16]!
+	stp x6, x7, [sp, #-16]!
+	stp x8, x9, [sp, #-16]!
+	stp x10, x11, [sp, #-16]!
+	mov w0, #181
+	bl nbv_resolve
+	mov x16, x0
+	ldp x10, x11, [sp], #16
 	ldp x8, x9, [sp], #16
 	ldp x6, x7, [sp], #16
 	ldp x4, x5, [sp], #16
@@ -1724,9 +3465,11 @@ vkCmdSetCullMode:
 	stp x4, x5, [sp, #-16]!
 	stp x6, x7, [sp, #-16]!
 	stp x8, x9, [sp, #-16]!
-	mov w0, #101
+	stp x10, x11, [sp, #-16]!
+	mov w0, #182
 	bl nbv_resolve
 	mov x16, x0
+	ldp x10, x11, [sp], #16
 	ldp x8, x9, [sp], #16
 	ldp x6, x7, [sp], #16
 	ldp x4, x5, [sp], #16
@@ -1741,9 +3484,11 @@ vkCmdSetCullModeEXT:
 	stp x4, x5, [sp, #-16]!
 	stp x6, x7, [sp, #-16]!
 	stp x8, x9, [sp, #-16]!
-	mov w0, #102
+	stp x10, x11, [sp, #-16]!
+	mov w0, #183
 	bl nbv_resolve
 	mov x16, x0
+	ldp x10, x11, [sp], #16
 	ldp x8, x9, [sp], #16
 	ldp x6, x7, [sp], #16
 	ldp x4, x5, [sp], #16
@@ -1758,9 +3503,30 @@ vkCmdSetDepthBias:
 	stp x4, x5, [sp, #-16]!
 	stp x6, x7, [sp, #-16]!
 	stp x8, x9, [sp, #-16]!
-	mov w0, #103
+	stp x10, x11, [sp, #-16]!
+	mov w0, #184
 	bl nbv_resolve
 	mov x16, x0
+	ldp x10, x11, [sp], #16
+	ldp x8, x9, [sp], #16
+	ldp x6, x7, [sp], #16
+	ldp x4, x5, [sp], #16
+	ldp x2, x3, [sp], #16
+	ldp x0, x1, [sp], #16
+	br x16
+	.globl vkCmdSetDepthBias2EXT
+	.type vkCmdSetDepthBias2EXT, %function
+vkCmdSetDepthBias2EXT:
+	stp x0, x1, [sp, #-16]!
+	stp x2, x3, [sp, #-16]!
+	stp x4, x5, [sp, #-16]!
+	stp x6, x7, [sp, #-16]!
+	stp x8, x9, [sp, #-16]!
+	stp x10, x11, [sp, #-16]!
+	mov w0, #185
+	bl nbv_resolve
+	mov x16, x0
+	ldp x10, x11, [sp], #16
 	ldp x8, x9, [sp], #16
 	ldp x6, x7, [sp], #16
 	ldp x4, x5, [sp], #16
@@ -1775,9 +3541,11 @@ vkCmdSetDepthBiasEnable:
 	stp x4, x5, [sp, #-16]!
 	stp x6, x7, [sp, #-16]!
 	stp x8, x9, [sp, #-16]!
-	mov w0, #104
+	stp x10, x11, [sp, #-16]!
+	mov w0, #186
 	bl nbv_resolve
 	mov x16, x0
+	ldp x10, x11, [sp], #16
 	ldp x8, x9, [sp], #16
 	ldp x6, x7, [sp], #16
 	ldp x4, x5, [sp], #16
@@ -1792,9 +3560,11 @@ vkCmdSetDepthBiasEnableEXT:
 	stp x4, x5, [sp, #-16]!
 	stp x6, x7, [sp, #-16]!
 	stp x8, x9, [sp, #-16]!
-	mov w0, #105
+	stp x10, x11, [sp, #-16]!
+	mov w0, #187
 	bl nbv_resolve
 	mov x16, x0
+	ldp x10, x11, [sp], #16
 	ldp x8, x9, [sp], #16
 	ldp x6, x7, [sp], #16
 	ldp x4, x5, [sp], #16
@@ -1809,9 +3579,11 @@ vkCmdSetDepthBounds:
 	stp x4, x5, [sp, #-16]!
 	stp x6, x7, [sp, #-16]!
 	stp x8, x9, [sp, #-16]!
-	mov w0, #106
+	stp x10, x11, [sp, #-16]!
+	mov w0, #188
 	bl nbv_resolve
 	mov x16, x0
+	ldp x10, x11, [sp], #16
 	ldp x8, x9, [sp], #16
 	ldp x6, x7, [sp], #16
 	ldp x4, x5, [sp], #16
@@ -1826,9 +3598,11 @@ vkCmdSetDepthBoundsTestEnable:
 	stp x4, x5, [sp, #-16]!
 	stp x6, x7, [sp, #-16]!
 	stp x8, x9, [sp, #-16]!
-	mov w0, #107
+	stp x10, x11, [sp, #-16]!
+	mov w0, #189
 	bl nbv_resolve
 	mov x16, x0
+	ldp x10, x11, [sp], #16
 	ldp x8, x9, [sp], #16
 	ldp x6, x7, [sp], #16
 	ldp x4, x5, [sp], #16
@@ -1843,9 +3617,68 @@ vkCmdSetDepthBoundsTestEnableEXT:
 	stp x4, x5, [sp, #-16]!
 	stp x6, x7, [sp, #-16]!
 	stp x8, x9, [sp, #-16]!
-	mov w0, #108
+	stp x10, x11, [sp, #-16]!
+	mov w0, #190
 	bl nbv_resolve
 	mov x16, x0
+	ldp x10, x11, [sp], #16
+	ldp x8, x9, [sp], #16
+	ldp x6, x7, [sp], #16
+	ldp x4, x5, [sp], #16
+	ldp x2, x3, [sp], #16
+	ldp x0, x1, [sp], #16
+	br x16
+	.globl vkCmdSetDepthClampEnableEXT
+	.type vkCmdSetDepthClampEnableEXT, %function
+vkCmdSetDepthClampEnableEXT:
+	stp x0, x1, [sp, #-16]!
+	stp x2, x3, [sp, #-16]!
+	stp x4, x5, [sp, #-16]!
+	stp x6, x7, [sp, #-16]!
+	stp x8, x9, [sp, #-16]!
+	stp x10, x11, [sp, #-16]!
+	mov w0, #191
+	bl nbv_resolve
+	mov x16, x0
+	ldp x10, x11, [sp], #16
+	ldp x8, x9, [sp], #16
+	ldp x6, x7, [sp], #16
+	ldp x4, x5, [sp], #16
+	ldp x2, x3, [sp], #16
+	ldp x0, x1, [sp], #16
+	br x16
+	.globl vkCmdSetDepthClipEnableEXT
+	.type vkCmdSetDepthClipEnableEXT, %function
+vkCmdSetDepthClipEnableEXT:
+	stp x0, x1, [sp, #-16]!
+	stp x2, x3, [sp, #-16]!
+	stp x4, x5, [sp, #-16]!
+	stp x6, x7, [sp, #-16]!
+	stp x8, x9, [sp, #-16]!
+	stp x10, x11, [sp, #-16]!
+	mov w0, #192
+	bl nbv_resolve
+	mov x16, x0
+	ldp x10, x11, [sp], #16
+	ldp x8, x9, [sp], #16
+	ldp x6, x7, [sp], #16
+	ldp x4, x5, [sp], #16
+	ldp x2, x3, [sp], #16
+	ldp x0, x1, [sp], #16
+	br x16
+	.globl vkCmdSetDepthClipNegativeOneToOneEXT
+	.type vkCmdSetDepthClipNegativeOneToOneEXT, %function
+vkCmdSetDepthClipNegativeOneToOneEXT:
+	stp x0, x1, [sp, #-16]!
+	stp x2, x3, [sp, #-16]!
+	stp x4, x5, [sp, #-16]!
+	stp x6, x7, [sp, #-16]!
+	stp x8, x9, [sp, #-16]!
+	stp x10, x11, [sp, #-16]!
+	mov w0, #193
+	bl nbv_resolve
+	mov x16, x0
+	ldp x10, x11, [sp], #16
 	ldp x8, x9, [sp], #16
 	ldp x6, x7, [sp], #16
 	ldp x4, x5, [sp], #16
@@ -1860,9 +3693,11 @@ vkCmdSetDepthCompareOp:
 	stp x4, x5, [sp, #-16]!
 	stp x6, x7, [sp, #-16]!
 	stp x8, x9, [sp, #-16]!
-	mov w0, #109
+	stp x10, x11, [sp, #-16]!
+	mov w0, #194
 	bl nbv_resolve
 	mov x16, x0
+	ldp x10, x11, [sp], #16
 	ldp x8, x9, [sp], #16
 	ldp x6, x7, [sp], #16
 	ldp x4, x5, [sp], #16
@@ -1877,9 +3712,11 @@ vkCmdSetDepthCompareOpEXT:
 	stp x4, x5, [sp, #-16]!
 	stp x6, x7, [sp, #-16]!
 	stp x8, x9, [sp, #-16]!
-	mov w0, #110
+	stp x10, x11, [sp, #-16]!
+	mov w0, #195
 	bl nbv_resolve
 	mov x16, x0
+	ldp x10, x11, [sp], #16
 	ldp x8, x9, [sp], #16
 	ldp x6, x7, [sp], #16
 	ldp x4, x5, [sp], #16
@@ -1894,9 +3731,11 @@ vkCmdSetDepthTestEnable:
 	stp x4, x5, [sp, #-16]!
 	stp x6, x7, [sp, #-16]!
 	stp x8, x9, [sp, #-16]!
-	mov w0, #111
+	stp x10, x11, [sp, #-16]!
+	mov w0, #196
 	bl nbv_resolve
 	mov x16, x0
+	ldp x10, x11, [sp], #16
 	ldp x8, x9, [sp], #16
 	ldp x6, x7, [sp], #16
 	ldp x4, x5, [sp], #16
@@ -1911,9 +3750,11 @@ vkCmdSetDepthTestEnableEXT:
 	stp x4, x5, [sp, #-16]!
 	stp x6, x7, [sp, #-16]!
 	stp x8, x9, [sp, #-16]!
-	mov w0, #112
+	stp x10, x11, [sp, #-16]!
+	mov w0, #197
 	bl nbv_resolve
 	mov x16, x0
+	ldp x10, x11, [sp], #16
 	ldp x8, x9, [sp], #16
 	ldp x6, x7, [sp], #16
 	ldp x4, x5, [sp], #16
@@ -1928,9 +3769,11 @@ vkCmdSetDepthWriteEnable:
 	stp x4, x5, [sp, #-16]!
 	stp x6, x7, [sp, #-16]!
 	stp x8, x9, [sp, #-16]!
-	mov w0, #113
+	stp x10, x11, [sp, #-16]!
+	mov w0, #198
 	bl nbv_resolve
 	mov x16, x0
+	ldp x10, x11, [sp], #16
 	ldp x8, x9, [sp], #16
 	ldp x6, x7, [sp], #16
 	ldp x4, x5, [sp], #16
@@ -1945,9 +3788,49 @@ vkCmdSetDepthWriteEnableEXT:
 	stp x4, x5, [sp, #-16]!
 	stp x6, x7, [sp, #-16]!
 	stp x8, x9, [sp, #-16]!
-	mov w0, #114
+	stp x10, x11, [sp, #-16]!
+	mov w0, #199
 	bl nbv_resolve
 	mov x16, x0
+	ldp x10, x11, [sp], #16
+	ldp x8, x9, [sp], #16
+	ldp x6, x7, [sp], #16
+	ldp x4, x5, [sp], #16
+	ldp x2, x3, [sp], #16
+	ldp x0, x1, [sp], #16
+	br x16
+	.globl vkCmdSetDescriptorBufferOffsets2EXT
+	.type vkCmdSetDescriptorBufferOffsets2EXT, %function
+vkCmdSetDescriptorBufferOffsets2EXT:
+	stp x0, x1, [sp, #-16]!
+	stp x2, x3, [sp, #-16]!
+	stp x4, x5, [sp, #-16]!
+	stp x6, x7, [sp, #-16]!
+	stp x8, x9, [sp, #-16]!
+	stp x10, x11, [sp, #-16]!
+	mov w0, #200
+	bl nbv_resolve
+	mov x16, x0
+	ldp x10, x11, [sp], #16
+	ldp x8, x9, [sp], #16
+	ldp x6, x7, [sp], #16
+	ldp x4, x5, [sp], #16
+	ldp x2, x3, [sp], #16
+	ldp x0, x1, [sp], #16
+	br x16
+	.globl vkCmdSetDescriptorBufferOffsetsEXT
+	.type vkCmdSetDescriptorBufferOffsetsEXT, %function
+vkCmdSetDescriptorBufferOffsetsEXT:
+	stp x0, x1, [sp, #-16]!
+	stp x2, x3, [sp, #-16]!
+	stp x4, x5, [sp, #-16]!
+	stp x6, x7, [sp, #-16]!
+	stp x8, x9, [sp, #-16]!
+	stp x10, x11, [sp, #-16]!
+	mov w0, #201
+	bl nbv_resolve
+	mov x16, x0
+	ldp x10, x11, [sp], #16
 	ldp x8, x9, [sp], #16
 	ldp x6, x7, [sp], #16
 	ldp x4, x5, [sp], #16
@@ -1962,9 +3845,87 @@ vkCmdSetDeviceMask:
 	stp x4, x5, [sp, #-16]!
 	stp x6, x7, [sp, #-16]!
 	stp x8, x9, [sp, #-16]!
-	mov w0, #115
+	stp x10, x11, [sp, #-16]!
+	mov w0, #202
 	bl nbv_resolve
 	mov x16, x0
+	ldp x10, x11, [sp], #16
+	ldp x8, x9, [sp], #16
+	ldp x6, x7, [sp], #16
+	ldp x4, x5, [sp], #16
+	ldp x2, x3, [sp], #16
+	ldp x0, x1, [sp], #16
+	br x16
+	.globl vkCmdSetDeviceMaskKHR
+	.type vkCmdSetDeviceMaskKHR, %function
+vkCmdSetDeviceMaskKHR:
+	stp x0, x1, [sp, #-16]!
+	stp x2, x3, [sp, #-16]!
+	stp x4, x5, [sp, #-16]!
+	stp x6, x7, [sp, #-16]!
+	stp x8, x9, [sp, #-16]!
+	stp x10, x11, [sp, #-16]!
+	mov w0, #203
+	bl nbv_resolve
+	mov x16, x0
+	ldp x10, x11, [sp], #16
+	ldp x8, x9, [sp], #16
+	ldp x6, x7, [sp], #16
+	ldp x4, x5, [sp], #16
+	ldp x2, x3, [sp], #16
+	ldp x0, x1, [sp], #16
+	br x16
+	.globl vkCmdSetDiscardRectangleEXT
+	.type vkCmdSetDiscardRectangleEXT, %function
+vkCmdSetDiscardRectangleEXT:
+	stp x0, x1, [sp, #-16]!
+	stp x2, x3, [sp, #-16]!
+	stp x4, x5, [sp, #-16]!
+	stp x6, x7, [sp, #-16]!
+	stp x8, x9, [sp, #-16]!
+	stp x10, x11, [sp, #-16]!
+	mov w0, #204
+	bl nbv_resolve
+	mov x16, x0
+	ldp x10, x11, [sp], #16
+	ldp x8, x9, [sp], #16
+	ldp x6, x7, [sp], #16
+	ldp x4, x5, [sp], #16
+	ldp x2, x3, [sp], #16
+	ldp x0, x1, [sp], #16
+	br x16
+	.globl vkCmdSetDiscardRectangleEnableEXT
+	.type vkCmdSetDiscardRectangleEnableEXT, %function
+vkCmdSetDiscardRectangleEnableEXT:
+	stp x0, x1, [sp, #-16]!
+	stp x2, x3, [sp, #-16]!
+	stp x4, x5, [sp, #-16]!
+	stp x6, x7, [sp, #-16]!
+	stp x8, x9, [sp, #-16]!
+	stp x10, x11, [sp, #-16]!
+	mov w0, #205
+	bl nbv_resolve
+	mov x16, x0
+	ldp x10, x11, [sp], #16
+	ldp x8, x9, [sp], #16
+	ldp x6, x7, [sp], #16
+	ldp x4, x5, [sp], #16
+	ldp x2, x3, [sp], #16
+	ldp x0, x1, [sp], #16
+	br x16
+	.globl vkCmdSetDiscardRectangleModeEXT
+	.type vkCmdSetDiscardRectangleModeEXT, %function
+vkCmdSetDiscardRectangleModeEXT:
+	stp x0, x1, [sp, #-16]!
+	stp x2, x3, [sp, #-16]!
+	stp x4, x5, [sp, #-16]!
+	stp x6, x7, [sp, #-16]!
+	stp x8, x9, [sp, #-16]!
+	stp x10, x11, [sp, #-16]!
+	mov w0, #206
+	bl nbv_resolve
+	mov x16, x0
+	ldp x10, x11, [sp], #16
 	ldp x8, x9, [sp], #16
 	ldp x6, x7, [sp], #16
 	ldp x4, x5, [sp], #16
@@ -1979,9 +3940,11 @@ vkCmdSetEvent:
 	stp x4, x5, [sp, #-16]!
 	stp x6, x7, [sp, #-16]!
 	stp x8, x9, [sp, #-16]!
-	mov w0, #116
+	stp x10, x11, [sp, #-16]!
+	mov w0, #207
 	bl nbv_resolve
 	mov x16, x0
+	ldp x10, x11, [sp], #16
 	ldp x8, x9, [sp], #16
 	ldp x6, x7, [sp], #16
 	ldp x4, x5, [sp], #16
@@ -1996,9 +3959,11 @@ vkCmdSetEvent2:
 	stp x4, x5, [sp, #-16]!
 	stp x6, x7, [sp, #-16]!
 	stp x8, x9, [sp, #-16]!
-	mov w0, #117
+	stp x10, x11, [sp, #-16]!
+	mov w0, #208
 	bl nbv_resolve
 	mov x16, x0
+	ldp x10, x11, [sp], #16
 	ldp x8, x9, [sp], #16
 	ldp x6, x7, [sp], #16
 	ldp x4, x5, [sp], #16
@@ -2013,9 +3978,106 @@ vkCmdSetEvent2KHR:
 	stp x4, x5, [sp, #-16]!
 	stp x6, x7, [sp, #-16]!
 	stp x8, x9, [sp, #-16]!
-	mov w0, #118
+	stp x10, x11, [sp, #-16]!
+	mov w0, #209
 	bl nbv_resolve
 	mov x16, x0
+	ldp x10, x11, [sp], #16
+	ldp x8, x9, [sp], #16
+	ldp x6, x7, [sp], #16
+	ldp x4, x5, [sp], #16
+	ldp x2, x3, [sp], #16
+	ldp x0, x1, [sp], #16
+	br x16
+	.globl vkCmdSetExclusiveScissorEnableNV
+	.type vkCmdSetExclusiveScissorEnableNV, %function
+vkCmdSetExclusiveScissorEnableNV:
+	stp x0, x1, [sp, #-16]!
+	stp x2, x3, [sp, #-16]!
+	stp x4, x5, [sp, #-16]!
+	stp x6, x7, [sp, #-16]!
+	stp x8, x9, [sp, #-16]!
+	stp x10, x11, [sp, #-16]!
+	mov w0, #210
+	bl nbv_resolve
+	mov x16, x0
+	ldp x10, x11, [sp], #16
+	ldp x8, x9, [sp], #16
+	ldp x6, x7, [sp], #16
+	ldp x4, x5, [sp], #16
+	ldp x2, x3, [sp], #16
+	ldp x0, x1, [sp], #16
+	br x16
+	.globl vkCmdSetExclusiveScissorNV
+	.type vkCmdSetExclusiveScissorNV, %function
+vkCmdSetExclusiveScissorNV:
+	stp x0, x1, [sp, #-16]!
+	stp x2, x3, [sp, #-16]!
+	stp x4, x5, [sp, #-16]!
+	stp x6, x7, [sp, #-16]!
+	stp x8, x9, [sp, #-16]!
+	stp x10, x11, [sp, #-16]!
+	mov w0, #211
+	bl nbv_resolve
+	mov x16, x0
+	ldp x10, x11, [sp], #16
+	ldp x8, x9, [sp], #16
+	ldp x6, x7, [sp], #16
+	ldp x4, x5, [sp], #16
+	ldp x2, x3, [sp], #16
+	ldp x0, x1, [sp], #16
+	br x16
+	.globl vkCmdSetExtraPrimitiveOverestimationSizeEXT
+	.type vkCmdSetExtraPrimitiveOverestimationSizeEXT, %function
+vkCmdSetExtraPrimitiveOverestimationSizeEXT:
+	stp x0, x1, [sp, #-16]!
+	stp x2, x3, [sp, #-16]!
+	stp x4, x5, [sp, #-16]!
+	stp x6, x7, [sp, #-16]!
+	stp x8, x9, [sp, #-16]!
+	stp x10, x11, [sp, #-16]!
+	mov w0, #212
+	bl nbv_resolve
+	mov x16, x0
+	ldp x10, x11, [sp], #16
+	ldp x8, x9, [sp], #16
+	ldp x6, x7, [sp], #16
+	ldp x4, x5, [sp], #16
+	ldp x2, x3, [sp], #16
+	ldp x0, x1, [sp], #16
+	br x16
+	.globl vkCmdSetFragmentShadingRateEnumNV
+	.type vkCmdSetFragmentShadingRateEnumNV, %function
+vkCmdSetFragmentShadingRateEnumNV:
+	stp x0, x1, [sp, #-16]!
+	stp x2, x3, [sp, #-16]!
+	stp x4, x5, [sp, #-16]!
+	stp x6, x7, [sp, #-16]!
+	stp x8, x9, [sp, #-16]!
+	stp x10, x11, [sp, #-16]!
+	mov w0, #213
+	bl nbv_resolve
+	mov x16, x0
+	ldp x10, x11, [sp], #16
+	ldp x8, x9, [sp], #16
+	ldp x6, x7, [sp], #16
+	ldp x4, x5, [sp], #16
+	ldp x2, x3, [sp], #16
+	ldp x0, x1, [sp], #16
+	br x16
+	.globl vkCmdSetFragmentShadingRateKHR
+	.type vkCmdSetFragmentShadingRateKHR, %function
+vkCmdSetFragmentShadingRateKHR:
+	stp x0, x1, [sp, #-16]!
+	stp x2, x3, [sp, #-16]!
+	stp x4, x5, [sp, #-16]!
+	stp x6, x7, [sp, #-16]!
+	stp x8, x9, [sp, #-16]!
+	stp x10, x11, [sp, #-16]!
+	mov w0, #214
+	bl nbv_resolve
+	mov x16, x0
+	ldp x10, x11, [sp], #16
 	ldp x8, x9, [sp], #16
 	ldp x6, x7, [sp], #16
 	ldp x4, x5, [sp], #16
@@ -2030,9 +4092,11 @@ vkCmdSetFrontFace:
 	stp x4, x5, [sp, #-16]!
 	stp x6, x7, [sp, #-16]!
 	stp x8, x9, [sp, #-16]!
-	mov w0, #119
+	stp x10, x11, [sp, #-16]!
+	mov w0, #215
 	bl nbv_resolve
 	mov x16, x0
+	ldp x10, x11, [sp], #16
 	ldp x8, x9, [sp], #16
 	ldp x6, x7, [sp], #16
 	ldp x4, x5, [sp], #16
@@ -2047,9 +4111,30 @@ vkCmdSetFrontFaceEXT:
 	stp x4, x5, [sp, #-16]!
 	stp x6, x7, [sp, #-16]!
 	stp x8, x9, [sp, #-16]!
-	mov w0, #120
+	stp x10, x11, [sp, #-16]!
+	mov w0, #216
 	bl nbv_resolve
 	mov x16, x0
+	ldp x10, x11, [sp], #16
+	ldp x8, x9, [sp], #16
+	ldp x6, x7, [sp], #16
+	ldp x4, x5, [sp], #16
+	ldp x2, x3, [sp], #16
+	ldp x0, x1, [sp], #16
+	br x16
+	.globl vkCmdSetLineRasterizationModeEXT
+	.type vkCmdSetLineRasterizationModeEXT, %function
+vkCmdSetLineRasterizationModeEXT:
+	stp x0, x1, [sp, #-16]!
+	stp x2, x3, [sp, #-16]!
+	stp x4, x5, [sp, #-16]!
+	stp x6, x7, [sp, #-16]!
+	stp x8, x9, [sp, #-16]!
+	stp x10, x11, [sp, #-16]!
+	mov w0, #217
+	bl nbv_resolve
+	mov x16, x0
+	ldp x10, x11, [sp], #16
 	ldp x8, x9, [sp], #16
 	ldp x6, x7, [sp], #16
 	ldp x4, x5, [sp], #16
@@ -2064,9 +4149,11 @@ vkCmdSetLineStipple:
 	stp x4, x5, [sp, #-16]!
 	stp x6, x7, [sp, #-16]!
 	stp x8, x9, [sp, #-16]!
-	mov w0, #121
+	stp x10, x11, [sp, #-16]!
+	mov w0, #218
 	bl nbv_resolve
 	mov x16, x0
+	ldp x10, x11, [sp], #16
 	ldp x8, x9, [sp], #16
 	ldp x6, x7, [sp], #16
 	ldp x4, x5, [sp], #16
@@ -2081,9 +4168,30 @@ vkCmdSetLineStippleEXT:
 	stp x4, x5, [sp, #-16]!
 	stp x6, x7, [sp, #-16]!
 	stp x8, x9, [sp, #-16]!
-	mov w0, #122
+	stp x10, x11, [sp, #-16]!
+	mov w0, #219
 	bl nbv_resolve
 	mov x16, x0
+	ldp x10, x11, [sp], #16
+	ldp x8, x9, [sp], #16
+	ldp x6, x7, [sp], #16
+	ldp x4, x5, [sp], #16
+	ldp x2, x3, [sp], #16
+	ldp x0, x1, [sp], #16
+	br x16
+	.globl vkCmdSetLineStippleEnableEXT
+	.type vkCmdSetLineStippleEnableEXT, %function
+vkCmdSetLineStippleEnableEXT:
+	stp x0, x1, [sp, #-16]!
+	stp x2, x3, [sp, #-16]!
+	stp x4, x5, [sp, #-16]!
+	stp x6, x7, [sp, #-16]!
+	stp x8, x9, [sp, #-16]!
+	stp x10, x11, [sp, #-16]!
+	mov w0, #220
+	bl nbv_resolve
+	mov x16, x0
+	ldp x10, x11, [sp], #16
 	ldp x8, x9, [sp], #16
 	ldp x6, x7, [sp], #16
 	ldp x4, x5, [sp], #16
@@ -2098,9 +4206,11 @@ vkCmdSetLineStippleKHR:
 	stp x4, x5, [sp, #-16]!
 	stp x6, x7, [sp, #-16]!
 	stp x8, x9, [sp, #-16]!
-	mov w0, #123
+	stp x10, x11, [sp, #-16]!
+	mov w0, #221
 	bl nbv_resolve
 	mov x16, x0
+	ldp x10, x11, [sp], #16
 	ldp x8, x9, [sp], #16
 	ldp x6, x7, [sp], #16
 	ldp x4, x5, [sp], #16
@@ -2115,9 +4225,11 @@ vkCmdSetLineWidth:
 	stp x4, x5, [sp, #-16]!
 	stp x6, x7, [sp, #-16]!
 	stp x8, x9, [sp, #-16]!
-	mov w0, #124
+	stp x10, x11, [sp, #-16]!
+	mov w0, #222
 	bl nbv_resolve
 	mov x16, x0
+	ldp x10, x11, [sp], #16
 	ldp x8, x9, [sp], #16
 	ldp x6, x7, [sp], #16
 	ldp x4, x5, [sp], #16
@@ -2132,9 +4244,30 @@ vkCmdSetLogicOpEXT:
 	stp x4, x5, [sp, #-16]!
 	stp x6, x7, [sp, #-16]!
 	stp x8, x9, [sp, #-16]!
-	mov w0, #125
+	stp x10, x11, [sp, #-16]!
+	mov w0, #223
 	bl nbv_resolve
 	mov x16, x0
+	ldp x10, x11, [sp], #16
+	ldp x8, x9, [sp], #16
+	ldp x6, x7, [sp], #16
+	ldp x4, x5, [sp], #16
+	ldp x2, x3, [sp], #16
+	ldp x0, x1, [sp], #16
+	br x16
+	.globl vkCmdSetLogicOpEnableEXT
+	.type vkCmdSetLogicOpEnableEXT, %function
+vkCmdSetLogicOpEnableEXT:
+	stp x0, x1, [sp, #-16]!
+	stp x2, x3, [sp, #-16]!
+	stp x4, x5, [sp, #-16]!
+	stp x6, x7, [sp, #-16]!
+	stp x8, x9, [sp, #-16]!
+	stp x10, x11, [sp, #-16]!
+	mov w0, #224
+	bl nbv_resolve
+	mov x16, x0
+	ldp x10, x11, [sp], #16
 	ldp x8, x9, [sp], #16
 	ldp x6, x7, [sp], #16
 	ldp x4, x5, [sp], #16
@@ -2149,9 +4282,87 @@ vkCmdSetPatchControlPointsEXT:
 	stp x4, x5, [sp, #-16]!
 	stp x6, x7, [sp, #-16]!
 	stp x8, x9, [sp, #-16]!
-	mov w0, #126
+	stp x10, x11, [sp, #-16]!
+	mov w0, #225
 	bl nbv_resolve
 	mov x16, x0
+	ldp x10, x11, [sp], #16
+	ldp x8, x9, [sp], #16
+	ldp x6, x7, [sp], #16
+	ldp x4, x5, [sp], #16
+	ldp x2, x3, [sp], #16
+	ldp x0, x1, [sp], #16
+	br x16
+	.globl vkCmdSetPerformanceMarkerINTEL
+	.type vkCmdSetPerformanceMarkerINTEL, %function
+vkCmdSetPerformanceMarkerINTEL:
+	stp x0, x1, [sp, #-16]!
+	stp x2, x3, [sp, #-16]!
+	stp x4, x5, [sp, #-16]!
+	stp x6, x7, [sp, #-16]!
+	stp x8, x9, [sp, #-16]!
+	stp x10, x11, [sp, #-16]!
+	mov w0, #226
+	bl nbv_resolve
+	mov x16, x0
+	ldp x10, x11, [sp], #16
+	ldp x8, x9, [sp], #16
+	ldp x6, x7, [sp], #16
+	ldp x4, x5, [sp], #16
+	ldp x2, x3, [sp], #16
+	ldp x0, x1, [sp], #16
+	br x16
+	.globl vkCmdSetPerformanceOverrideINTEL
+	.type vkCmdSetPerformanceOverrideINTEL, %function
+vkCmdSetPerformanceOverrideINTEL:
+	stp x0, x1, [sp, #-16]!
+	stp x2, x3, [sp, #-16]!
+	stp x4, x5, [sp, #-16]!
+	stp x6, x7, [sp, #-16]!
+	stp x8, x9, [sp, #-16]!
+	stp x10, x11, [sp, #-16]!
+	mov w0, #227
+	bl nbv_resolve
+	mov x16, x0
+	ldp x10, x11, [sp], #16
+	ldp x8, x9, [sp], #16
+	ldp x6, x7, [sp], #16
+	ldp x4, x5, [sp], #16
+	ldp x2, x3, [sp], #16
+	ldp x0, x1, [sp], #16
+	br x16
+	.globl vkCmdSetPerformanceStreamMarkerINTEL
+	.type vkCmdSetPerformanceStreamMarkerINTEL, %function
+vkCmdSetPerformanceStreamMarkerINTEL:
+	stp x0, x1, [sp, #-16]!
+	stp x2, x3, [sp, #-16]!
+	stp x4, x5, [sp, #-16]!
+	stp x6, x7, [sp, #-16]!
+	stp x8, x9, [sp, #-16]!
+	stp x10, x11, [sp, #-16]!
+	mov w0, #228
+	bl nbv_resolve
+	mov x16, x0
+	ldp x10, x11, [sp], #16
+	ldp x8, x9, [sp], #16
+	ldp x6, x7, [sp], #16
+	ldp x4, x5, [sp], #16
+	ldp x2, x3, [sp], #16
+	ldp x0, x1, [sp], #16
+	br x16
+	.globl vkCmdSetPolygonModeEXT
+	.type vkCmdSetPolygonModeEXT, %function
+vkCmdSetPolygonModeEXT:
+	stp x0, x1, [sp, #-16]!
+	stp x2, x3, [sp, #-16]!
+	stp x4, x5, [sp, #-16]!
+	stp x6, x7, [sp, #-16]!
+	stp x8, x9, [sp, #-16]!
+	stp x10, x11, [sp, #-16]!
+	mov w0, #229
+	bl nbv_resolve
+	mov x16, x0
+	ldp x10, x11, [sp], #16
 	ldp x8, x9, [sp], #16
 	ldp x6, x7, [sp], #16
 	ldp x4, x5, [sp], #16
@@ -2166,9 +4377,11 @@ vkCmdSetPrimitiveRestartEnable:
 	stp x4, x5, [sp, #-16]!
 	stp x6, x7, [sp, #-16]!
 	stp x8, x9, [sp, #-16]!
-	mov w0, #127
+	stp x10, x11, [sp, #-16]!
+	mov w0, #230
 	bl nbv_resolve
 	mov x16, x0
+	ldp x10, x11, [sp], #16
 	ldp x8, x9, [sp], #16
 	ldp x6, x7, [sp], #16
 	ldp x4, x5, [sp], #16
@@ -2183,9 +4396,11 @@ vkCmdSetPrimitiveRestartEnableEXT:
 	stp x4, x5, [sp, #-16]!
 	stp x6, x7, [sp, #-16]!
 	stp x8, x9, [sp, #-16]!
-	mov w0, #128
+	stp x10, x11, [sp, #-16]!
+	mov w0, #231
 	bl nbv_resolve
 	mov x16, x0
+	ldp x10, x11, [sp], #16
 	ldp x8, x9, [sp], #16
 	ldp x6, x7, [sp], #16
 	ldp x4, x5, [sp], #16
@@ -2200,9 +4415,11 @@ vkCmdSetPrimitiveTopology:
 	stp x4, x5, [sp, #-16]!
 	stp x6, x7, [sp, #-16]!
 	stp x8, x9, [sp, #-16]!
-	mov w0, #129
+	stp x10, x11, [sp, #-16]!
+	mov w0, #232
 	bl nbv_resolve
 	mov x16, x0
+	ldp x10, x11, [sp], #16
 	ldp x8, x9, [sp], #16
 	ldp x6, x7, [sp], #16
 	ldp x4, x5, [sp], #16
@@ -2217,9 +4434,68 @@ vkCmdSetPrimitiveTopologyEXT:
 	stp x4, x5, [sp, #-16]!
 	stp x6, x7, [sp, #-16]!
 	stp x8, x9, [sp, #-16]!
-	mov w0, #130
+	stp x10, x11, [sp, #-16]!
+	mov w0, #233
 	bl nbv_resolve
 	mov x16, x0
+	ldp x10, x11, [sp], #16
+	ldp x8, x9, [sp], #16
+	ldp x6, x7, [sp], #16
+	ldp x4, x5, [sp], #16
+	ldp x2, x3, [sp], #16
+	ldp x0, x1, [sp], #16
+	br x16
+	.globl vkCmdSetProvokingVertexModeEXT
+	.type vkCmdSetProvokingVertexModeEXT, %function
+vkCmdSetProvokingVertexModeEXT:
+	stp x0, x1, [sp, #-16]!
+	stp x2, x3, [sp, #-16]!
+	stp x4, x5, [sp, #-16]!
+	stp x6, x7, [sp, #-16]!
+	stp x8, x9, [sp, #-16]!
+	stp x10, x11, [sp, #-16]!
+	mov w0, #234
+	bl nbv_resolve
+	mov x16, x0
+	ldp x10, x11, [sp], #16
+	ldp x8, x9, [sp], #16
+	ldp x6, x7, [sp], #16
+	ldp x4, x5, [sp], #16
+	ldp x2, x3, [sp], #16
+	ldp x0, x1, [sp], #16
+	br x16
+	.globl vkCmdSetRasterizationSamplesEXT
+	.type vkCmdSetRasterizationSamplesEXT, %function
+vkCmdSetRasterizationSamplesEXT:
+	stp x0, x1, [sp, #-16]!
+	stp x2, x3, [sp, #-16]!
+	stp x4, x5, [sp, #-16]!
+	stp x6, x7, [sp, #-16]!
+	stp x8, x9, [sp, #-16]!
+	stp x10, x11, [sp, #-16]!
+	mov w0, #235
+	bl nbv_resolve
+	mov x16, x0
+	ldp x10, x11, [sp], #16
+	ldp x8, x9, [sp], #16
+	ldp x6, x7, [sp], #16
+	ldp x4, x5, [sp], #16
+	ldp x2, x3, [sp], #16
+	ldp x0, x1, [sp], #16
+	br x16
+	.globl vkCmdSetRasterizationStreamEXT
+	.type vkCmdSetRasterizationStreamEXT, %function
+vkCmdSetRasterizationStreamEXT:
+	stp x0, x1, [sp, #-16]!
+	stp x2, x3, [sp, #-16]!
+	stp x4, x5, [sp, #-16]!
+	stp x6, x7, [sp, #-16]!
+	stp x8, x9, [sp, #-16]!
+	stp x10, x11, [sp, #-16]!
+	mov w0, #236
+	bl nbv_resolve
+	mov x16, x0
+	ldp x10, x11, [sp], #16
 	ldp x8, x9, [sp], #16
 	ldp x6, x7, [sp], #16
 	ldp x4, x5, [sp], #16
@@ -2234,9 +4510,11 @@ vkCmdSetRasterizerDiscardEnable:
 	stp x4, x5, [sp, #-16]!
 	stp x6, x7, [sp, #-16]!
 	stp x8, x9, [sp, #-16]!
-	mov w0, #131
+	stp x10, x11, [sp, #-16]!
+	mov w0, #237
 	bl nbv_resolve
 	mov x16, x0
+	ldp x10, x11, [sp], #16
 	ldp x8, x9, [sp], #16
 	ldp x6, x7, [sp], #16
 	ldp x4, x5, [sp], #16
@@ -2251,9 +4529,11 @@ vkCmdSetRasterizerDiscardEnableEXT:
 	stp x4, x5, [sp, #-16]!
 	stp x6, x7, [sp, #-16]!
 	stp x8, x9, [sp, #-16]!
-	mov w0, #132
+	stp x10, x11, [sp, #-16]!
+	mov w0, #238
 	bl nbv_resolve
 	mov x16, x0
+	ldp x10, x11, [sp], #16
 	ldp x8, x9, [sp], #16
 	ldp x6, x7, [sp], #16
 	ldp x4, x5, [sp], #16
@@ -2268,9 +4548,11 @@ vkCmdSetRayTracingPipelineStackSizeKHR:
 	stp x4, x5, [sp, #-16]!
 	stp x6, x7, [sp, #-16]!
 	stp x8, x9, [sp, #-16]!
-	mov w0, #133
+	stp x10, x11, [sp, #-16]!
+	mov w0, #239
 	bl nbv_resolve
 	mov x16, x0
+	ldp x10, x11, [sp], #16
 	ldp x8, x9, [sp], #16
 	ldp x6, x7, [sp], #16
 	ldp x4, x5, [sp], #16
@@ -2285,9 +4567,11 @@ vkCmdSetRenderingAttachmentLocations:
 	stp x4, x5, [sp, #-16]!
 	stp x6, x7, [sp, #-16]!
 	stp x8, x9, [sp, #-16]!
-	mov w0, #134
+	stp x10, x11, [sp, #-16]!
+	mov w0, #240
 	bl nbv_resolve
 	mov x16, x0
+	ldp x10, x11, [sp], #16
 	ldp x8, x9, [sp], #16
 	ldp x6, x7, [sp], #16
 	ldp x4, x5, [sp], #16
@@ -2302,9 +4586,87 @@ vkCmdSetRenderingInputAttachmentIndices:
 	stp x4, x5, [sp, #-16]!
 	stp x6, x7, [sp, #-16]!
 	stp x8, x9, [sp, #-16]!
-	mov w0, #135
+	stp x10, x11, [sp, #-16]!
+	mov w0, #241
 	bl nbv_resolve
 	mov x16, x0
+	ldp x10, x11, [sp], #16
+	ldp x8, x9, [sp], #16
+	ldp x6, x7, [sp], #16
+	ldp x4, x5, [sp], #16
+	ldp x2, x3, [sp], #16
+	ldp x0, x1, [sp], #16
+	br x16
+	.globl vkCmdSetRepresentativeFragmentTestEnableNV
+	.type vkCmdSetRepresentativeFragmentTestEnableNV, %function
+vkCmdSetRepresentativeFragmentTestEnableNV:
+	stp x0, x1, [sp, #-16]!
+	stp x2, x3, [sp, #-16]!
+	stp x4, x5, [sp, #-16]!
+	stp x6, x7, [sp, #-16]!
+	stp x8, x9, [sp, #-16]!
+	stp x10, x11, [sp, #-16]!
+	mov w0, #242
+	bl nbv_resolve
+	mov x16, x0
+	ldp x10, x11, [sp], #16
+	ldp x8, x9, [sp], #16
+	ldp x6, x7, [sp], #16
+	ldp x4, x5, [sp], #16
+	ldp x2, x3, [sp], #16
+	ldp x0, x1, [sp], #16
+	br x16
+	.globl vkCmdSetSampleLocationsEXT
+	.type vkCmdSetSampleLocationsEXT, %function
+vkCmdSetSampleLocationsEXT:
+	stp x0, x1, [sp, #-16]!
+	stp x2, x3, [sp, #-16]!
+	stp x4, x5, [sp, #-16]!
+	stp x6, x7, [sp, #-16]!
+	stp x8, x9, [sp, #-16]!
+	stp x10, x11, [sp, #-16]!
+	mov w0, #243
+	bl nbv_resolve
+	mov x16, x0
+	ldp x10, x11, [sp], #16
+	ldp x8, x9, [sp], #16
+	ldp x6, x7, [sp], #16
+	ldp x4, x5, [sp], #16
+	ldp x2, x3, [sp], #16
+	ldp x0, x1, [sp], #16
+	br x16
+	.globl vkCmdSetSampleLocationsEnableEXT
+	.type vkCmdSetSampleLocationsEnableEXT, %function
+vkCmdSetSampleLocationsEnableEXT:
+	stp x0, x1, [sp, #-16]!
+	stp x2, x3, [sp, #-16]!
+	stp x4, x5, [sp, #-16]!
+	stp x6, x7, [sp, #-16]!
+	stp x8, x9, [sp, #-16]!
+	stp x10, x11, [sp, #-16]!
+	mov w0, #244
+	bl nbv_resolve
+	mov x16, x0
+	ldp x10, x11, [sp], #16
+	ldp x8, x9, [sp], #16
+	ldp x6, x7, [sp], #16
+	ldp x4, x5, [sp], #16
+	ldp x2, x3, [sp], #16
+	ldp x0, x1, [sp], #16
+	br x16
+	.globl vkCmdSetSampleMaskEXT
+	.type vkCmdSetSampleMaskEXT, %function
+vkCmdSetSampleMaskEXT:
+	stp x0, x1, [sp, #-16]!
+	stp x2, x3, [sp, #-16]!
+	stp x4, x5, [sp, #-16]!
+	stp x6, x7, [sp, #-16]!
+	stp x8, x9, [sp, #-16]!
+	stp x10, x11, [sp, #-16]!
+	mov w0, #245
+	bl nbv_resolve
+	mov x16, x0
+	ldp x10, x11, [sp], #16
 	ldp x8, x9, [sp], #16
 	ldp x6, x7, [sp], #16
 	ldp x4, x5, [sp], #16
@@ -2319,9 +4681,11 @@ vkCmdSetScissor:
 	stp x4, x5, [sp, #-16]!
 	stp x6, x7, [sp, #-16]!
 	stp x8, x9, [sp, #-16]!
-	mov w0, #136
+	stp x10, x11, [sp, #-16]!
+	mov w0, #246
 	bl nbv_resolve
 	mov x16, x0
+	ldp x10, x11, [sp], #16
 	ldp x8, x9, [sp], #16
 	ldp x6, x7, [sp], #16
 	ldp x4, x5, [sp], #16
@@ -2336,9 +4700,11 @@ vkCmdSetScissorWithCount:
 	stp x4, x5, [sp, #-16]!
 	stp x6, x7, [sp, #-16]!
 	stp x8, x9, [sp, #-16]!
-	mov w0, #137
+	stp x10, x11, [sp, #-16]!
+	mov w0, #247
 	bl nbv_resolve
 	mov x16, x0
+	ldp x10, x11, [sp], #16
 	ldp x8, x9, [sp], #16
 	ldp x6, x7, [sp], #16
 	ldp x4, x5, [sp], #16
@@ -2353,9 +4719,30 @@ vkCmdSetScissorWithCountEXT:
 	stp x4, x5, [sp, #-16]!
 	stp x6, x7, [sp, #-16]!
 	stp x8, x9, [sp, #-16]!
-	mov w0, #138
+	stp x10, x11, [sp, #-16]!
+	mov w0, #248
 	bl nbv_resolve
 	mov x16, x0
+	ldp x10, x11, [sp], #16
+	ldp x8, x9, [sp], #16
+	ldp x6, x7, [sp], #16
+	ldp x4, x5, [sp], #16
+	ldp x2, x3, [sp], #16
+	ldp x0, x1, [sp], #16
+	br x16
+	.globl vkCmdSetShadingRateImageEnableNV
+	.type vkCmdSetShadingRateImageEnableNV, %function
+vkCmdSetShadingRateImageEnableNV:
+	stp x0, x1, [sp, #-16]!
+	stp x2, x3, [sp, #-16]!
+	stp x4, x5, [sp, #-16]!
+	stp x6, x7, [sp, #-16]!
+	stp x8, x9, [sp, #-16]!
+	stp x10, x11, [sp, #-16]!
+	mov w0, #249
+	bl nbv_resolve
+	mov x16, x0
+	ldp x10, x11, [sp], #16
 	ldp x8, x9, [sp], #16
 	ldp x6, x7, [sp], #16
 	ldp x4, x5, [sp], #16
@@ -2370,9 +4757,11 @@ vkCmdSetStencilCompareMask:
 	stp x4, x5, [sp, #-16]!
 	stp x6, x7, [sp, #-16]!
 	stp x8, x9, [sp, #-16]!
-	mov w0, #139
+	stp x10, x11, [sp, #-16]!
+	mov w0, #250
 	bl nbv_resolve
 	mov x16, x0
+	ldp x10, x11, [sp], #16
 	ldp x8, x9, [sp], #16
 	ldp x6, x7, [sp], #16
 	ldp x4, x5, [sp], #16
@@ -2387,9 +4776,11 @@ vkCmdSetStencilOp:
 	stp x4, x5, [sp, #-16]!
 	stp x6, x7, [sp, #-16]!
 	stp x8, x9, [sp, #-16]!
-	mov w0, #140
+	stp x10, x11, [sp, #-16]!
+	mov w0, #251
 	bl nbv_resolve
 	mov x16, x0
+	ldp x10, x11, [sp], #16
 	ldp x8, x9, [sp], #16
 	ldp x6, x7, [sp], #16
 	ldp x4, x5, [sp], #16
@@ -2404,9 +4795,11 @@ vkCmdSetStencilOpEXT:
 	stp x4, x5, [sp, #-16]!
 	stp x6, x7, [sp, #-16]!
 	stp x8, x9, [sp, #-16]!
-	mov w0, #141
+	stp x10, x11, [sp, #-16]!
+	mov w0, #252
 	bl nbv_resolve
 	mov x16, x0
+	ldp x10, x11, [sp], #16
 	ldp x8, x9, [sp], #16
 	ldp x6, x7, [sp], #16
 	ldp x4, x5, [sp], #16
@@ -2421,9 +4814,11 @@ vkCmdSetStencilReference:
 	stp x4, x5, [sp, #-16]!
 	stp x6, x7, [sp, #-16]!
 	stp x8, x9, [sp, #-16]!
-	mov w0, #142
+	stp x10, x11, [sp, #-16]!
+	mov w0, #253
 	bl nbv_resolve
 	mov x16, x0
+	ldp x10, x11, [sp], #16
 	ldp x8, x9, [sp], #16
 	ldp x6, x7, [sp], #16
 	ldp x4, x5, [sp], #16
@@ -2438,9 +4833,11 @@ vkCmdSetStencilTestEnable:
 	stp x4, x5, [sp, #-16]!
 	stp x6, x7, [sp, #-16]!
 	stp x8, x9, [sp, #-16]!
-	mov w0, #143
+	stp x10, x11, [sp, #-16]!
+	mov w0, #254
 	bl nbv_resolve
 	mov x16, x0
+	ldp x10, x11, [sp], #16
 	ldp x8, x9, [sp], #16
 	ldp x6, x7, [sp], #16
 	ldp x4, x5, [sp], #16
@@ -2455,9 +4852,11 @@ vkCmdSetStencilTestEnableEXT:
 	stp x4, x5, [sp, #-16]!
 	stp x6, x7, [sp, #-16]!
 	stp x8, x9, [sp, #-16]!
-	mov w0, #144
+	stp x10, x11, [sp, #-16]!
+	mov w0, #255
 	bl nbv_resolve
 	mov x16, x0
+	ldp x10, x11, [sp], #16
 	ldp x8, x9, [sp], #16
 	ldp x6, x7, [sp], #16
 	ldp x4, x5, [sp], #16
@@ -2472,9 +4871,49 @@ vkCmdSetStencilWriteMask:
 	stp x4, x5, [sp, #-16]!
 	stp x6, x7, [sp, #-16]!
 	stp x8, x9, [sp, #-16]!
-	mov w0, #145
+	stp x10, x11, [sp, #-16]!
+	mov w0, #256
 	bl nbv_resolve
 	mov x16, x0
+	ldp x10, x11, [sp], #16
+	ldp x8, x9, [sp], #16
+	ldp x6, x7, [sp], #16
+	ldp x4, x5, [sp], #16
+	ldp x2, x3, [sp], #16
+	ldp x0, x1, [sp], #16
+	br x16
+	.globl vkCmdSetTessellationDomainOriginEXT
+	.type vkCmdSetTessellationDomainOriginEXT, %function
+vkCmdSetTessellationDomainOriginEXT:
+	stp x0, x1, [sp, #-16]!
+	stp x2, x3, [sp, #-16]!
+	stp x4, x5, [sp, #-16]!
+	stp x6, x7, [sp, #-16]!
+	stp x8, x9, [sp, #-16]!
+	stp x10, x11, [sp, #-16]!
+	mov w0, #257
+	bl nbv_resolve
+	mov x16, x0
+	ldp x10, x11, [sp], #16
+	ldp x8, x9, [sp], #16
+	ldp x6, x7, [sp], #16
+	ldp x4, x5, [sp], #16
+	ldp x2, x3, [sp], #16
+	ldp x0, x1, [sp], #16
+	br x16
+	.globl vkCmdSetVertexInputEXT
+	.type vkCmdSetVertexInputEXT, %function
+vkCmdSetVertexInputEXT:
+	stp x0, x1, [sp, #-16]!
+	stp x2, x3, [sp, #-16]!
+	stp x4, x5, [sp, #-16]!
+	stp x6, x7, [sp, #-16]!
+	stp x8, x9, [sp, #-16]!
+	stp x10, x11, [sp, #-16]!
+	mov w0, #258
+	bl nbv_resolve
+	mov x16, x0
+	ldp x10, x11, [sp], #16
 	ldp x8, x9, [sp], #16
 	ldp x6, x7, [sp], #16
 	ldp x4, x5, [sp], #16
@@ -2489,9 +4928,87 @@ vkCmdSetViewport:
 	stp x4, x5, [sp, #-16]!
 	stp x6, x7, [sp, #-16]!
 	stp x8, x9, [sp, #-16]!
-	mov w0, #146
+	stp x10, x11, [sp, #-16]!
+	mov w0, #259
 	bl nbv_resolve
 	mov x16, x0
+	ldp x10, x11, [sp], #16
+	ldp x8, x9, [sp], #16
+	ldp x6, x7, [sp], #16
+	ldp x4, x5, [sp], #16
+	ldp x2, x3, [sp], #16
+	ldp x0, x1, [sp], #16
+	br x16
+	.globl vkCmdSetViewportShadingRatePaletteNV
+	.type vkCmdSetViewportShadingRatePaletteNV, %function
+vkCmdSetViewportShadingRatePaletteNV:
+	stp x0, x1, [sp, #-16]!
+	stp x2, x3, [sp, #-16]!
+	stp x4, x5, [sp, #-16]!
+	stp x6, x7, [sp, #-16]!
+	stp x8, x9, [sp, #-16]!
+	stp x10, x11, [sp, #-16]!
+	mov w0, #260
+	bl nbv_resolve
+	mov x16, x0
+	ldp x10, x11, [sp], #16
+	ldp x8, x9, [sp], #16
+	ldp x6, x7, [sp], #16
+	ldp x4, x5, [sp], #16
+	ldp x2, x3, [sp], #16
+	ldp x0, x1, [sp], #16
+	br x16
+	.globl vkCmdSetViewportSwizzleNV
+	.type vkCmdSetViewportSwizzleNV, %function
+vkCmdSetViewportSwizzleNV:
+	stp x0, x1, [sp, #-16]!
+	stp x2, x3, [sp, #-16]!
+	stp x4, x5, [sp, #-16]!
+	stp x6, x7, [sp, #-16]!
+	stp x8, x9, [sp, #-16]!
+	stp x10, x11, [sp, #-16]!
+	mov w0, #261
+	bl nbv_resolve
+	mov x16, x0
+	ldp x10, x11, [sp], #16
+	ldp x8, x9, [sp], #16
+	ldp x6, x7, [sp], #16
+	ldp x4, x5, [sp], #16
+	ldp x2, x3, [sp], #16
+	ldp x0, x1, [sp], #16
+	br x16
+	.globl vkCmdSetViewportWScalingEnableNV
+	.type vkCmdSetViewportWScalingEnableNV, %function
+vkCmdSetViewportWScalingEnableNV:
+	stp x0, x1, [sp, #-16]!
+	stp x2, x3, [sp, #-16]!
+	stp x4, x5, [sp, #-16]!
+	stp x6, x7, [sp, #-16]!
+	stp x8, x9, [sp, #-16]!
+	stp x10, x11, [sp, #-16]!
+	mov w0, #262
+	bl nbv_resolve
+	mov x16, x0
+	ldp x10, x11, [sp], #16
+	ldp x8, x9, [sp], #16
+	ldp x6, x7, [sp], #16
+	ldp x4, x5, [sp], #16
+	ldp x2, x3, [sp], #16
+	ldp x0, x1, [sp], #16
+	br x16
+	.globl vkCmdSetViewportWScalingNV
+	.type vkCmdSetViewportWScalingNV, %function
+vkCmdSetViewportWScalingNV:
+	stp x0, x1, [sp, #-16]!
+	stp x2, x3, [sp, #-16]!
+	stp x4, x5, [sp, #-16]!
+	stp x6, x7, [sp, #-16]!
+	stp x8, x9, [sp, #-16]!
+	stp x10, x11, [sp, #-16]!
+	mov w0, #263
+	bl nbv_resolve
+	mov x16, x0
+	ldp x10, x11, [sp], #16
 	ldp x8, x9, [sp], #16
 	ldp x6, x7, [sp], #16
 	ldp x4, x5, [sp], #16
@@ -2506,9 +5023,11 @@ vkCmdSetViewportWithCount:
 	stp x4, x5, [sp, #-16]!
 	stp x6, x7, [sp, #-16]!
 	stp x8, x9, [sp, #-16]!
-	mov w0, #147
+	stp x10, x11, [sp, #-16]!
+	mov w0, #264
 	bl nbv_resolve
 	mov x16, x0
+	ldp x10, x11, [sp], #16
 	ldp x8, x9, [sp], #16
 	ldp x6, x7, [sp], #16
 	ldp x4, x5, [sp], #16
@@ -2523,9 +5042,49 @@ vkCmdSetViewportWithCountEXT:
 	stp x4, x5, [sp, #-16]!
 	stp x6, x7, [sp, #-16]!
 	stp x8, x9, [sp, #-16]!
-	mov w0, #148
+	stp x10, x11, [sp, #-16]!
+	mov w0, #265
 	bl nbv_resolve
 	mov x16, x0
+	ldp x10, x11, [sp], #16
+	ldp x8, x9, [sp], #16
+	ldp x6, x7, [sp], #16
+	ldp x4, x5, [sp], #16
+	ldp x2, x3, [sp], #16
+	ldp x0, x1, [sp], #16
+	br x16
+	.globl vkCmdSubpassShadingHUAWEI
+	.type vkCmdSubpassShadingHUAWEI, %function
+vkCmdSubpassShadingHUAWEI:
+	stp x0, x1, [sp, #-16]!
+	stp x2, x3, [sp, #-16]!
+	stp x4, x5, [sp, #-16]!
+	stp x6, x7, [sp, #-16]!
+	stp x8, x9, [sp, #-16]!
+	stp x10, x11, [sp, #-16]!
+	mov w0, #266
+	bl nbv_resolve
+	mov x16, x0
+	ldp x10, x11, [sp], #16
+	ldp x8, x9, [sp], #16
+	ldp x6, x7, [sp], #16
+	ldp x4, x5, [sp], #16
+	ldp x2, x3, [sp], #16
+	ldp x0, x1, [sp], #16
+	br x16
+	.globl vkCmdTraceRaysIndirect2KHR
+	.type vkCmdTraceRaysIndirect2KHR, %function
+vkCmdTraceRaysIndirect2KHR:
+	stp x0, x1, [sp, #-16]!
+	stp x2, x3, [sp, #-16]!
+	stp x4, x5, [sp, #-16]!
+	stp x6, x7, [sp, #-16]!
+	stp x8, x9, [sp, #-16]!
+	stp x10, x11, [sp, #-16]!
+	mov w0, #267
+	bl nbv_resolve
+	mov x16, x0
+	ldp x10, x11, [sp], #16
 	ldp x8, x9, [sp], #16
 	ldp x6, x7, [sp], #16
 	ldp x4, x5, [sp], #16
@@ -2540,9 +5099,11 @@ vkCmdTraceRaysIndirectKHR:
 	stp x4, x5, [sp, #-16]!
 	stp x6, x7, [sp, #-16]!
 	stp x8, x9, [sp, #-16]!
-	mov w0, #149
+	stp x10, x11, [sp, #-16]!
+	mov w0, #268
 	bl nbv_resolve
 	mov x16, x0
+	ldp x10, x11, [sp], #16
 	ldp x8, x9, [sp], #16
 	ldp x6, x7, [sp], #16
 	ldp x4, x5, [sp], #16
@@ -2557,9 +5118,30 @@ vkCmdTraceRaysKHR:
 	stp x4, x5, [sp, #-16]!
 	stp x6, x7, [sp, #-16]!
 	stp x8, x9, [sp, #-16]!
-	mov w0, #150
+	stp x10, x11, [sp, #-16]!
+	mov w0, #269
 	bl nbv_resolve
 	mov x16, x0
+	ldp x10, x11, [sp], #16
+	ldp x8, x9, [sp], #16
+	ldp x6, x7, [sp], #16
+	ldp x4, x5, [sp], #16
+	ldp x2, x3, [sp], #16
+	ldp x0, x1, [sp], #16
+	br x16
+	.globl vkCmdTraceRaysNV
+	.type vkCmdTraceRaysNV, %function
+vkCmdTraceRaysNV:
+	stp x0, x1, [sp, #-16]!
+	stp x2, x3, [sp, #-16]!
+	stp x4, x5, [sp, #-16]!
+	stp x6, x7, [sp, #-16]!
+	stp x8, x9, [sp, #-16]!
+	stp x10, x11, [sp, #-16]!
+	mov w0, #270
+	bl nbv_resolve
+	mov x16, x0
+	ldp x10, x11, [sp], #16
 	ldp x8, x9, [sp], #16
 	ldp x6, x7, [sp], #16
 	ldp x4, x5, [sp], #16
@@ -2574,9 +5156,30 @@ vkCmdUpdateBuffer:
 	stp x4, x5, [sp, #-16]!
 	stp x6, x7, [sp, #-16]!
 	stp x8, x9, [sp, #-16]!
-	mov w0, #151
+	stp x10, x11, [sp, #-16]!
+	mov w0, #271
 	bl nbv_resolve
 	mov x16, x0
+	ldp x10, x11, [sp], #16
+	ldp x8, x9, [sp], #16
+	ldp x6, x7, [sp], #16
+	ldp x4, x5, [sp], #16
+	ldp x2, x3, [sp], #16
+	ldp x0, x1, [sp], #16
+	br x16
+	.globl vkCmdUpdatePipelineIndirectBufferNV
+	.type vkCmdUpdatePipelineIndirectBufferNV, %function
+vkCmdUpdatePipelineIndirectBufferNV:
+	stp x0, x1, [sp, #-16]!
+	stp x2, x3, [sp, #-16]!
+	stp x4, x5, [sp, #-16]!
+	stp x6, x7, [sp, #-16]!
+	stp x8, x9, [sp, #-16]!
+	stp x10, x11, [sp, #-16]!
+	mov w0, #272
+	bl nbv_resolve
+	mov x16, x0
+	ldp x10, x11, [sp], #16
 	ldp x8, x9, [sp], #16
 	ldp x6, x7, [sp], #16
 	ldp x4, x5, [sp], #16
@@ -2591,9 +5194,11 @@ vkCmdWaitEvents:
 	stp x4, x5, [sp, #-16]!
 	stp x6, x7, [sp, #-16]!
 	stp x8, x9, [sp, #-16]!
-	mov w0, #152
+	stp x10, x11, [sp, #-16]!
+	mov w0, #273
 	bl nbv_resolve
 	mov x16, x0
+	ldp x10, x11, [sp], #16
 	ldp x8, x9, [sp], #16
 	ldp x6, x7, [sp], #16
 	ldp x4, x5, [sp], #16
@@ -2608,9 +5213,11 @@ vkCmdWaitEvents2:
 	stp x4, x5, [sp, #-16]!
 	stp x6, x7, [sp, #-16]!
 	stp x8, x9, [sp, #-16]!
-	mov w0, #153
+	stp x10, x11, [sp, #-16]!
+	mov w0, #274
 	bl nbv_resolve
 	mov x16, x0
+	ldp x10, x11, [sp], #16
 	ldp x8, x9, [sp], #16
 	ldp x6, x7, [sp], #16
 	ldp x4, x5, [sp], #16
@@ -2625,9 +5232,106 @@ vkCmdWaitEvents2KHR:
 	stp x4, x5, [sp, #-16]!
 	stp x6, x7, [sp, #-16]!
 	stp x8, x9, [sp, #-16]!
-	mov w0, #154
+	stp x10, x11, [sp, #-16]!
+	mov w0, #275
 	bl nbv_resolve
 	mov x16, x0
+	ldp x10, x11, [sp], #16
+	ldp x8, x9, [sp], #16
+	ldp x6, x7, [sp], #16
+	ldp x4, x5, [sp], #16
+	ldp x2, x3, [sp], #16
+	ldp x0, x1, [sp], #16
+	br x16
+	.globl vkCmdWriteAccelerationStructuresPropertiesKHR
+	.type vkCmdWriteAccelerationStructuresPropertiesKHR, %function
+vkCmdWriteAccelerationStructuresPropertiesKHR:
+	stp x0, x1, [sp, #-16]!
+	stp x2, x3, [sp, #-16]!
+	stp x4, x5, [sp, #-16]!
+	stp x6, x7, [sp, #-16]!
+	stp x8, x9, [sp, #-16]!
+	stp x10, x11, [sp, #-16]!
+	mov w0, #276
+	bl nbv_resolve
+	mov x16, x0
+	ldp x10, x11, [sp], #16
+	ldp x8, x9, [sp], #16
+	ldp x6, x7, [sp], #16
+	ldp x4, x5, [sp], #16
+	ldp x2, x3, [sp], #16
+	ldp x0, x1, [sp], #16
+	br x16
+	.globl vkCmdWriteAccelerationStructuresPropertiesNV
+	.type vkCmdWriteAccelerationStructuresPropertiesNV, %function
+vkCmdWriteAccelerationStructuresPropertiesNV:
+	stp x0, x1, [sp, #-16]!
+	stp x2, x3, [sp, #-16]!
+	stp x4, x5, [sp, #-16]!
+	stp x6, x7, [sp, #-16]!
+	stp x8, x9, [sp, #-16]!
+	stp x10, x11, [sp, #-16]!
+	mov w0, #277
+	bl nbv_resolve
+	mov x16, x0
+	ldp x10, x11, [sp], #16
+	ldp x8, x9, [sp], #16
+	ldp x6, x7, [sp], #16
+	ldp x4, x5, [sp], #16
+	ldp x2, x3, [sp], #16
+	ldp x0, x1, [sp], #16
+	br x16
+	.globl vkCmdWriteBufferMarker2AMD
+	.type vkCmdWriteBufferMarker2AMD, %function
+vkCmdWriteBufferMarker2AMD:
+	stp x0, x1, [sp, #-16]!
+	stp x2, x3, [sp, #-16]!
+	stp x4, x5, [sp, #-16]!
+	stp x6, x7, [sp, #-16]!
+	stp x8, x9, [sp, #-16]!
+	stp x10, x11, [sp, #-16]!
+	mov w0, #278
+	bl nbv_resolve
+	mov x16, x0
+	ldp x10, x11, [sp], #16
+	ldp x8, x9, [sp], #16
+	ldp x6, x7, [sp], #16
+	ldp x4, x5, [sp], #16
+	ldp x2, x3, [sp], #16
+	ldp x0, x1, [sp], #16
+	br x16
+	.globl vkCmdWriteBufferMarkerAMD
+	.type vkCmdWriteBufferMarkerAMD, %function
+vkCmdWriteBufferMarkerAMD:
+	stp x0, x1, [sp, #-16]!
+	stp x2, x3, [sp, #-16]!
+	stp x4, x5, [sp, #-16]!
+	stp x6, x7, [sp, #-16]!
+	stp x8, x9, [sp, #-16]!
+	stp x10, x11, [sp, #-16]!
+	mov w0, #279
+	bl nbv_resolve
+	mov x16, x0
+	ldp x10, x11, [sp], #16
+	ldp x8, x9, [sp], #16
+	ldp x6, x7, [sp], #16
+	ldp x4, x5, [sp], #16
+	ldp x2, x3, [sp], #16
+	ldp x0, x1, [sp], #16
+	br x16
+	.globl vkCmdWriteMicromapsPropertiesEXT
+	.type vkCmdWriteMicromapsPropertiesEXT, %function
+vkCmdWriteMicromapsPropertiesEXT:
+	stp x0, x1, [sp, #-16]!
+	stp x2, x3, [sp, #-16]!
+	stp x4, x5, [sp, #-16]!
+	stp x6, x7, [sp, #-16]!
+	stp x8, x9, [sp, #-16]!
+	stp x10, x11, [sp, #-16]!
+	mov w0, #280
+	bl nbv_resolve
+	mov x16, x0
+	ldp x10, x11, [sp], #16
 	ldp x8, x9, [sp], #16
 	ldp x6, x7, [sp], #16
 	ldp x4, x5, [sp], #16
@@ -2642,9 +5346,11 @@ vkCmdWriteTimestamp:
 	stp x4, x5, [sp, #-16]!
 	stp x6, x7, [sp, #-16]!
 	stp x8, x9, [sp, #-16]!
-	mov w0, #155
+	stp x10, x11, [sp, #-16]!
+	mov w0, #281
 	bl nbv_resolve
 	mov x16, x0
+	ldp x10, x11, [sp], #16
 	ldp x8, x9, [sp], #16
 	ldp x6, x7, [sp], #16
 	ldp x4, x5, [sp], #16
@@ -2659,9 +5365,11 @@ vkCmdWriteTimestamp2:
 	stp x4, x5, [sp, #-16]!
 	stp x6, x7, [sp, #-16]!
 	stp x8, x9, [sp, #-16]!
-	mov w0, #156
+	stp x10, x11, [sp, #-16]!
+	mov w0, #282
 	bl nbv_resolve
 	mov x16, x0
+	ldp x10, x11, [sp], #16
 	ldp x8, x9, [sp], #16
 	ldp x6, x7, [sp], #16
 	ldp x4, x5, [sp], #16
@@ -2676,9 +5384,11 @@ vkCmdWriteTimestamp2KHR:
 	stp x4, x5, [sp, #-16]!
 	stp x6, x7, [sp, #-16]!
 	stp x8, x9, [sp, #-16]!
-	mov w0, #157
+	stp x10, x11, [sp, #-16]!
+	mov w0, #283
 	bl nbv_resolve
 	mov x16, x0
+	ldp x10, x11, [sp], #16
 	ldp x8, x9, [sp], #16
 	ldp x6, x7, [sp], #16
 	ldp x4, x5, [sp], #16
@@ -2693,9 +5403,11 @@ vkCollectDescriptorPoolIdsGOOGLE:
 	stp x4, x5, [sp, #-16]!
 	stp x6, x7, [sp, #-16]!
 	stp x8, x9, [sp, #-16]!
-	mov w0, #158
+	stp x10, x11, [sp, #-16]!
+	mov w0, #284
 	bl nbv_resolve
 	mov x16, x0
+	ldp x10, x11, [sp], #16
 	ldp x8, x9, [sp], #16
 	ldp x6, x7, [sp], #16
 	ldp x4, x5, [sp], #16
@@ -2710,9 +5422,11 @@ vkCommandBuffer:
 	stp x4, x5, [sp, #-16]!
 	stp x6, x7, [sp, #-16]!
 	stp x8, x9, [sp, #-16]!
-	mov w0, #159
+	stp x10, x11, [sp, #-16]!
+	mov w0, #285
 	bl nbv_resolve
 	mov x16, x0
+	ldp x10, x11, [sp], #16
 	ldp x8, x9, [sp], #16
 	ldp x6, x7, [sp], #16
 	ldp x4, x5, [sp], #16
@@ -2727,9 +5441,11 @@ vkCommandBufferHostSyncGOOGLE:
 	stp x4, x5, [sp, #-16]!
 	stp x6, x7, [sp, #-16]!
 	stp x8, x9, [sp, #-16]!
-	mov w0, #160
+	stp x10, x11, [sp, #-16]!
+	mov w0, #286
 	bl nbv_resolve
 	mov x16, x0
+	ldp x10, x11, [sp], #16
 	ldp x8, x9, [sp], #16
 	ldp x6, x7, [sp], #16
 	ldp x4, x5, [sp], #16
@@ -2744,9 +5460,68 @@ vkCommandPool:
 	stp x4, x5, [sp, #-16]!
 	stp x6, x7, [sp, #-16]!
 	stp x8, x9, [sp, #-16]!
-	mov w0, #161
+	stp x10, x11, [sp, #-16]!
+	mov w0, #287
 	bl nbv_resolve
 	mov x16, x0
+	ldp x10, x11, [sp], #16
+	ldp x8, x9, [sp], #16
+	ldp x6, x7, [sp], #16
+	ldp x4, x5, [sp], #16
+	ldp x2, x3, [sp], #16
+	ldp x0, x1, [sp], #16
+	br x16
+	.globl vkCompileDeferredNV
+	.type vkCompileDeferredNV, %function
+vkCompileDeferredNV:
+	stp x0, x1, [sp, #-16]!
+	stp x2, x3, [sp, #-16]!
+	stp x4, x5, [sp, #-16]!
+	stp x6, x7, [sp, #-16]!
+	stp x8, x9, [sp, #-16]!
+	stp x10, x11, [sp, #-16]!
+	mov w0, #288
+	bl nbv_resolve
+	mov x16, x0
+	ldp x10, x11, [sp], #16
+	ldp x8, x9, [sp], #16
+	ldp x6, x7, [sp], #16
+	ldp x4, x5, [sp], #16
+	ldp x2, x3, [sp], #16
+	ldp x0, x1, [sp], #16
+	br x16
+	.globl vkCopyAccelerationStructureKHR
+	.type vkCopyAccelerationStructureKHR, %function
+vkCopyAccelerationStructureKHR:
+	stp x0, x1, [sp, #-16]!
+	stp x2, x3, [sp, #-16]!
+	stp x4, x5, [sp, #-16]!
+	stp x6, x7, [sp, #-16]!
+	stp x8, x9, [sp, #-16]!
+	stp x10, x11, [sp, #-16]!
+	mov w0, #289
+	bl nbv_resolve
+	mov x16, x0
+	ldp x10, x11, [sp], #16
+	ldp x8, x9, [sp], #16
+	ldp x6, x7, [sp], #16
+	ldp x4, x5, [sp], #16
+	ldp x2, x3, [sp], #16
+	ldp x0, x1, [sp], #16
+	br x16
+	.globl vkCopyAccelerationStructureToMemoryKHR
+	.type vkCopyAccelerationStructureToMemoryKHR, %function
+vkCopyAccelerationStructureToMemoryKHR:
+	stp x0, x1, [sp, #-16]!
+	stp x2, x3, [sp, #-16]!
+	stp x4, x5, [sp, #-16]!
+	stp x6, x7, [sp, #-16]!
+	stp x8, x9, [sp, #-16]!
+	stp x10, x11, [sp, #-16]!
+	mov w0, #290
+	bl nbv_resolve
+	mov x16, x0
+	ldp x10, x11, [sp], #16
 	ldp x8, x9, [sp], #16
 	ldp x6, x7, [sp], #16
 	ldp x4, x5, [sp], #16
@@ -2761,9 +5536,11 @@ vkCopyImageToImage:
 	stp x4, x5, [sp, #-16]!
 	stp x6, x7, [sp, #-16]!
 	stp x8, x9, [sp, #-16]!
-	mov w0, #162
+	stp x10, x11, [sp, #-16]!
+	mov w0, #291
 	bl nbv_resolve
 	mov x16, x0
+	ldp x10, x11, [sp], #16
 	ldp x8, x9, [sp], #16
 	ldp x6, x7, [sp], #16
 	ldp x4, x5, [sp], #16
@@ -2778,9 +5555,11 @@ vkCopyImageToImageEXT:
 	stp x4, x5, [sp, #-16]!
 	stp x6, x7, [sp, #-16]!
 	stp x8, x9, [sp, #-16]!
-	mov w0, #163
+	stp x10, x11, [sp, #-16]!
+	mov w0, #292
 	bl nbv_resolve
 	mov x16, x0
+	ldp x10, x11, [sp], #16
 	ldp x8, x9, [sp], #16
 	ldp x6, x7, [sp], #16
 	ldp x4, x5, [sp], #16
@@ -2795,9 +5574,11 @@ vkCopyImageToMemory:
 	stp x4, x5, [sp, #-16]!
 	stp x6, x7, [sp, #-16]!
 	stp x8, x9, [sp, #-16]!
-	mov w0, #164
+	stp x10, x11, [sp, #-16]!
+	mov w0, #293
 	bl nbv_resolve
 	mov x16, x0
+	ldp x10, x11, [sp], #16
 	ldp x8, x9, [sp], #16
 	ldp x6, x7, [sp], #16
 	ldp x4, x5, [sp], #16
@@ -2812,9 +5593,30 @@ vkCopyImageToMemoryEXT:
 	stp x4, x5, [sp, #-16]!
 	stp x6, x7, [sp, #-16]!
 	stp x8, x9, [sp, #-16]!
-	mov w0, #165
+	stp x10, x11, [sp, #-16]!
+	mov w0, #294
 	bl nbv_resolve
 	mov x16, x0
+	ldp x10, x11, [sp], #16
+	ldp x8, x9, [sp], #16
+	ldp x6, x7, [sp], #16
+	ldp x4, x5, [sp], #16
+	ldp x2, x3, [sp], #16
+	ldp x0, x1, [sp], #16
+	br x16
+	.globl vkCopyMemoryToAccelerationStructureKHR
+	.type vkCopyMemoryToAccelerationStructureKHR, %function
+vkCopyMemoryToAccelerationStructureKHR:
+	stp x0, x1, [sp, #-16]!
+	stp x2, x3, [sp, #-16]!
+	stp x4, x5, [sp, #-16]!
+	stp x6, x7, [sp, #-16]!
+	stp x8, x9, [sp, #-16]!
+	stp x10, x11, [sp, #-16]!
+	mov w0, #295
+	bl nbv_resolve
+	mov x16, x0
+	ldp x10, x11, [sp], #16
 	ldp x8, x9, [sp], #16
 	ldp x6, x7, [sp], #16
 	ldp x4, x5, [sp], #16
@@ -2829,9 +5631,11 @@ vkCopyMemoryToImage:
 	stp x4, x5, [sp, #-16]!
 	stp x6, x7, [sp, #-16]!
 	stp x8, x9, [sp, #-16]!
-	mov w0, #166
+	stp x10, x11, [sp, #-16]!
+	mov w0, #296
 	bl nbv_resolve
 	mov x16, x0
+	ldp x10, x11, [sp], #16
 	ldp x8, x9, [sp], #16
 	ldp x6, x7, [sp], #16
 	ldp x4, x5, [sp], #16
@@ -2846,9 +5650,106 @@ vkCopyMemoryToImageEXT:
 	stp x4, x5, [sp, #-16]!
 	stp x6, x7, [sp, #-16]!
 	stp x8, x9, [sp, #-16]!
-	mov w0, #167
+	stp x10, x11, [sp, #-16]!
+	mov w0, #297
 	bl nbv_resolve
 	mov x16, x0
+	ldp x10, x11, [sp], #16
+	ldp x8, x9, [sp], #16
+	ldp x6, x7, [sp], #16
+	ldp x4, x5, [sp], #16
+	ldp x2, x3, [sp], #16
+	ldp x0, x1, [sp], #16
+	br x16
+	.globl vkCopyMemoryToMicromapEXT
+	.type vkCopyMemoryToMicromapEXT, %function
+vkCopyMemoryToMicromapEXT:
+	stp x0, x1, [sp, #-16]!
+	stp x2, x3, [sp, #-16]!
+	stp x4, x5, [sp, #-16]!
+	stp x6, x7, [sp, #-16]!
+	stp x8, x9, [sp, #-16]!
+	stp x10, x11, [sp, #-16]!
+	mov w0, #298
+	bl nbv_resolve
+	mov x16, x0
+	ldp x10, x11, [sp], #16
+	ldp x8, x9, [sp], #16
+	ldp x6, x7, [sp], #16
+	ldp x4, x5, [sp], #16
+	ldp x2, x3, [sp], #16
+	ldp x0, x1, [sp], #16
+	br x16
+	.globl vkCopyMicromapEXT
+	.type vkCopyMicromapEXT, %function
+vkCopyMicromapEXT:
+	stp x0, x1, [sp, #-16]!
+	stp x2, x3, [sp, #-16]!
+	stp x4, x5, [sp, #-16]!
+	stp x6, x7, [sp, #-16]!
+	stp x8, x9, [sp, #-16]!
+	stp x10, x11, [sp, #-16]!
+	mov w0, #299
+	bl nbv_resolve
+	mov x16, x0
+	ldp x10, x11, [sp], #16
+	ldp x8, x9, [sp], #16
+	ldp x6, x7, [sp], #16
+	ldp x4, x5, [sp], #16
+	ldp x2, x3, [sp], #16
+	ldp x0, x1, [sp], #16
+	br x16
+	.globl vkCopyMicromapToMemoryEXT
+	.type vkCopyMicromapToMemoryEXT, %function
+vkCopyMicromapToMemoryEXT:
+	stp x0, x1, [sp, #-16]!
+	stp x2, x3, [sp, #-16]!
+	stp x4, x5, [sp, #-16]!
+	stp x6, x7, [sp, #-16]!
+	stp x8, x9, [sp, #-16]!
+	stp x10, x11, [sp, #-16]!
+	mov w0, #300
+	bl nbv_resolve
+	mov x16, x0
+	ldp x10, x11, [sp], #16
+	ldp x8, x9, [sp], #16
+	ldp x6, x7, [sp], #16
+	ldp x4, x5, [sp], #16
+	ldp x2, x3, [sp], #16
+	ldp x0, x1, [sp], #16
+	br x16
+	.globl vkCreateAccelerationStructureKHR
+	.type vkCreateAccelerationStructureKHR, %function
+vkCreateAccelerationStructureKHR:
+	stp x0, x1, [sp, #-16]!
+	stp x2, x3, [sp, #-16]!
+	stp x4, x5, [sp, #-16]!
+	stp x6, x7, [sp, #-16]!
+	stp x8, x9, [sp, #-16]!
+	stp x10, x11, [sp, #-16]!
+	mov w0, #301
+	bl nbv_resolve
+	mov x16, x0
+	ldp x10, x11, [sp], #16
+	ldp x8, x9, [sp], #16
+	ldp x6, x7, [sp], #16
+	ldp x4, x5, [sp], #16
+	ldp x2, x3, [sp], #16
+	ldp x0, x1, [sp], #16
+	br x16
+	.globl vkCreateAccelerationStructureNV
+	.type vkCreateAccelerationStructureNV, %function
+vkCreateAccelerationStructureNV:
+	stp x0, x1, [sp, #-16]!
+	stp x2, x3, [sp, #-16]!
+	stp x4, x5, [sp, #-16]!
+	stp x6, x7, [sp, #-16]!
+	stp x8, x9, [sp, #-16]!
+	stp x10, x11, [sp, #-16]!
+	mov w0, #302
+	bl nbv_resolve
+	mov x16, x0
+	ldp x10, x11, [sp], #16
 	ldp x8, x9, [sp], #16
 	ldp x6, x7, [sp], #16
 	ldp x4, x5, [sp], #16
@@ -2863,9 +5764,11 @@ vkCreateBuffer:
 	stp x4, x5, [sp, #-16]!
 	stp x6, x7, [sp, #-16]!
 	stp x8, x9, [sp, #-16]!
-	mov w0, #168
+	stp x10, x11, [sp, #-16]!
+	mov w0, #303
 	bl nbv_resolve
 	mov x16, x0
+	ldp x10, x11, [sp], #16
 	ldp x8, x9, [sp], #16
 	ldp x6, x7, [sp], #16
 	ldp x4, x5, [sp], #16
@@ -2880,9 +5783,11 @@ vkCreateBufferView:
 	stp x4, x5, [sp, #-16]!
 	stp x6, x7, [sp, #-16]!
 	stp x8, x9, [sp, #-16]!
-	mov w0, #169
+	stp x10, x11, [sp, #-16]!
+	mov w0, #304
 	bl nbv_resolve
 	mov x16, x0
+	ldp x10, x11, [sp], #16
 	ldp x8, x9, [sp], #16
 	ldp x6, x7, [sp], #16
 	ldp x4, x5, [sp], #16
@@ -2897,9 +5802,11 @@ vkCreateBufferWithRequirementsGOOGLE:
 	stp x4, x5, [sp, #-16]!
 	stp x6, x7, [sp, #-16]!
 	stp x8, x9, [sp, #-16]!
-	mov w0, #170
+	stp x10, x11, [sp, #-16]!
+	mov w0, #305
 	bl nbv_resolve
 	mov x16, x0
+	ldp x10, x11, [sp], #16
 	ldp x8, x9, [sp], #16
 	ldp x6, x7, [sp], #16
 	ldp x4, x5, [sp], #16
@@ -2914,9 +5821,11 @@ vkCreateCommandPool:
 	stp x4, x5, [sp, #-16]!
 	stp x6, x7, [sp, #-16]!
 	stp x8, x9, [sp, #-16]!
-	mov w0, #171
+	stp x10, x11, [sp, #-16]!
+	mov w0, #306
 	bl nbv_resolve
 	mov x16, x0
+	ldp x10, x11, [sp], #16
 	ldp x8, x9, [sp], #16
 	ldp x6, x7, [sp], #16
 	ldp x4, x5, [sp], #16
@@ -2931,9 +5840,87 @@ vkCreateComputePipelines:
 	stp x4, x5, [sp, #-16]!
 	stp x6, x7, [sp, #-16]!
 	stp x8, x9, [sp, #-16]!
-	mov w0, #172
+	stp x10, x11, [sp, #-16]!
+	mov w0, #307
 	bl nbv_resolve
 	mov x16, x0
+	ldp x10, x11, [sp], #16
+	ldp x8, x9, [sp], #16
+	ldp x6, x7, [sp], #16
+	ldp x4, x5, [sp], #16
+	ldp x2, x3, [sp], #16
+	ldp x0, x1, [sp], #16
+	br x16
+	.globl vkCreateCuFunctionNVX
+	.type vkCreateCuFunctionNVX, %function
+vkCreateCuFunctionNVX:
+	stp x0, x1, [sp, #-16]!
+	stp x2, x3, [sp, #-16]!
+	stp x4, x5, [sp, #-16]!
+	stp x6, x7, [sp, #-16]!
+	stp x8, x9, [sp, #-16]!
+	stp x10, x11, [sp, #-16]!
+	mov w0, #308
+	bl nbv_resolve
+	mov x16, x0
+	ldp x10, x11, [sp], #16
+	ldp x8, x9, [sp], #16
+	ldp x6, x7, [sp], #16
+	ldp x4, x5, [sp], #16
+	ldp x2, x3, [sp], #16
+	ldp x0, x1, [sp], #16
+	br x16
+	.globl vkCreateCuModuleNVX
+	.type vkCreateCuModuleNVX, %function
+vkCreateCuModuleNVX:
+	stp x0, x1, [sp, #-16]!
+	stp x2, x3, [sp, #-16]!
+	stp x4, x5, [sp, #-16]!
+	stp x6, x7, [sp, #-16]!
+	stp x8, x9, [sp, #-16]!
+	stp x10, x11, [sp, #-16]!
+	mov w0, #309
+	bl nbv_resolve
+	mov x16, x0
+	ldp x10, x11, [sp], #16
+	ldp x8, x9, [sp], #16
+	ldp x6, x7, [sp], #16
+	ldp x4, x5, [sp], #16
+	ldp x2, x3, [sp], #16
+	ldp x0, x1, [sp], #16
+	br x16
+	.globl vkCreateCudaFunctionNV
+	.type vkCreateCudaFunctionNV, %function
+vkCreateCudaFunctionNV:
+	stp x0, x1, [sp, #-16]!
+	stp x2, x3, [sp, #-16]!
+	stp x4, x5, [sp, #-16]!
+	stp x6, x7, [sp, #-16]!
+	stp x8, x9, [sp, #-16]!
+	stp x10, x11, [sp, #-16]!
+	mov w0, #310
+	bl nbv_resolve
+	mov x16, x0
+	ldp x10, x11, [sp], #16
+	ldp x8, x9, [sp], #16
+	ldp x6, x7, [sp], #16
+	ldp x4, x5, [sp], #16
+	ldp x2, x3, [sp], #16
+	ldp x0, x1, [sp], #16
+	br x16
+	.globl vkCreateCudaModuleNV
+	.type vkCreateCudaModuleNV, %function
+vkCreateCudaModuleNV:
+	stp x0, x1, [sp, #-16]!
+	stp x2, x3, [sp, #-16]!
+	stp x4, x5, [sp, #-16]!
+	stp x6, x7, [sp, #-16]!
+	stp x8, x9, [sp, #-16]!
+	stp x10, x11, [sp, #-16]!
+	mov w0, #311
+	bl nbv_resolve
+	mov x16, x0
+	ldp x10, x11, [sp], #16
 	ldp x8, x9, [sp], #16
 	ldp x6, x7, [sp], #16
 	ldp x4, x5, [sp], #16
@@ -2948,9 +5935,11 @@ vkCreateDebugReportCallbackEXT:
 	stp x4, x5, [sp, #-16]!
 	stp x6, x7, [sp, #-16]!
 	stp x8, x9, [sp, #-16]!
-	mov w0, #173
+	stp x10, x11, [sp, #-16]!
+	mov w0, #312
 	bl nbv_resolve
 	mov x16, x0
+	ldp x10, x11, [sp], #16
 	ldp x8, x9, [sp], #16
 	ldp x6, x7, [sp], #16
 	ldp x4, x5, [sp], #16
@@ -2965,9 +5954,30 @@ vkCreateDebugUtilsMessengerEXT:
 	stp x4, x5, [sp, #-16]!
 	stp x6, x7, [sp, #-16]!
 	stp x8, x9, [sp, #-16]!
-	mov w0, #174
+	stp x10, x11, [sp, #-16]!
+	mov w0, #313
 	bl nbv_resolve
 	mov x16, x0
+	ldp x10, x11, [sp], #16
+	ldp x8, x9, [sp], #16
+	ldp x6, x7, [sp], #16
+	ldp x4, x5, [sp], #16
+	ldp x2, x3, [sp], #16
+	ldp x0, x1, [sp], #16
+	br x16
+	.globl vkCreateDeferredOperationKHR
+	.type vkCreateDeferredOperationKHR, %function
+vkCreateDeferredOperationKHR:
+	stp x0, x1, [sp, #-16]!
+	stp x2, x3, [sp, #-16]!
+	stp x4, x5, [sp, #-16]!
+	stp x6, x7, [sp, #-16]!
+	stp x8, x9, [sp, #-16]!
+	stp x10, x11, [sp, #-16]!
+	mov w0, #314
+	bl nbv_resolve
+	mov x16, x0
+	ldp x10, x11, [sp], #16
 	ldp x8, x9, [sp], #16
 	ldp x6, x7, [sp], #16
 	ldp x4, x5, [sp], #16
@@ -2982,9 +5992,11 @@ vkCreateDescriptorPool:
 	stp x4, x5, [sp, #-16]!
 	stp x6, x7, [sp, #-16]!
 	stp x8, x9, [sp, #-16]!
-	mov w0, #175
+	stp x10, x11, [sp, #-16]!
+	mov w0, #315
 	bl nbv_resolve
 	mov x16, x0
+	ldp x10, x11, [sp], #16
 	ldp x8, x9, [sp], #16
 	ldp x6, x7, [sp], #16
 	ldp x4, x5, [sp], #16
@@ -2999,9 +6011,11 @@ vkCreateDescriptorSetLayout:
 	stp x4, x5, [sp, #-16]!
 	stp x6, x7, [sp, #-16]!
 	stp x8, x9, [sp, #-16]!
-	mov w0, #176
+	stp x10, x11, [sp, #-16]!
+	mov w0, #316
 	bl nbv_resolve
 	mov x16, x0
+	ldp x10, x11, [sp], #16
 	ldp x8, x9, [sp], #16
 	ldp x6, x7, [sp], #16
 	ldp x4, x5, [sp], #16
@@ -3016,9 +6030,11 @@ vkCreateDescriptorUpdateTemplate:
 	stp x4, x5, [sp, #-16]!
 	stp x6, x7, [sp, #-16]!
 	stp x8, x9, [sp, #-16]!
-	mov w0, #177
+	stp x10, x11, [sp, #-16]!
+	mov w0, #317
 	bl nbv_resolve
 	mov x16, x0
+	ldp x10, x11, [sp], #16
 	ldp x8, x9, [sp], #16
 	ldp x6, x7, [sp], #16
 	ldp x4, x5, [sp], #16
@@ -3033,9 +6049,11 @@ vkCreateDescriptorUpdateTemplateKHR:
 	stp x4, x5, [sp, #-16]!
 	stp x6, x7, [sp, #-16]!
 	stp x8, x9, [sp, #-16]!
-	mov w0, #178
+	stp x10, x11, [sp, #-16]!
+	mov w0, #318
 	bl nbv_resolve
 	mov x16, x0
+	ldp x10, x11, [sp], #16
 	ldp x8, x9, [sp], #16
 	ldp x6, x7, [sp], #16
 	ldp x4, x5, [sp], #16
@@ -3050,9 +6068,49 @@ vkCreateDevice:
 	stp x4, x5, [sp, #-16]!
 	stp x6, x7, [sp, #-16]!
 	stp x8, x9, [sp, #-16]!
-	mov w0, #179
+	stp x10, x11, [sp, #-16]!
+	mov w0, #319
 	bl nbv_resolve
 	mov x16, x0
+	ldp x10, x11, [sp], #16
+	ldp x8, x9, [sp], #16
+	ldp x6, x7, [sp], #16
+	ldp x4, x5, [sp], #16
+	ldp x2, x3, [sp], #16
+	ldp x0, x1, [sp], #16
+	br x16
+	.globl vkCreateDisplayModeKHR
+	.type vkCreateDisplayModeKHR, %function
+vkCreateDisplayModeKHR:
+	stp x0, x1, [sp, #-16]!
+	stp x2, x3, [sp, #-16]!
+	stp x4, x5, [sp, #-16]!
+	stp x6, x7, [sp, #-16]!
+	stp x8, x9, [sp, #-16]!
+	stp x10, x11, [sp, #-16]!
+	mov w0, #320
+	bl nbv_resolve
+	mov x16, x0
+	ldp x10, x11, [sp], #16
+	ldp x8, x9, [sp], #16
+	ldp x6, x7, [sp], #16
+	ldp x4, x5, [sp], #16
+	ldp x2, x3, [sp], #16
+	ldp x0, x1, [sp], #16
+	br x16
+	.globl vkCreateDisplayPlaneSurfaceKHR
+	.type vkCreateDisplayPlaneSurfaceKHR, %function
+vkCreateDisplayPlaneSurfaceKHR:
+	stp x0, x1, [sp, #-16]!
+	stp x2, x3, [sp, #-16]!
+	stp x4, x5, [sp, #-16]!
+	stp x6, x7, [sp, #-16]!
+	stp x8, x9, [sp, #-16]!
+	stp x10, x11, [sp, #-16]!
+	mov w0, #321
+	bl nbv_resolve
+	mov x16, x0
+	ldp x10, x11, [sp], #16
 	ldp x8, x9, [sp], #16
 	ldp x6, x7, [sp], #16
 	ldp x4, x5, [sp], #16
@@ -3067,9 +6125,11 @@ vkCreateEvent:
 	stp x4, x5, [sp, #-16]!
 	stp x6, x7, [sp, #-16]!
 	stp x8, x9, [sp, #-16]!
-	mov w0, #180
+	stp x10, x11, [sp, #-16]!
+	mov w0, #322
 	bl nbv_resolve
 	mov x16, x0
+	ldp x10, x11, [sp], #16
 	ldp x8, x9, [sp], #16
 	ldp x6, x7, [sp], #16
 	ldp x4, x5, [sp], #16
@@ -3084,9 +6144,11 @@ vkCreateFence:
 	stp x4, x5, [sp, #-16]!
 	stp x6, x7, [sp, #-16]!
 	stp x8, x9, [sp, #-16]!
-	mov w0, #181
+	stp x10, x11, [sp, #-16]!
+	mov w0, #323
 	bl nbv_resolve
 	mov x16, x0
+	ldp x10, x11, [sp], #16
 	ldp x8, x9, [sp], #16
 	ldp x6, x7, [sp], #16
 	ldp x4, x5, [sp], #16
@@ -3101,9 +6163,11 @@ vkCreateFramebuffer:
 	stp x4, x5, [sp, #-16]!
 	stp x6, x7, [sp, #-16]!
 	stp x8, x9, [sp, #-16]!
-	mov w0, #182
+	stp x10, x11, [sp, #-16]!
+	mov w0, #324
 	bl nbv_resolve
 	mov x16, x0
+	ldp x10, x11, [sp], #16
 	ldp x8, x9, [sp], #16
 	ldp x6, x7, [sp], #16
 	ldp x4, x5, [sp], #16
@@ -3118,9 +6182,30 @@ vkCreateGraphicsPipelines:
 	stp x4, x5, [sp, #-16]!
 	stp x6, x7, [sp, #-16]!
 	stp x8, x9, [sp, #-16]!
-	mov w0, #183
+	stp x10, x11, [sp, #-16]!
+	mov w0, #325
 	bl nbv_resolve
 	mov x16, x0
+	ldp x10, x11, [sp], #16
+	ldp x8, x9, [sp], #16
+	ldp x6, x7, [sp], #16
+	ldp x4, x5, [sp], #16
+	ldp x2, x3, [sp], #16
+	ldp x0, x1, [sp], #16
+	br x16
+	.globl vkCreateHeadlessSurfaceEXT
+	.type vkCreateHeadlessSurfaceEXT, %function
+vkCreateHeadlessSurfaceEXT:
+	stp x0, x1, [sp, #-16]!
+	stp x2, x3, [sp, #-16]!
+	stp x4, x5, [sp, #-16]!
+	stp x6, x7, [sp, #-16]!
+	stp x8, x9, [sp, #-16]!
+	stp x10, x11, [sp, #-16]!
+	mov w0, #326
+	bl nbv_resolve
+	mov x16, x0
+	ldp x10, x11, [sp], #16
 	ldp x8, x9, [sp], #16
 	ldp x6, x7, [sp], #16
 	ldp x4, x5, [sp], #16
@@ -3135,9 +6220,11 @@ vkCreateImage:
 	stp x4, x5, [sp, #-16]!
 	stp x6, x7, [sp, #-16]!
 	stp x8, x9, [sp, #-16]!
-	mov w0, #184
+	stp x10, x11, [sp, #-16]!
+	mov w0, #327
 	bl nbv_resolve
 	mov x16, x0
+	ldp x10, x11, [sp], #16
 	ldp x8, x9, [sp], #16
 	ldp x6, x7, [sp], #16
 	ldp x4, x5, [sp], #16
@@ -3152,9 +6239,11 @@ vkCreateImageView:
 	stp x4, x5, [sp, #-16]!
 	stp x6, x7, [sp, #-16]!
 	stp x8, x9, [sp, #-16]!
-	mov w0, #185
+	stp x10, x11, [sp, #-16]!
+	mov w0, #328
 	bl nbv_resolve
 	mov x16, x0
+	ldp x10, x11, [sp], #16
 	ldp x8, x9, [sp], #16
 	ldp x6, x7, [sp], #16
 	ldp x4, x5, [sp], #16
@@ -3169,9 +6258,30 @@ vkCreateImageWithRequirementsGOOGLE:
 	stp x4, x5, [sp, #-16]!
 	stp x6, x7, [sp, #-16]!
 	stp x8, x9, [sp, #-16]!
-	mov w0, #186
+	stp x10, x11, [sp, #-16]!
+	mov w0, #329
 	bl nbv_resolve
 	mov x16, x0
+	ldp x10, x11, [sp], #16
+	ldp x8, x9, [sp], #16
+	ldp x6, x7, [sp], #16
+	ldp x4, x5, [sp], #16
+	ldp x2, x3, [sp], #16
+	ldp x0, x1, [sp], #16
+	br x16
+	.globl vkCreateIndirectCommandsLayoutNV
+	.type vkCreateIndirectCommandsLayoutNV, %function
+vkCreateIndirectCommandsLayoutNV:
+	stp x0, x1, [sp, #-16]!
+	stp x2, x3, [sp, #-16]!
+	stp x4, x5, [sp, #-16]!
+	stp x6, x7, [sp, #-16]!
+	stp x8, x9, [sp, #-16]!
+	stp x10, x11, [sp, #-16]!
+	mov w0, #330
+	bl nbv_resolve
+	mov x16, x0
+	ldp x10, x11, [sp], #16
 	ldp x8, x9, [sp], #16
 	ldp x6, x7, [sp], #16
 	ldp x4, x5, [sp], #16
@@ -3186,9 +6296,11 @@ vkCreateInstance:
 	stp x4, x5, [sp, #-16]!
 	stp x6, x7, [sp, #-16]!
 	stp x8, x9, [sp, #-16]!
-	mov w0, #187
+	stp x10, x11, [sp, #-16]!
+	mov w0, #331
 	bl nbv_resolve
 	mov x16, x0
+	ldp x10, x11, [sp], #16
 	ldp x8, x9, [sp], #16
 	ldp x6, x7, [sp], #16
 	ldp x4, x5, [sp], #16
@@ -3203,9 +6315,11 @@ vkCreateInstanceEPNS2_4base8BumpPoolEmPK20VkInstanceCreateInfoP:
 	stp x4, x5, [sp, #-16]!
 	stp x6, x7, [sp, #-16]!
 	stp x8, x9, [sp, #-16]!
-	mov w0, #188
+	stp x10, x11, [sp, #-16]!
+	mov w0, #332
 	bl nbv_resolve
 	mov x16, x0
+	ldp x10, x11, [sp], #16
 	ldp x8, x9, [sp], #16
 	ldp x6, x7, [sp], #16
 	ldp x4, x5, [sp], #16
@@ -3220,9 +6334,49 @@ vkCreateInstanceEPNS_4base8BumpPoolEmPK20VkInstanceCreateInfoPK:
 	stp x4, x5, [sp, #-16]!
 	stp x6, x7, [sp, #-16]!
 	stp x8, x9, [sp, #-16]!
-	mov w0, #189
+	stp x10, x11, [sp, #-16]!
+	mov w0, #333
 	bl nbv_resolve
 	mov x16, x0
+	ldp x10, x11, [sp], #16
+	ldp x8, x9, [sp], #16
+	ldp x6, x7, [sp], #16
+	ldp x4, x5, [sp], #16
+	ldp x2, x3, [sp], #16
+	ldp x0, x1, [sp], #16
+	br x16
+	.globl vkCreateMicromapEXT
+	.type vkCreateMicromapEXT, %function
+vkCreateMicromapEXT:
+	stp x0, x1, [sp, #-16]!
+	stp x2, x3, [sp, #-16]!
+	stp x4, x5, [sp, #-16]!
+	stp x6, x7, [sp, #-16]!
+	stp x8, x9, [sp, #-16]!
+	stp x10, x11, [sp, #-16]!
+	mov w0, #334
+	bl nbv_resolve
+	mov x16, x0
+	ldp x10, x11, [sp], #16
+	ldp x8, x9, [sp], #16
+	ldp x6, x7, [sp], #16
+	ldp x4, x5, [sp], #16
+	ldp x2, x3, [sp], #16
+	ldp x0, x1, [sp], #16
+	br x16
+	.globl vkCreateOpticalFlowSessionNV
+	.type vkCreateOpticalFlowSessionNV, %function
+vkCreateOpticalFlowSessionNV:
+	stp x0, x1, [sp, #-16]!
+	stp x2, x3, [sp, #-16]!
+	stp x4, x5, [sp, #-16]!
+	stp x6, x7, [sp, #-16]!
+	stp x8, x9, [sp, #-16]!
+	stp x10, x11, [sp, #-16]!
+	mov w0, #335
+	bl nbv_resolve
+	mov x16, x0
+	ldp x10, x11, [sp], #16
 	ldp x8, x9, [sp], #16
 	ldp x6, x7, [sp], #16
 	ldp x4, x5, [sp], #16
@@ -3237,9 +6391,11 @@ vkCreatePipelineCache:
 	stp x4, x5, [sp, #-16]!
 	stp x6, x7, [sp, #-16]!
 	stp x8, x9, [sp, #-16]!
-	mov w0, #190
+	stp x10, x11, [sp, #-16]!
+	mov w0, #336
 	bl nbv_resolve
 	mov x16, x0
+	ldp x10, x11, [sp], #16
 	ldp x8, x9, [sp], #16
 	ldp x6, x7, [sp], #16
 	ldp x4, x5, [sp], #16
@@ -3254,9 +6410,11 @@ vkCreatePipelineLayout:
 	stp x4, x5, [sp, #-16]!
 	stp x6, x7, [sp, #-16]!
 	stp x8, x9, [sp, #-16]!
-	mov w0, #191
+	stp x10, x11, [sp, #-16]!
+	mov w0, #337
 	bl nbv_resolve
 	mov x16, x0
+	ldp x10, x11, [sp], #16
 	ldp x8, x9, [sp], #16
 	ldp x6, x7, [sp], #16
 	ldp x4, x5, [sp], #16
@@ -3271,9 +6429,11 @@ vkCreatePrivateDataSlot:
 	stp x4, x5, [sp, #-16]!
 	stp x6, x7, [sp, #-16]!
 	stp x8, x9, [sp, #-16]!
-	mov w0, #192
+	stp x10, x11, [sp, #-16]!
+	mov w0, #338
 	bl nbv_resolve
 	mov x16, x0
+	ldp x10, x11, [sp], #16
 	ldp x8, x9, [sp], #16
 	ldp x6, x7, [sp], #16
 	ldp x4, x5, [sp], #16
@@ -3288,9 +6448,11 @@ vkCreatePrivateDataSlotEXT:
 	stp x4, x5, [sp, #-16]!
 	stp x6, x7, [sp, #-16]!
 	stp x8, x9, [sp, #-16]!
-	mov w0, #193
+	stp x10, x11, [sp, #-16]!
+	mov w0, #339
 	bl nbv_resolve
 	mov x16, x0
+	ldp x10, x11, [sp], #16
 	ldp x8, x9, [sp], #16
 	ldp x6, x7, [sp], #16
 	ldp x4, x5, [sp], #16
@@ -3305,9 +6467,11 @@ vkCreateQueryPool:
 	stp x4, x5, [sp, #-16]!
 	stp x6, x7, [sp, #-16]!
 	stp x8, x9, [sp, #-16]!
-	mov w0, #194
+	stp x10, x11, [sp, #-16]!
+	mov w0, #340
 	bl nbv_resolve
 	mov x16, x0
+	ldp x10, x11, [sp], #16
 	ldp x8, x9, [sp], #16
 	ldp x6, x7, [sp], #16
 	ldp x4, x5, [sp], #16
@@ -3322,9 +6486,30 @@ vkCreateRayTracingPipelinesKHR:
 	stp x4, x5, [sp, #-16]!
 	stp x6, x7, [sp, #-16]!
 	stp x8, x9, [sp, #-16]!
-	mov w0, #195
+	stp x10, x11, [sp, #-16]!
+	mov w0, #341
 	bl nbv_resolve
 	mov x16, x0
+	ldp x10, x11, [sp], #16
+	ldp x8, x9, [sp], #16
+	ldp x6, x7, [sp], #16
+	ldp x4, x5, [sp], #16
+	ldp x2, x3, [sp], #16
+	ldp x0, x1, [sp], #16
+	br x16
+	.globl vkCreateRayTracingPipelinesNV
+	.type vkCreateRayTracingPipelinesNV, %function
+vkCreateRayTracingPipelinesNV:
+	stp x0, x1, [sp, #-16]!
+	stp x2, x3, [sp, #-16]!
+	stp x4, x5, [sp, #-16]!
+	stp x6, x7, [sp, #-16]!
+	stp x8, x9, [sp, #-16]!
+	stp x10, x11, [sp, #-16]!
+	mov w0, #342
+	bl nbv_resolve
+	mov x16, x0
+	ldp x10, x11, [sp], #16
 	ldp x8, x9, [sp], #16
 	ldp x6, x7, [sp], #16
 	ldp x4, x5, [sp], #16
@@ -3339,9 +6524,11 @@ vkCreateRenderPass:
 	stp x4, x5, [sp, #-16]!
 	stp x6, x7, [sp, #-16]!
 	stp x8, x9, [sp, #-16]!
-	mov w0, #196
+	stp x10, x11, [sp, #-16]!
+	mov w0, #343
 	bl nbv_resolve
 	mov x16, x0
+	ldp x10, x11, [sp], #16
 	ldp x8, x9, [sp], #16
 	ldp x6, x7, [sp], #16
 	ldp x4, x5, [sp], #16
@@ -3356,9 +6543,11 @@ vkCreateRenderPass2:
 	stp x4, x5, [sp, #-16]!
 	stp x6, x7, [sp, #-16]!
 	stp x8, x9, [sp, #-16]!
-	mov w0, #197
+	stp x10, x11, [sp, #-16]!
+	mov w0, #344
 	bl nbv_resolve
 	mov x16, x0
+	ldp x10, x11, [sp], #16
 	ldp x8, x9, [sp], #16
 	ldp x6, x7, [sp], #16
 	ldp x4, x5, [sp], #16
@@ -3373,9 +6562,11 @@ vkCreateRenderPass2KHR:
 	stp x4, x5, [sp, #-16]!
 	stp x6, x7, [sp, #-16]!
 	stp x8, x9, [sp, #-16]!
-	mov w0, #198
+	stp x10, x11, [sp, #-16]!
+	mov w0, #345
 	bl nbv_resolve
 	mov x16, x0
+	ldp x10, x11, [sp], #16
 	ldp x8, x9, [sp], #16
 	ldp x6, x7, [sp], #16
 	ldp x4, x5, [sp], #16
@@ -3390,9 +6581,11 @@ vkCreateSampler:
 	stp x4, x5, [sp, #-16]!
 	stp x6, x7, [sp, #-16]!
 	stp x8, x9, [sp, #-16]!
-	mov w0, #199
+	stp x10, x11, [sp, #-16]!
+	mov w0, #346
 	bl nbv_resolve
 	mov x16, x0
+	ldp x10, x11, [sp], #16
 	ldp x8, x9, [sp], #16
 	ldp x6, x7, [sp], #16
 	ldp x4, x5, [sp], #16
@@ -3407,9 +6600,11 @@ vkCreateSamplerYcbcrConversion:
 	stp x4, x5, [sp, #-16]!
 	stp x6, x7, [sp, #-16]!
 	stp x8, x9, [sp, #-16]!
-	mov w0, #200
+	stp x10, x11, [sp, #-16]!
+	mov w0, #347
 	bl nbv_resolve
 	mov x16, x0
+	ldp x10, x11, [sp], #16
 	ldp x8, x9, [sp], #16
 	ldp x6, x7, [sp], #16
 	ldp x4, x5, [sp], #16
@@ -3424,9 +6619,11 @@ vkCreateSamplerYcbcrConversionKHR:
 	stp x4, x5, [sp, #-16]!
 	stp x6, x7, [sp, #-16]!
 	stp x8, x9, [sp, #-16]!
-	mov w0, #201
+	stp x10, x11, [sp, #-16]!
+	mov w0, #348
 	bl nbv_resolve
 	mov x16, x0
+	ldp x10, x11, [sp], #16
 	ldp x8, x9, [sp], #16
 	ldp x6, x7, [sp], #16
 	ldp x4, x5, [sp], #16
@@ -3441,9 +6638,11 @@ vkCreateSemaphore:
 	stp x4, x5, [sp, #-16]!
 	stp x6, x7, [sp, #-16]!
 	stp x8, x9, [sp, #-16]!
-	mov w0, #202
+	stp x10, x11, [sp, #-16]!
+	mov w0, #349
 	bl nbv_resolve
 	mov x16, x0
+	ldp x10, x11, [sp], #16
 	ldp x8, x9, [sp], #16
 	ldp x6, x7, [sp], #16
 	ldp x4, x5, [sp], #16
@@ -3458,9 +6657,49 @@ vkCreateShaderModule:
 	stp x4, x5, [sp, #-16]!
 	stp x6, x7, [sp, #-16]!
 	stp x8, x9, [sp, #-16]!
-	mov w0, #203
+	stp x10, x11, [sp, #-16]!
+	mov w0, #350
 	bl nbv_resolve
 	mov x16, x0
+	ldp x10, x11, [sp], #16
+	ldp x8, x9, [sp], #16
+	ldp x6, x7, [sp], #16
+	ldp x4, x5, [sp], #16
+	ldp x2, x3, [sp], #16
+	ldp x0, x1, [sp], #16
+	br x16
+	.globl vkCreateShadersEXT
+	.type vkCreateShadersEXT, %function
+vkCreateShadersEXT:
+	stp x0, x1, [sp, #-16]!
+	stp x2, x3, [sp, #-16]!
+	stp x4, x5, [sp, #-16]!
+	stp x6, x7, [sp, #-16]!
+	stp x8, x9, [sp, #-16]!
+	stp x10, x11, [sp, #-16]!
+	mov w0, #351
+	bl nbv_resolve
+	mov x16, x0
+	ldp x10, x11, [sp], #16
+	ldp x8, x9, [sp], #16
+	ldp x6, x7, [sp], #16
+	ldp x4, x5, [sp], #16
+	ldp x2, x3, [sp], #16
+	ldp x0, x1, [sp], #16
+	br x16
+	.globl vkCreateSharedSwapchainsKHR
+	.type vkCreateSharedSwapchainsKHR, %function
+vkCreateSharedSwapchainsKHR:
+	stp x0, x1, [sp, #-16]!
+	stp x2, x3, [sp, #-16]!
+	stp x4, x5, [sp, #-16]!
+	stp x6, x7, [sp, #-16]!
+	stp x8, x9, [sp, #-16]!
+	stp x10, x11, [sp, #-16]!
+	mov w0, #352
+	bl nbv_resolve
+	mov x16, x0
+	ldp x10, x11, [sp], #16
 	ldp x8, x9, [sp], #16
 	ldp x6, x7, [sp], #16
 	ldp x4, x5, [sp], #16
@@ -3475,9 +6714,106 @@ vkCreateSwapchainKHR:
 	stp x4, x5, [sp, #-16]!
 	stp x6, x7, [sp, #-16]!
 	stp x8, x9, [sp, #-16]!
-	mov w0, #204
+	stp x10, x11, [sp, #-16]!
+	mov w0, #353
 	bl nbv_resolve
 	mov x16, x0
+	ldp x10, x11, [sp], #16
+	ldp x8, x9, [sp], #16
+	ldp x6, x7, [sp], #16
+	ldp x4, x5, [sp], #16
+	ldp x2, x3, [sp], #16
+	ldp x0, x1, [sp], #16
+	br x16
+	.globl vkCreateValidationCacheEXT
+	.type vkCreateValidationCacheEXT, %function
+vkCreateValidationCacheEXT:
+	stp x0, x1, [sp, #-16]!
+	stp x2, x3, [sp, #-16]!
+	stp x4, x5, [sp, #-16]!
+	stp x6, x7, [sp, #-16]!
+	stp x8, x9, [sp, #-16]!
+	stp x10, x11, [sp, #-16]!
+	mov w0, #354
+	bl nbv_resolve
+	mov x16, x0
+	ldp x10, x11, [sp], #16
+	ldp x8, x9, [sp], #16
+	ldp x6, x7, [sp], #16
+	ldp x4, x5, [sp], #16
+	ldp x2, x3, [sp], #16
+	ldp x0, x1, [sp], #16
+	br x16
+	.globl vkCreateVideoSessionKHR
+	.type vkCreateVideoSessionKHR, %function
+vkCreateVideoSessionKHR:
+	stp x0, x1, [sp, #-16]!
+	stp x2, x3, [sp, #-16]!
+	stp x4, x5, [sp, #-16]!
+	stp x6, x7, [sp, #-16]!
+	stp x8, x9, [sp, #-16]!
+	stp x10, x11, [sp, #-16]!
+	mov w0, #355
+	bl nbv_resolve
+	mov x16, x0
+	ldp x10, x11, [sp], #16
+	ldp x8, x9, [sp], #16
+	ldp x6, x7, [sp], #16
+	ldp x4, x5, [sp], #16
+	ldp x2, x3, [sp], #16
+	ldp x0, x1, [sp], #16
+	br x16
+	.globl vkCreateVideoSessionParametersKHR
+	.type vkCreateVideoSessionParametersKHR, %function
+vkCreateVideoSessionParametersKHR:
+	stp x0, x1, [sp, #-16]!
+	stp x2, x3, [sp, #-16]!
+	stp x4, x5, [sp, #-16]!
+	stp x6, x7, [sp, #-16]!
+	stp x8, x9, [sp, #-16]!
+	stp x10, x11, [sp, #-16]!
+	mov w0, #356
+	bl nbv_resolve
+	mov x16, x0
+	ldp x10, x11, [sp], #16
+	ldp x8, x9, [sp], #16
+	ldp x6, x7, [sp], #16
+	ldp x4, x5, [sp], #16
+	ldp x2, x3, [sp], #16
+	ldp x0, x1, [sp], #16
+	br x16
+	.globl vkDebugMarkerSetObjectNameEXT
+	.type vkDebugMarkerSetObjectNameEXT, %function
+vkDebugMarkerSetObjectNameEXT:
+	stp x0, x1, [sp, #-16]!
+	stp x2, x3, [sp, #-16]!
+	stp x4, x5, [sp, #-16]!
+	stp x6, x7, [sp, #-16]!
+	stp x8, x9, [sp, #-16]!
+	stp x10, x11, [sp, #-16]!
+	mov w0, #357
+	bl nbv_resolve
+	mov x16, x0
+	ldp x10, x11, [sp], #16
+	ldp x8, x9, [sp], #16
+	ldp x6, x7, [sp], #16
+	ldp x4, x5, [sp], #16
+	ldp x2, x3, [sp], #16
+	ldp x0, x1, [sp], #16
+	br x16
+	.globl vkDebugMarkerSetObjectTagEXT
+	.type vkDebugMarkerSetObjectTagEXT, %function
+vkDebugMarkerSetObjectTagEXT:
+	stp x0, x1, [sp, #-16]!
+	stp x2, x3, [sp, #-16]!
+	stp x4, x5, [sp, #-16]!
+	stp x6, x7, [sp, #-16]!
+	stp x8, x9, [sp, #-16]!
+	stp x10, x11, [sp, #-16]!
+	mov w0, #358
+	bl nbv_resolve
+	mov x16, x0
+	ldp x10, x11, [sp], #16
 	ldp x8, x9, [sp], #16
 	ldp x6, x7, [sp], #16
 	ldp x4, x5, [sp], #16
@@ -3492,9 +6828,68 @@ vkDebugReportMessageEXT:
 	stp x4, x5, [sp, #-16]!
 	stp x6, x7, [sp, #-16]!
 	stp x8, x9, [sp, #-16]!
-	mov w0, #205
+	stp x10, x11, [sp, #-16]!
+	mov w0, #359
 	bl nbv_resolve
 	mov x16, x0
+	ldp x10, x11, [sp], #16
+	ldp x8, x9, [sp], #16
+	ldp x6, x7, [sp], #16
+	ldp x4, x5, [sp], #16
+	ldp x2, x3, [sp], #16
+	ldp x0, x1, [sp], #16
+	br x16
+	.globl vkDeferredOperationJoinKHR
+	.type vkDeferredOperationJoinKHR, %function
+vkDeferredOperationJoinKHR:
+	stp x0, x1, [sp, #-16]!
+	stp x2, x3, [sp, #-16]!
+	stp x4, x5, [sp, #-16]!
+	stp x6, x7, [sp, #-16]!
+	stp x8, x9, [sp, #-16]!
+	stp x10, x11, [sp, #-16]!
+	mov w0, #360
+	bl nbv_resolve
+	mov x16, x0
+	ldp x10, x11, [sp], #16
+	ldp x8, x9, [sp], #16
+	ldp x6, x7, [sp], #16
+	ldp x4, x5, [sp], #16
+	ldp x2, x3, [sp], #16
+	ldp x0, x1, [sp], #16
+	br x16
+	.globl vkDestroyAccelerationStructureKHR
+	.type vkDestroyAccelerationStructureKHR, %function
+vkDestroyAccelerationStructureKHR:
+	stp x0, x1, [sp, #-16]!
+	stp x2, x3, [sp, #-16]!
+	stp x4, x5, [sp, #-16]!
+	stp x6, x7, [sp, #-16]!
+	stp x8, x9, [sp, #-16]!
+	stp x10, x11, [sp, #-16]!
+	mov w0, #361
+	bl nbv_resolve
+	mov x16, x0
+	ldp x10, x11, [sp], #16
+	ldp x8, x9, [sp], #16
+	ldp x6, x7, [sp], #16
+	ldp x4, x5, [sp], #16
+	ldp x2, x3, [sp], #16
+	ldp x0, x1, [sp], #16
+	br x16
+	.globl vkDestroyAccelerationStructureNV
+	.type vkDestroyAccelerationStructureNV, %function
+vkDestroyAccelerationStructureNV:
+	stp x0, x1, [sp, #-16]!
+	stp x2, x3, [sp, #-16]!
+	stp x4, x5, [sp, #-16]!
+	stp x6, x7, [sp, #-16]!
+	stp x8, x9, [sp, #-16]!
+	stp x10, x11, [sp, #-16]!
+	mov w0, #362
+	bl nbv_resolve
+	mov x16, x0
+	ldp x10, x11, [sp], #16
 	ldp x8, x9, [sp], #16
 	ldp x6, x7, [sp], #16
 	ldp x4, x5, [sp], #16
@@ -3509,9 +6904,11 @@ vkDestroyBuffer:
 	stp x4, x5, [sp, #-16]!
 	stp x6, x7, [sp, #-16]!
 	stp x8, x9, [sp, #-16]!
-	mov w0, #206
+	stp x10, x11, [sp, #-16]!
+	mov w0, #363
 	bl nbv_resolve
 	mov x16, x0
+	ldp x10, x11, [sp], #16
 	ldp x8, x9, [sp], #16
 	ldp x6, x7, [sp], #16
 	ldp x4, x5, [sp], #16
@@ -3526,9 +6923,11 @@ vkDestroyBufferView:
 	stp x4, x5, [sp, #-16]!
 	stp x6, x7, [sp, #-16]!
 	stp x8, x9, [sp, #-16]!
-	mov w0, #207
+	stp x10, x11, [sp, #-16]!
+	mov w0, #364
 	bl nbv_resolve
 	mov x16, x0
+	ldp x10, x11, [sp], #16
 	ldp x8, x9, [sp], #16
 	ldp x6, x7, [sp], #16
 	ldp x4, x5, [sp], #16
@@ -3543,9 +6942,87 @@ vkDestroyCommandPool:
 	stp x4, x5, [sp, #-16]!
 	stp x6, x7, [sp, #-16]!
 	stp x8, x9, [sp, #-16]!
-	mov w0, #208
+	stp x10, x11, [sp, #-16]!
+	mov w0, #365
 	bl nbv_resolve
 	mov x16, x0
+	ldp x10, x11, [sp], #16
+	ldp x8, x9, [sp], #16
+	ldp x6, x7, [sp], #16
+	ldp x4, x5, [sp], #16
+	ldp x2, x3, [sp], #16
+	ldp x0, x1, [sp], #16
+	br x16
+	.globl vkDestroyCuFunctionNVX
+	.type vkDestroyCuFunctionNVX, %function
+vkDestroyCuFunctionNVX:
+	stp x0, x1, [sp, #-16]!
+	stp x2, x3, [sp, #-16]!
+	stp x4, x5, [sp, #-16]!
+	stp x6, x7, [sp, #-16]!
+	stp x8, x9, [sp, #-16]!
+	stp x10, x11, [sp, #-16]!
+	mov w0, #366
+	bl nbv_resolve
+	mov x16, x0
+	ldp x10, x11, [sp], #16
+	ldp x8, x9, [sp], #16
+	ldp x6, x7, [sp], #16
+	ldp x4, x5, [sp], #16
+	ldp x2, x3, [sp], #16
+	ldp x0, x1, [sp], #16
+	br x16
+	.globl vkDestroyCuModuleNVX
+	.type vkDestroyCuModuleNVX, %function
+vkDestroyCuModuleNVX:
+	stp x0, x1, [sp, #-16]!
+	stp x2, x3, [sp, #-16]!
+	stp x4, x5, [sp, #-16]!
+	stp x6, x7, [sp, #-16]!
+	stp x8, x9, [sp, #-16]!
+	stp x10, x11, [sp, #-16]!
+	mov w0, #367
+	bl nbv_resolve
+	mov x16, x0
+	ldp x10, x11, [sp], #16
+	ldp x8, x9, [sp], #16
+	ldp x6, x7, [sp], #16
+	ldp x4, x5, [sp], #16
+	ldp x2, x3, [sp], #16
+	ldp x0, x1, [sp], #16
+	br x16
+	.globl vkDestroyCudaFunctionNV
+	.type vkDestroyCudaFunctionNV, %function
+vkDestroyCudaFunctionNV:
+	stp x0, x1, [sp, #-16]!
+	stp x2, x3, [sp, #-16]!
+	stp x4, x5, [sp, #-16]!
+	stp x6, x7, [sp, #-16]!
+	stp x8, x9, [sp, #-16]!
+	stp x10, x11, [sp, #-16]!
+	mov w0, #368
+	bl nbv_resolve
+	mov x16, x0
+	ldp x10, x11, [sp], #16
+	ldp x8, x9, [sp], #16
+	ldp x6, x7, [sp], #16
+	ldp x4, x5, [sp], #16
+	ldp x2, x3, [sp], #16
+	ldp x0, x1, [sp], #16
+	br x16
+	.globl vkDestroyCudaModuleNV
+	.type vkDestroyCudaModuleNV, %function
+vkDestroyCudaModuleNV:
+	stp x0, x1, [sp, #-16]!
+	stp x2, x3, [sp, #-16]!
+	stp x4, x5, [sp, #-16]!
+	stp x6, x7, [sp, #-16]!
+	stp x8, x9, [sp, #-16]!
+	stp x10, x11, [sp, #-16]!
+	mov w0, #369
+	bl nbv_resolve
+	mov x16, x0
+	ldp x10, x11, [sp], #16
 	ldp x8, x9, [sp], #16
 	ldp x6, x7, [sp], #16
 	ldp x4, x5, [sp], #16
@@ -3560,9 +7037,11 @@ vkDestroyDebugReportCallbackEXT:
 	stp x4, x5, [sp, #-16]!
 	stp x6, x7, [sp, #-16]!
 	stp x8, x9, [sp, #-16]!
-	mov w0, #209
+	stp x10, x11, [sp, #-16]!
+	mov w0, #370
 	bl nbv_resolve
 	mov x16, x0
+	ldp x10, x11, [sp], #16
 	ldp x8, x9, [sp], #16
 	ldp x6, x7, [sp], #16
 	ldp x4, x5, [sp], #16
@@ -3577,9 +7056,30 @@ vkDestroyDebugUtilsMessengerEXT:
 	stp x4, x5, [sp, #-16]!
 	stp x6, x7, [sp, #-16]!
 	stp x8, x9, [sp, #-16]!
-	mov w0, #210
+	stp x10, x11, [sp, #-16]!
+	mov w0, #371
 	bl nbv_resolve
 	mov x16, x0
+	ldp x10, x11, [sp], #16
+	ldp x8, x9, [sp], #16
+	ldp x6, x7, [sp], #16
+	ldp x4, x5, [sp], #16
+	ldp x2, x3, [sp], #16
+	ldp x0, x1, [sp], #16
+	br x16
+	.globl vkDestroyDeferredOperationKHR
+	.type vkDestroyDeferredOperationKHR, %function
+vkDestroyDeferredOperationKHR:
+	stp x0, x1, [sp, #-16]!
+	stp x2, x3, [sp, #-16]!
+	stp x4, x5, [sp, #-16]!
+	stp x6, x7, [sp, #-16]!
+	stp x8, x9, [sp, #-16]!
+	stp x10, x11, [sp, #-16]!
+	mov w0, #372
+	bl nbv_resolve
+	mov x16, x0
+	ldp x10, x11, [sp], #16
 	ldp x8, x9, [sp], #16
 	ldp x6, x7, [sp], #16
 	ldp x4, x5, [sp], #16
@@ -3594,9 +7094,11 @@ vkDestroyDescriptorPool:
 	stp x4, x5, [sp, #-16]!
 	stp x6, x7, [sp, #-16]!
 	stp x8, x9, [sp, #-16]!
-	mov w0, #211
+	stp x10, x11, [sp, #-16]!
+	mov w0, #373
 	bl nbv_resolve
 	mov x16, x0
+	ldp x10, x11, [sp], #16
 	ldp x8, x9, [sp], #16
 	ldp x6, x7, [sp], #16
 	ldp x4, x5, [sp], #16
@@ -3611,9 +7113,11 @@ vkDestroyDescriptorSetLayout:
 	stp x4, x5, [sp, #-16]!
 	stp x6, x7, [sp, #-16]!
 	stp x8, x9, [sp, #-16]!
-	mov w0, #212
+	stp x10, x11, [sp, #-16]!
+	mov w0, #374
 	bl nbv_resolve
 	mov x16, x0
+	ldp x10, x11, [sp], #16
 	ldp x8, x9, [sp], #16
 	ldp x6, x7, [sp], #16
 	ldp x4, x5, [sp], #16
@@ -3628,9 +7132,11 @@ vkDestroyDescriptorUpdateTemplate:
 	stp x4, x5, [sp, #-16]!
 	stp x6, x7, [sp, #-16]!
 	stp x8, x9, [sp, #-16]!
-	mov w0, #213
+	stp x10, x11, [sp, #-16]!
+	mov w0, #375
 	bl nbv_resolve
 	mov x16, x0
+	ldp x10, x11, [sp], #16
 	ldp x8, x9, [sp], #16
 	ldp x6, x7, [sp], #16
 	ldp x4, x5, [sp], #16
@@ -3645,9 +7151,11 @@ vkDestroyDescriptorUpdateTemplateKHR:
 	stp x4, x5, [sp, #-16]!
 	stp x6, x7, [sp, #-16]!
 	stp x8, x9, [sp, #-16]!
-	mov w0, #214
+	stp x10, x11, [sp, #-16]!
+	mov w0, #376
 	bl nbv_resolve
 	mov x16, x0
+	ldp x10, x11, [sp], #16
 	ldp x8, x9, [sp], #16
 	ldp x6, x7, [sp], #16
 	ldp x4, x5, [sp], #16
@@ -3662,9 +7170,11 @@ vkDestroyDevice:
 	stp x4, x5, [sp, #-16]!
 	stp x6, x7, [sp, #-16]!
 	stp x8, x9, [sp, #-16]!
-	mov w0, #215
+	stp x10, x11, [sp, #-16]!
+	mov w0, #377
 	bl nbv_resolve
 	mov x16, x0
+	ldp x10, x11, [sp], #16
 	ldp x8, x9, [sp], #16
 	ldp x6, x7, [sp], #16
 	ldp x4, x5, [sp], #16
@@ -3679,9 +7189,11 @@ vkDestroyEvent:
 	stp x4, x5, [sp, #-16]!
 	stp x6, x7, [sp, #-16]!
 	stp x8, x9, [sp, #-16]!
-	mov w0, #216
+	stp x10, x11, [sp, #-16]!
+	mov w0, #378
 	bl nbv_resolve
 	mov x16, x0
+	ldp x10, x11, [sp], #16
 	ldp x8, x9, [sp], #16
 	ldp x6, x7, [sp], #16
 	ldp x4, x5, [sp], #16
@@ -3696,9 +7208,11 @@ vkDestroyFence:
 	stp x4, x5, [sp, #-16]!
 	stp x6, x7, [sp, #-16]!
 	stp x8, x9, [sp, #-16]!
-	mov w0, #217
+	stp x10, x11, [sp, #-16]!
+	mov w0, #379
 	bl nbv_resolve
 	mov x16, x0
+	ldp x10, x11, [sp], #16
 	ldp x8, x9, [sp], #16
 	ldp x6, x7, [sp], #16
 	ldp x4, x5, [sp], #16
@@ -3713,9 +7227,11 @@ vkDestroyFramebuffer:
 	stp x4, x5, [sp, #-16]!
 	stp x6, x7, [sp, #-16]!
 	stp x8, x9, [sp, #-16]!
-	mov w0, #218
+	stp x10, x11, [sp, #-16]!
+	mov w0, #380
 	bl nbv_resolve
 	mov x16, x0
+	ldp x10, x11, [sp], #16
 	ldp x8, x9, [sp], #16
 	ldp x6, x7, [sp], #16
 	ldp x4, x5, [sp], #16
@@ -3730,9 +7246,11 @@ vkDestroyImage:
 	stp x4, x5, [sp, #-16]!
 	stp x6, x7, [sp, #-16]!
 	stp x8, x9, [sp, #-16]!
-	mov w0, #219
+	stp x10, x11, [sp, #-16]!
+	mov w0, #381
 	bl nbv_resolve
 	mov x16, x0
+	ldp x10, x11, [sp], #16
 	ldp x8, x9, [sp], #16
 	ldp x6, x7, [sp], #16
 	ldp x4, x5, [sp], #16
@@ -3747,9 +7265,30 @@ vkDestroyImageView:
 	stp x4, x5, [sp, #-16]!
 	stp x6, x7, [sp, #-16]!
 	stp x8, x9, [sp, #-16]!
-	mov w0, #220
+	stp x10, x11, [sp, #-16]!
+	mov w0, #382
 	bl nbv_resolve
 	mov x16, x0
+	ldp x10, x11, [sp], #16
+	ldp x8, x9, [sp], #16
+	ldp x6, x7, [sp], #16
+	ldp x4, x5, [sp], #16
+	ldp x2, x3, [sp], #16
+	ldp x0, x1, [sp], #16
+	br x16
+	.globl vkDestroyIndirectCommandsLayoutNV
+	.type vkDestroyIndirectCommandsLayoutNV, %function
+vkDestroyIndirectCommandsLayoutNV:
+	stp x0, x1, [sp, #-16]!
+	stp x2, x3, [sp, #-16]!
+	stp x4, x5, [sp, #-16]!
+	stp x6, x7, [sp, #-16]!
+	stp x8, x9, [sp, #-16]!
+	stp x10, x11, [sp, #-16]!
+	mov w0, #383
+	bl nbv_resolve
+	mov x16, x0
+	ldp x10, x11, [sp], #16
 	ldp x8, x9, [sp], #16
 	ldp x6, x7, [sp], #16
 	ldp x4, x5, [sp], #16
@@ -3764,9 +7303,49 @@ vkDestroyInstance:
 	stp x4, x5, [sp, #-16]!
 	stp x6, x7, [sp, #-16]!
 	stp x8, x9, [sp, #-16]!
-	mov w0, #221
+	stp x10, x11, [sp, #-16]!
+	mov w0, #384
 	bl nbv_resolve
 	mov x16, x0
+	ldp x10, x11, [sp], #16
+	ldp x8, x9, [sp], #16
+	ldp x6, x7, [sp], #16
+	ldp x4, x5, [sp], #16
+	ldp x2, x3, [sp], #16
+	ldp x0, x1, [sp], #16
+	br x16
+	.globl vkDestroyMicromapEXT
+	.type vkDestroyMicromapEXT, %function
+vkDestroyMicromapEXT:
+	stp x0, x1, [sp, #-16]!
+	stp x2, x3, [sp, #-16]!
+	stp x4, x5, [sp, #-16]!
+	stp x6, x7, [sp, #-16]!
+	stp x8, x9, [sp, #-16]!
+	stp x10, x11, [sp, #-16]!
+	mov w0, #385
+	bl nbv_resolve
+	mov x16, x0
+	ldp x10, x11, [sp], #16
+	ldp x8, x9, [sp], #16
+	ldp x6, x7, [sp], #16
+	ldp x4, x5, [sp], #16
+	ldp x2, x3, [sp], #16
+	ldp x0, x1, [sp], #16
+	br x16
+	.globl vkDestroyOpticalFlowSessionNV
+	.type vkDestroyOpticalFlowSessionNV, %function
+vkDestroyOpticalFlowSessionNV:
+	stp x0, x1, [sp, #-16]!
+	stp x2, x3, [sp, #-16]!
+	stp x4, x5, [sp, #-16]!
+	stp x6, x7, [sp, #-16]!
+	stp x8, x9, [sp, #-16]!
+	stp x10, x11, [sp, #-16]!
+	mov w0, #386
+	bl nbv_resolve
+	mov x16, x0
+	ldp x10, x11, [sp], #16
 	ldp x8, x9, [sp], #16
 	ldp x6, x7, [sp], #16
 	ldp x4, x5, [sp], #16
@@ -3781,9 +7360,11 @@ vkDestroyPipeline:
 	stp x4, x5, [sp, #-16]!
 	stp x6, x7, [sp, #-16]!
 	stp x8, x9, [sp, #-16]!
-	mov w0, #222
+	stp x10, x11, [sp, #-16]!
+	mov w0, #387
 	bl nbv_resolve
 	mov x16, x0
+	ldp x10, x11, [sp], #16
 	ldp x8, x9, [sp], #16
 	ldp x6, x7, [sp], #16
 	ldp x4, x5, [sp], #16
@@ -3798,9 +7379,11 @@ vkDestroyPipelineCache:
 	stp x4, x5, [sp, #-16]!
 	stp x6, x7, [sp, #-16]!
 	stp x8, x9, [sp, #-16]!
-	mov w0, #223
+	stp x10, x11, [sp, #-16]!
+	mov w0, #388
 	bl nbv_resolve
 	mov x16, x0
+	ldp x10, x11, [sp], #16
 	ldp x8, x9, [sp], #16
 	ldp x6, x7, [sp], #16
 	ldp x4, x5, [sp], #16
@@ -3815,9 +7398,11 @@ vkDestroyPipelineLayout:
 	stp x4, x5, [sp, #-16]!
 	stp x6, x7, [sp, #-16]!
 	stp x8, x9, [sp, #-16]!
-	mov w0, #224
+	stp x10, x11, [sp, #-16]!
+	mov w0, #389
 	bl nbv_resolve
 	mov x16, x0
+	ldp x10, x11, [sp], #16
 	ldp x8, x9, [sp], #16
 	ldp x6, x7, [sp], #16
 	ldp x4, x5, [sp], #16
@@ -3832,9 +7417,11 @@ vkDestroyPrivateDataSlot:
 	stp x4, x5, [sp, #-16]!
 	stp x6, x7, [sp, #-16]!
 	stp x8, x9, [sp, #-16]!
-	mov w0, #225
+	stp x10, x11, [sp, #-16]!
+	mov w0, #390
 	bl nbv_resolve
 	mov x16, x0
+	ldp x10, x11, [sp], #16
 	ldp x8, x9, [sp], #16
 	ldp x6, x7, [sp], #16
 	ldp x4, x5, [sp], #16
@@ -3849,9 +7436,11 @@ vkDestroyPrivateDataSlotEXT:
 	stp x4, x5, [sp, #-16]!
 	stp x6, x7, [sp, #-16]!
 	stp x8, x9, [sp, #-16]!
-	mov w0, #226
+	stp x10, x11, [sp, #-16]!
+	mov w0, #391
 	bl nbv_resolve
 	mov x16, x0
+	ldp x10, x11, [sp], #16
 	ldp x8, x9, [sp], #16
 	ldp x6, x7, [sp], #16
 	ldp x4, x5, [sp], #16
@@ -3866,9 +7455,11 @@ vkDestroyQueryPool:
 	stp x4, x5, [sp, #-16]!
 	stp x6, x7, [sp, #-16]!
 	stp x8, x9, [sp, #-16]!
-	mov w0, #227
+	stp x10, x11, [sp, #-16]!
+	mov w0, #392
 	bl nbv_resolve
 	mov x16, x0
+	ldp x10, x11, [sp], #16
 	ldp x8, x9, [sp], #16
 	ldp x6, x7, [sp], #16
 	ldp x4, x5, [sp], #16
@@ -3883,9 +7474,11 @@ vkDestroyRenderPass:
 	stp x4, x5, [sp, #-16]!
 	stp x6, x7, [sp, #-16]!
 	stp x8, x9, [sp, #-16]!
-	mov w0, #228
+	stp x10, x11, [sp, #-16]!
+	mov w0, #393
 	bl nbv_resolve
 	mov x16, x0
+	ldp x10, x11, [sp], #16
 	ldp x8, x9, [sp], #16
 	ldp x6, x7, [sp], #16
 	ldp x4, x5, [sp], #16
@@ -3900,9 +7493,11 @@ vkDestroySampler:
 	stp x4, x5, [sp, #-16]!
 	stp x6, x7, [sp, #-16]!
 	stp x8, x9, [sp, #-16]!
-	mov w0, #229
+	stp x10, x11, [sp, #-16]!
+	mov w0, #394
 	bl nbv_resolve
 	mov x16, x0
+	ldp x10, x11, [sp], #16
 	ldp x8, x9, [sp], #16
 	ldp x6, x7, [sp], #16
 	ldp x4, x5, [sp], #16
@@ -3917,9 +7512,11 @@ vkDestroySamplerYcbcrConversion:
 	stp x4, x5, [sp, #-16]!
 	stp x6, x7, [sp, #-16]!
 	stp x8, x9, [sp, #-16]!
-	mov w0, #230
+	stp x10, x11, [sp, #-16]!
+	mov w0, #395
 	bl nbv_resolve
 	mov x16, x0
+	ldp x10, x11, [sp], #16
 	ldp x8, x9, [sp], #16
 	ldp x6, x7, [sp], #16
 	ldp x4, x5, [sp], #16
@@ -3934,9 +7531,11 @@ vkDestroySamplerYcbcrConversionKHR:
 	stp x4, x5, [sp, #-16]!
 	stp x6, x7, [sp, #-16]!
 	stp x8, x9, [sp, #-16]!
-	mov w0, #231
+	stp x10, x11, [sp, #-16]!
+	mov w0, #396
 	bl nbv_resolve
 	mov x16, x0
+	ldp x10, x11, [sp], #16
 	ldp x8, x9, [sp], #16
 	ldp x6, x7, [sp], #16
 	ldp x4, x5, [sp], #16
@@ -3951,9 +7550,30 @@ vkDestroySemaphore:
 	stp x4, x5, [sp, #-16]!
 	stp x6, x7, [sp, #-16]!
 	stp x8, x9, [sp, #-16]!
-	mov w0, #232
+	stp x10, x11, [sp, #-16]!
+	mov w0, #397
 	bl nbv_resolve
 	mov x16, x0
+	ldp x10, x11, [sp], #16
+	ldp x8, x9, [sp], #16
+	ldp x6, x7, [sp], #16
+	ldp x4, x5, [sp], #16
+	ldp x2, x3, [sp], #16
+	ldp x0, x1, [sp], #16
+	br x16
+	.globl vkDestroyShaderEXT
+	.type vkDestroyShaderEXT, %function
+vkDestroyShaderEXT:
+	stp x0, x1, [sp, #-16]!
+	stp x2, x3, [sp, #-16]!
+	stp x4, x5, [sp, #-16]!
+	stp x6, x7, [sp, #-16]!
+	stp x8, x9, [sp, #-16]!
+	stp x10, x11, [sp, #-16]!
+	mov w0, #398
+	bl nbv_resolve
+	mov x16, x0
+	ldp x10, x11, [sp], #16
 	ldp x8, x9, [sp], #16
 	ldp x6, x7, [sp], #16
 	ldp x4, x5, [sp], #16
@@ -3968,9 +7588,11 @@ vkDestroyShaderModule:
 	stp x4, x5, [sp, #-16]!
 	stp x6, x7, [sp, #-16]!
 	stp x8, x9, [sp, #-16]!
-	mov w0, #233
+	stp x10, x11, [sp, #-16]!
+	mov w0, #399
 	bl nbv_resolve
 	mov x16, x0
+	ldp x10, x11, [sp], #16
 	ldp x8, x9, [sp], #16
 	ldp x6, x7, [sp], #16
 	ldp x4, x5, [sp], #16
@@ -3985,9 +7607,11 @@ vkDestroySurfaceKHR:
 	stp x4, x5, [sp, #-16]!
 	stp x6, x7, [sp, #-16]!
 	stp x8, x9, [sp, #-16]!
-	mov w0, #234
+	stp x10, x11, [sp, #-16]!
+	mov w0, #400
 	bl nbv_resolve
 	mov x16, x0
+	ldp x10, x11, [sp], #16
 	ldp x8, x9, [sp], #16
 	ldp x6, x7, [sp], #16
 	ldp x4, x5, [sp], #16
@@ -4002,9 +7626,68 @@ vkDestroySwapchainKHR:
 	stp x4, x5, [sp, #-16]!
 	stp x6, x7, [sp, #-16]!
 	stp x8, x9, [sp, #-16]!
-	mov w0, #235
+	stp x10, x11, [sp, #-16]!
+	mov w0, #401
 	bl nbv_resolve
 	mov x16, x0
+	ldp x10, x11, [sp], #16
+	ldp x8, x9, [sp], #16
+	ldp x6, x7, [sp], #16
+	ldp x4, x5, [sp], #16
+	ldp x2, x3, [sp], #16
+	ldp x0, x1, [sp], #16
+	br x16
+	.globl vkDestroyValidationCacheEXT
+	.type vkDestroyValidationCacheEXT, %function
+vkDestroyValidationCacheEXT:
+	stp x0, x1, [sp, #-16]!
+	stp x2, x3, [sp, #-16]!
+	stp x4, x5, [sp, #-16]!
+	stp x6, x7, [sp, #-16]!
+	stp x8, x9, [sp, #-16]!
+	stp x10, x11, [sp, #-16]!
+	mov w0, #402
+	bl nbv_resolve
+	mov x16, x0
+	ldp x10, x11, [sp], #16
+	ldp x8, x9, [sp], #16
+	ldp x6, x7, [sp], #16
+	ldp x4, x5, [sp], #16
+	ldp x2, x3, [sp], #16
+	ldp x0, x1, [sp], #16
+	br x16
+	.globl vkDestroyVideoSessionKHR
+	.type vkDestroyVideoSessionKHR, %function
+vkDestroyVideoSessionKHR:
+	stp x0, x1, [sp, #-16]!
+	stp x2, x3, [sp, #-16]!
+	stp x4, x5, [sp, #-16]!
+	stp x6, x7, [sp, #-16]!
+	stp x8, x9, [sp, #-16]!
+	stp x10, x11, [sp, #-16]!
+	mov w0, #403
+	bl nbv_resolve
+	mov x16, x0
+	ldp x10, x11, [sp], #16
+	ldp x8, x9, [sp], #16
+	ldp x6, x7, [sp], #16
+	ldp x4, x5, [sp], #16
+	ldp x2, x3, [sp], #16
+	ldp x0, x1, [sp], #16
+	br x16
+	.globl vkDestroyVideoSessionParametersKHR
+	.type vkDestroyVideoSessionParametersKHR, %function
+vkDestroyVideoSessionParametersKHR:
+	stp x0, x1, [sp, #-16]!
+	stp x2, x3, [sp, #-16]!
+	stp x4, x5, [sp, #-16]!
+	stp x6, x7, [sp, #-16]!
+	stp x8, x9, [sp, #-16]!
+	stp x10, x11, [sp, #-16]!
+	mov w0, #404
+	bl nbv_resolve
+	mov x16, x0
+	ldp x10, x11, [sp], #16
 	ldp x8, x9, [sp], #16
 	ldp x6, x7, [sp], #16
 	ldp x4, x5, [sp], #16
@@ -4019,9 +7702,11 @@ vkDevice:
 	stp x4, x5, [sp, #-16]!
 	stp x6, x7, [sp, #-16]!
 	stp x8, x9, [sp, #-16]!
-	mov w0, #236
+	stp x10, x11, [sp, #-16]!
+	mov w0, #405
 	bl nbv_resolve
 	mov x16, x0
+	ldp x10, x11, [sp], #16
 	ldp x8, x9, [sp], #16
 	ldp x6, x7, [sp], #16
 	ldp x4, x5, [sp], #16
@@ -4036,9 +7721,30 @@ vkDeviceWaitIdle:
 	stp x4, x5, [sp, #-16]!
 	stp x6, x7, [sp, #-16]!
 	stp x8, x9, [sp, #-16]!
-	mov w0, #237
+	stp x10, x11, [sp, #-16]!
+	mov w0, #406
 	bl nbv_resolve
 	mov x16, x0
+	ldp x10, x11, [sp], #16
+	ldp x8, x9, [sp], #16
+	ldp x6, x7, [sp], #16
+	ldp x4, x5, [sp], #16
+	ldp x2, x3, [sp], #16
+	ldp x0, x1, [sp], #16
+	br x16
+	.globl vkDisplayPowerControlEXT
+	.type vkDisplayPowerControlEXT, %function
+vkDisplayPowerControlEXT:
+	stp x0, x1, [sp, #-16]!
+	stp x2, x3, [sp, #-16]!
+	stp x4, x5, [sp, #-16]!
+	stp x6, x7, [sp, #-16]!
+	stp x8, x9, [sp, #-16]!
+	stp x10, x11, [sp, #-16]!
+	mov w0, #407
+	bl nbv_resolve
+	mov x16, x0
+	ldp x10, x11, [sp], #16
 	ldp x8, x9, [sp], #16
 	ldp x6, x7, [sp], #16
 	ldp x4, x5, [sp], #16
@@ -4053,9 +7759,11 @@ vkEndCommandBuffer:
 	stp x4, x5, [sp, #-16]!
 	stp x6, x7, [sp, #-16]!
 	stp x8, x9, [sp, #-16]!
-	mov w0, #238
+	stp x10, x11, [sp, #-16]!
+	mov w0, #408
 	bl nbv_resolve
 	mov x16, x0
+	ldp x10, x11, [sp], #16
 	ldp x8, x9, [sp], #16
 	ldp x6, x7, [sp], #16
 	ldp x4, x5, [sp], #16
@@ -4070,9 +7778,11 @@ vkEndCommandBufferAsyncGOOGLE:
 	stp x4, x5, [sp, #-16]!
 	stp x6, x7, [sp, #-16]!
 	stp x8, x9, [sp, #-16]!
-	mov w0, #239
+	stp x10, x11, [sp, #-16]!
+	mov w0, #409
 	bl nbv_resolve
 	mov x16, x0
+	ldp x10, x11, [sp], #16
 	ldp x8, x9, [sp], #16
 	ldp x6, x7, [sp], #16
 	ldp x4, x5, [sp], #16
@@ -4087,9 +7797,11 @@ vkEnumerateDeviceExtensionProperties:
 	stp x4, x5, [sp, #-16]!
 	stp x6, x7, [sp, #-16]!
 	stp x8, x9, [sp, #-16]!
-	mov w0, #240
+	stp x10, x11, [sp, #-16]!
+	mov w0, #410
 	bl nbv_resolve
 	mov x16, x0
+	ldp x10, x11, [sp], #16
 	ldp x8, x9, [sp], #16
 	ldp x6, x7, [sp], #16
 	ldp x4, x5, [sp], #16
@@ -4104,9 +7816,11 @@ vkEnumerateDeviceLayerProperties:
 	stp x4, x5, [sp, #-16]!
 	stp x6, x7, [sp, #-16]!
 	stp x8, x9, [sp, #-16]!
-	mov w0, #241
+	stp x10, x11, [sp, #-16]!
+	mov w0, #411
 	bl nbv_resolve
 	mov x16, x0
+	ldp x10, x11, [sp], #16
 	ldp x8, x9, [sp], #16
 	ldp x6, x7, [sp], #16
 	ldp x4, x5, [sp], #16
@@ -4121,9 +7835,11 @@ vkEnumerateInstanceExtensionProperties:
 	stp x4, x5, [sp, #-16]!
 	stp x6, x7, [sp, #-16]!
 	stp x8, x9, [sp, #-16]!
-	mov w0, #242
+	stp x10, x11, [sp, #-16]!
+	mov w0, #412
 	bl nbv_resolve
 	mov x16, x0
+	ldp x10, x11, [sp], #16
 	ldp x8, x9, [sp], #16
 	ldp x6, x7, [sp], #16
 	ldp x4, x5, [sp], #16
@@ -4138,9 +7854,11 @@ vkEnumerateInstanceLayerProperties:
 	stp x4, x5, [sp, #-16]!
 	stp x6, x7, [sp, #-16]!
 	stp x8, x9, [sp, #-16]!
-	mov w0, #243
+	stp x10, x11, [sp, #-16]!
+	mov w0, #413
 	bl nbv_resolve
 	mov x16, x0
+	ldp x10, x11, [sp], #16
 	ldp x8, x9, [sp], #16
 	ldp x6, x7, [sp], #16
 	ldp x4, x5, [sp], #16
@@ -4155,9 +7873,11 @@ vkEnumerateInstanceVersion:
 	stp x4, x5, [sp, #-16]!
 	stp x6, x7, [sp, #-16]!
 	stp x8, x9, [sp, #-16]!
-	mov w0, #244
+	stp x10, x11, [sp, #-16]!
+	mov w0, #414
 	bl nbv_resolve
 	mov x16, x0
+	ldp x10, x11, [sp], #16
 	ldp x8, x9, [sp], #16
 	ldp x6, x7, [sp], #16
 	ldp x4, x5, [sp], #16
@@ -4172,9 +7892,49 @@ vkEnumeratePhysicalDeviceGroups:
 	stp x4, x5, [sp, #-16]!
 	stp x6, x7, [sp, #-16]!
 	stp x8, x9, [sp, #-16]!
-	mov w0, #245
+	stp x10, x11, [sp, #-16]!
+	mov w0, #415
 	bl nbv_resolve
 	mov x16, x0
+	ldp x10, x11, [sp], #16
+	ldp x8, x9, [sp], #16
+	ldp x6, x7, [sp], #16
+	ldp x4, x5, [sp], #16
+	ldp x2, x3, [sp], #16
+	ldp x0, x1, [sp], #16
+	br x16
+	.globl vkEnumeratePhysicalDeviceGroupsKHR
+	.type vkEnumeratePhysicalDeviceGroupsKHR, %function
+vkEnumeratePhysicalDeviceGroupsKHR:
+	stp x0, x1, [sp, #-16]!
+	stp x2, x3, [sp, #-16]!
+	stp x4, x5, [sp, #-16]!
+	stp x6, x7, [sp, #-16]!
+	stp x8, x9, [sp, #-16]!
+	stp x10, x11, [sp, #-16]!
+	mov w0, #416
+	bl nbv_resolve
+	mov x16, x0
+	ldp x10, x11, [sp], #16
+	ldp x8, x9, [sp], #16
+	ldp x6, x7, [sp], #16
+	ldp x4, x5, [sp], #16
+	ldp x2, x3, [sp], #16
+	ldp x0, x1, [sp], #16
+	br x16
+	.globl vkEnumeratePhysicalDeviceQueueFamilyPerformanceQueryCountersKHR
+	.type vkEnumeratePhysicalDeviceQueueFamilyPerformanceQueryCountersKHR, %function
+vkEnumeratePhysicalDeviceQueueFamilyPerformanceQueryCountersKHR:
+	stp x0, x1, [sp, #-16]!
+	stp x2, x3, [sp, #-16]!
+	stp x4, x5, [sp, #-16]!
+	stp x6, x7, [sp, #-16]!
+	stp x8, x9, [sp, #-16]!
+	stp x10, x11, [sp, #-16]!
+	mov w0, #417
+	bl nbv_resolve
+	mov x16, x0
+	ldp x10, x11, [sp], #16
 	ldp x8, x9, [sp], #16
 	ldp x6, x7, [sp], #16
 	ldp x4, x5, [sp], #16
@@ -4189,9 +7949,11 @@ vkEnumeratePhysicalDevices:
 	stp x4, x5, [sp, #-16]!
 	stp x6, x7, [sp, #-16]!
 	stp x8, x9, [sp, #-16]!
-	mov w0, #246
+	stp x10, x11, [sp, #-16]!
+	mov w0, #418
 	bl nbv_resolve
 	mov x16, x0
+	ldp x10, x11, [sp], #16
 	ldp x8, x9, [sp], #16
 	ldp x6, x7, [sp], #16
 	ldp x4, x5, [sp], #16
@@ -4206,9 +7968,11 @@ vkFence:
 	stp x4, x5, [sp, #-16]!
 	stp x6, x7, [sp, #-16]!
 	stp x8, x9, [sp, #-16]!
-	mov w0, #247
+	stp x10, x11, [sp, #-16]!
+	mov w0, #419
 	bl nbv_resolve
 	mov x16, x0
+	ldp x10, x11, [sp], #16
 	ldp x8, x9, [sp], #16
 	ldp x6, x7, [sp], #16
 	ldp x4, x5, [sp], #16
@@ -4223,9 +7987,11 @@ vkFlushMappedMemoryRanges:
 	stp x4, x5, [sp, #-16]!
 	stp x6, x7, [sp, #-16]!
 	stp x8, x9, [sp, #-16]!
-	mov w0, #248
+	stp x10, x11, [sp, #-16]!
+	mov w0, #420
 	bl nbv_resolve
 	mov x16, x0
+	ldp x10, x11, [sp], #16
 	ldp x8, x9, [sp], #16
 	ldp x6, x7, [sp], #16
 	ldp x4, x5, [sp], #16
@@ -4240,9 +8006,11 @@ vkFramebuffer:
 	stp x4, x5, [sp, #-16]!
 	stp x6, x7, [sp, #-16]!
 	stp x8, x9, [sp, #-16]!
-	mov w0, #249
+	stp x10, x11, [sp, #-16]!
+	mov w0, #421
 	bl nbv_resolve
 	mov x16, x0
+	ldp x10, x11, [sp], #16
 	ldp x8, x9, [sp], #16
 	ldp x6, x7, [sp], #16
 	ldp x4, x5, [sp], #16
@@ -4257,9 +8025,11 @@ vkFramebuffers:
 	stp x4, x5, [sp, #-16]!
 	stp x6, x7, [sp, #-16]!
 	stp x8, x9, [sp, #-16]!
-	mov w0, #250
+	stp x10, x11, [sp, #-16]!
+	mov w0, #422
 	bl nbv_resolve
 	mov x16, x0
+	ldp x10, x11, [sp], #16
 	ldp x8, x9, [sp], #16
 	ldp x6, x7, [sp], #16
 	ldp x4, x5, [sp], #16
@@ -4274,9 +8044,11 @@ vkFreeCommandBuffers:
 	stp x4, x5, [sp, #-16]!
 	stp x6, x7, [sp, #-16]!
 	stp x8, x9, [sp, #-16]!
-	mov w0, #251
+	stp x10, x11, [sp, #-16]!
+	mov w0, #423
 	bl nbv_resolve
 	mov x16, x0
+	ldp x10, x11, [sp], #16
 	ldp x8, x9, [sp], #16
 	ldp x6, x7, [sp], #16
 	ldp x4, x5, [sp], #16
@@ -4291,9 +8063,11 @@ vkFreeDescriptorSets:
 	stp x4, x5, [sp, #-16]!
 	stp x6, x7, [sp, #-16]!
 	stp x8, x9, [sp, #-16]!
-	mov w0, #252
+	stp x10, x11, [sp, #-16]!
+	mov w0, #424
 	bl nbv_resolve
 	mov x16, x0
+	ldp x10, x11, [sp], #16
 	ldp x8, x9, [sp], #16
 	ldp x6, x7, [sp], #16
 	ldp x4, x5, [sp], #16
@@ -4308,9 +8082,11 @@ vkFreeMemory:
 	stp x4, x5, [sp, #-16]!
 	stp x6, x7, [sp, #-16]!
 	stp x8, x9, [sp, #-16]!
-	mov w0, #253
+	stp x10, x11, [sp, #-16]!
+	mov w0, #425
 	bl nbv_resolve
 	mov x16, x0
+	ldp x10, x11, [sp], #16
 	ldp x8, x9, [sp], #16
 	ldp x6, x7, [sp], #16
 	ldp x4, x5, [sp], #16
@@ -4325,9 +8101,106 @@ vkFreeMemorySyncGOOGLE:
 	stp x4, x5, [sp, #-16]!
 	stp x6, x7, [sp, #-16]!
 	stp x8, x9, [sp, #-16]!
-	mov w0, #254
+	stp x10, x11, [sp, #-16]!
+	mov w0, #426
 	bl nbv_resolve
 	mov x16, x0
+	ldp x10, x11, [sp], #16
+	ldp x8, x9, [sp], #16
+	ldp x6, x7, [sp], #16
+	ldp x4, x5, [sp], #16
+	ldp x2, x3, [sp], #16
+	ldp x0, x1, [sp], #16
+	br x16
+	.globl vkGetAccelerationStructureBuildSizesKHR
+	.type vkGetAccelerationStructureBuildSizesKHR, %function
+vkGetAccelerationStructureBuildSizesKHR:
+	stp x0, x1, [sp, #-16]!
+	stp x2, x3, [sp, #-16]!
+	stp x4, x5, [sp, #-16]!
+	stp x6, x7, [sp, #-16]!
+	stp x8, x9, [sp, #-16]!
+	stp x10, x11, [sp, #-16]!
+	mov w0, #427
+	bl nbv_resolve
+	mov x16, x0
+	ldp x10, x11, [sp], #16
+	ldp x8, x9, [sp], #16
+	ldp x6, x7, [sp], #16
+	ldp x4, x5, [sp], #16
+	ldp x2, x3, [sp], #16
+	ldp x0, x1, [sp], #16
+	br x16
+	.globl vkGetAccelerationStructureDeviceAddressKHR
+	.type vkGetAccelerationStructureDeviceAddressKHR, %function
+vkGetAccelerationStructureDeviceAddressKHR:
+	stp x0, x1, [sp, #-16]!
+	stp x2, x3, [sp, #-16]!
+	stp x4, x5, [sp, #-16]!
+	stp x6, x7, [sp, #-16]!
+	stp x8, x9, [sp, #-16]!
+	stp x10, x11, [sp, #-16]!
+	mov w0, #428
+	bl nbv_resolve
+	mov x16, x0
+	ldp x10, x11, [sp], #16
+	ldp x8, x9, [sp], #16
+	ldp x6, x7, [sp], #16
+	ldp x4, x5, [sp], #16
+	ldp x2, x3, [sp], #16
+	ldp x0, x1, [sp], #16
+	br x16
+	.globl vkGetAccelerationStructureHandleNV
+	.type vkGetAccelerationStructureHandleNV, %function
+vkGetAccelerationStructureHandleNV:
+	stp x0, x1, [sp, #-16]!
+	stp x2, x3, [sp, #-16]!
+	stp x4, x5, [sp, #-16]!
+	stp x6, x7, [sp, #-16]!
+	stp x8, x9, [sp, #-16]!
+	stp x10, x11, [sp, #-16]!
+	mov w0, #429
+	bl nbv_resolve
+	mov x16, x0
+	ldp x10, x11, [sp], #16
+	ldp x8, x9, [sp], #16
+	ldp x6, x7, [sp], #16
+	ldp x4, x5, [sp], #16
+	ldp x2, x3, [sp], #16
+	ldp x0, x1, [sp], #16
+	br x16
+	.globl vkGetAccelerationStructureMemoryRequirementsNV
+	.type vkGetAccelerationStructureMemoryRequirementsNV, %function
+vkGetAccelerationStructureMemoryRequirementsNV:
+	stp x0, x1, [sp, #-16]!
+	stp x2, x3, [sp, #-16]!
+	stp x4, x5, [sp, #-16]!
+	stp x6, x7, [sp, #-16]!
+	stp x8, x9, [sp, #-16]!
+	stp x10, x11, [sp, #-16]!
+	mov w0, #430
+	bl nbv_resolve
+	mov x16, x0
+	ldp x10, x11, [sp], #16
+	ldp x8, x9, [sp], #16
+	ldp x6, x7, [sp], #16
+	ldp x4, x5, [sp], #16
+	ldp x2, x3, [sp], #16
+	ldp x0, x1, [sp], #16
+	br x16
+	.globl vkGetAccelerationStructureOpaqueCaptureDescriptorDataEXT
+	.type vkGetAccelerationStructureOpaqueCaptureDescriptorDataEXT, %function
+vkGetAccelerationStructureOpaqueCaptureDescriptorDataEXT:
+	stp x0, x1, [sp, #-16]!
+	stp x2, x3, [sp, #-16]!
+	stp x4, x5, [sp, #-16]!
+	stp x6, x7, [sp, #-16]!
+	stp x8, x9, [sp, #-16]!
+	stp x10, x11, [sp, #-16]!
+	mov w0, #431
+	bl nbv_resolve
+	mov x16, x0
+	ldp x10, x11, [sp], #16
 	ldp x8, x9, [sp], #16
 	ldp x6, x7, [sp], #16
 	ldp x4, x5, [sp], #16
@@ -4342,9 +8215,11 @@ vkGetAndroidHardwareBufferPropertiesANDROID:
 	stp x4, x5, [sp, #-16]!
 	stp x6, x7, [sp, #-16]!
 	stp x8, x9, [sp, #-16]!
-	mov w0, #255
+	stp x10, x11, [sp, #-16]!
+	mov w0, #432
 	bl nbv_resolve
 	mov x16, x0
+	ldp x10, x11, [sp], #16
 	ldp x8, x9, [sp], #16
 	ldp x6, x7, [sp], #16
 	ldp x4, x5, [sp], #16
@@ -4359,9 +8234,11 @@ vkGetBlobGOOGLE:
 	stp x4, x5, [sp, #-16]!
 	stp x6, x7, [sp, #-16]!
 	stp x8, x9, [sp, #-16]!
-	mov w0, #256
+	stp x10, x11, [sp, #-16]!
+	mov w0, #433
 	bl nbv_resolve
 	mov x16, x0
+	ldp x10, x11, [sp], #16
 	ldp x8, x9, [sp], #16
 	ldp x6, x7, [sp], #16
 	ldp x4, x5, [sp], #16
@@ -4376,9 +8253,11 @@ vkGetBlobInternal:
 	stp x4, x5, [sp, #-16]!
 	stp x6, x7, [sp, #-16]!
 	stp x8, x9, [sp, #-16]!
-	mov w0, #257
+	stp x10, x11, [sp, #-16]!
+	mov w0, #434
 	bl nbv_resolve
 	mov x16, x0
+	ldp x10, x11, [sp], #16
 	ldp x8, x9, [sp], #16
 	ldp x6, x7, [sp], #16
 	ldp x4, x5, [sp], #16
@@ -4393,9 +8272,30 @@ vkGetBufferDeviceAddress:
 	stp x4, x5, [sp, #-16]!
 	stp x6, x7, [sp, #-16]!
 	stp x8, x9, [sp, #-16]!
-	mov w0, #258
+	stp x10, x11, [sp, #-16]!
+	mov w0, #435
 	bl nbv_resolve
 	mov x16, x0
+	ldp x10, x11, [sp], #16
+	ldp x8, x9, [sp], #16
+	ldp x6, x7, [sp], #16
+	ldp x4, x5, [sp], #16
+	ldp x2, x3, [sp], #16
+	ldp x0, x1, [sp], #16
+	br x16
+	.globl vkGetBufferDeviceAddressEXT
+	.type vkGetBufferDeviceAddressEXT, %function
+vkGetBufferDeviceAddressEXT:
+	stp x0, x1, [sp, #-16]!
+	stp x2, x3, [sp, #-16]!
+	stp x4, x5, [sp, #-16]!
+	stp x6, x7, [sp, #-16]!
+	stp x8, x9, [sp, #-16]!
+	stp x10, x11, [sp, #-16]!
+	mov w0, #436
+	bl nbv_resolve
+	mov x16, x0
+	ldp x10, x11, [sp], #16
 	ldp x8, x9, [sp], #16
 	ldp x6, x7, [sp], #16
 	ldp x4, x5, [sp], #16
@@ -4410,9 +8310,11 @@ vkGetBufferDeviceAddressKHR:
 	stp x4, x5, [sp, #-16]!
 	stp x6, x7, [sp, #-16]!
 	stp x8, x9, [sp, #-16]!
-	mov w0, #259
+	stp x10, x11, [sp, #-16]!
+	mov w0, #437
 	bl nbv_resolve
 	mov x16, x0
+	ldp x10, x11, [sp], #16
 	ldp x8, x9, [sp], #16
 	ldp x6, x7, [sp], #16
 	ldp x4, x5, [sp], #16
@@ -4427,9 +8329,11 @@ vkGetBufferMemoryRequirements:
 	stp x4, x5, [sp, #-16]!
 	stp x6, x7, [sp, #-16]!
 	stp x8, x9, [sp, #-16]!
-	mov w0, #260
+	stp x10, x11, [sp, #-16]!
+	mov w0, #438
 	bl nbv_resolve
 	mov x16, x0
+	ldp x10, x11, [sp], #16
 	ldp x8, x9, [sp], #16
 	ldp x6, x7, [sp], #16
 	ldp x4, x5, [sp], #16
@@ -4444,9 +8348,11 @@ vkGetBufferMemoryRequirements2:
 	stp x4, x5, [sp, #-16]!
 	stp x6, x7, [sp, #-16]!
 	stp x8, x9, [sp, #-16]!
-	mov w0, #261
+	stp x10, x11, [sp, #-16]!
+	mov w0, #439
 	bl nbv_resolve
 	mov x16, x0
+	ldp x10, x11, [sp], #16
 	ldp x8, x9, [sp], #16
 	ldp x6, x7, [sp], #16
 	ldp x4, x5, [sp], #16
@@ -4461,9 +8367,11 @@ vkGetBufferMemoryRequirements2KHR:
 	stp x4, x5, [sp, #-16]!
 	stp x6, x7, [sp, #-16]!
 	stp x8, x9, [sp, #-16]!
-	mov w0, #262
+	stp x10, x11, [sp, #-16]!
+	mov w0, #440
 	bl nbv_resolve
 	mov x16, x0
+	ldp x10, x11, [sp], #16
 	ldp x8, x9, [sp], #16
 	ldp x6, x7, [sp], #16
 	ldp x4, x5, [sp], #16
@@ -4478,9 +8386,11 @@ vkGetBufferOpaqueCaptureAddress:
 	stp x4, x5, [sp, #-16]!
 	stp x6, x7, [sp, #-16]!
 	stp x8, x9, [sp, #-16]!
-	mov w0, #263
+	stp x10, x11, [sp, #-16]!
+	mov w0, #441
 	bl nbv_resolve
 	mov x16, x0
+	ldp x10, x11, [sp], #16
 	ldp x8, x9, [sp], #16
 	ldp x6, x7, [sp], #16
 	ldp x4, x5, [sp], #16
@@ -4495,9 +8405,220 @@ vkGetBufferOpaqueCaptureAddressKHR:
 	stp x4, x5, [sp, #-16]!
 	stp x6, x7, [sp, #-16]!
 	stp x8, x9, [sp, #-16]!
-	mov w0, #264
+	stp x10, x11, [sp, #-16]!
+	mov w0, #442
 	bl nbv_resolve
 	mov x16, x0
+	ldp x10, x11, [sp], #16
+	ldp x8, x9, [sp], #16
+	ldp x6, x7, [sp], #16
+	ldp x4, x5, [sp], #16
+	ldp x2, x3, [sp], #16
+	ldp x0, x1, [sp], #16
+	br x16
+	.globl vkGetBufferOpaqueCaptureDescriptorDataEXT
+	.type vkGetBufferOpaqueCaptureDescriptorDataEXT, %function
+vkGetBufferOpaqueCaptureDescriptorDataEXT:
+	stp x0, x1, [sp, #-16]!
+	stp x2, x3, [sp, #-16]!
+	stp x4, x5, [sp, #-16]!
+	stp x6, x7, [sp, #-16]!
+	stp x8, x9, [sp, #-16]!
+	stp x10, x11, [sp, #-16]!
+	mov w0, #443
+	bl nbv_resolve
+	mov x16, x0
+	ldp x10, x11, [sp], #16
+	ldp x8, x9, [sp], #16
+	ldp x6, x7, [sp], #16
+	ldp x4, x5, [sp], #16
+	ldp x2, x3, [sp], #16
+	ldp x0, x1, [sp], #16
+	br x16
+	.globl vkGetCalibratedTimestampsEXT
+	.type vkGetCalibratedTimestampsEXT, %function
+vkGetCalibratedTimestampsEXT:
+	stp x0, x1, [sp, #-16]!
+	stp x2, x3, [sp, #-16]!
+	stp x4, x5, [sp, #-16]!
+	stp x6, x7, [sp, #-16]!
+	stp x8, x9, [sp, #-16]!
+	stp x10, x11, [sp, #-16]!
+	mov w0, #444
+	bl nbv_resolve
+	mov x16, x0
+	ldp x10, x11, [sp], #16
+	ldp x8, x9, [sp], #16
+	ldp x6, x7, [sp], #16
+	ldp x4, x5, [sp], #16
+	ldp x2, x3, [sp], #16
+	ldp x0, x1, [sp], #16
+	br x16
+	.globl vkGetCalibratedTimestampsKHR
+	.type vkGetCalibratedTimestampsKHR, %function
+vkGetCalibratedTimestampsKHR:
+	stp x0, x1, [sp, #-16]!
+	stp x2, x3, [sp, #-16]!
+	stp x4, x5, [sp, #-16]!
+	stp x6, x7, [sp, #-16]!
+	stp x8, x9, [sp, #-16]!
+	stp x10, x11, [sp, #-16]!
+	mov w0, #445
+	bl nbv_resolve
+	mov x16, x0
+	ldp x10, x11, [sp], #16
+	ldp x8, x9, [sp], #16
+	ldp x6, x7, [sp], #16
+	ldp x4, x5, [sp], #16
+	ldp x2, x3, [sp], #16
+	ldp x0, x1, [sp], #16
+	br x16
+	.globl vkGetCudaModuleCacheNV
+	.type vkGetCudaModuleCacheNV, %function
+vkGetCudaModuleCacheNV:
+	stp x0, x1, [sp, #-16]!
+	stp x2, x3, [sp, #-16]!
+	stp x4, x5, [sp, #-16]!
+	stp x6, x7, [sp, #-16]!
+	stp x8, x9, [sp, #-16]!
+	stp x10, x11, [sp, #-16]!
+	mov w0, #446
+	bl nbv_resolve
+	mov x16, x0
+	ldp x10, x11, [sp], #16
+	ldp x8, x9, [sp], #16
+	ldp x6, x7, [sp], #16
+	ldp x4, x5, [sp], #16
+	ldp x2, x3, [sp], #16
+	ldp x0, x1, [sp], #16
+	br x16
+	.globl vkGetDeferredOperationMaxConcurrencyKHR
+	.type vkGetDeferredOperationMaxConcurrencyKHR, %function
+vkGetDeferredOperationMaxConcurrencyKHR:
+	stp x0, x1, [sp, #-16]!
+	stp x2, x3, [sp, #-16]!
+	stp x4, x5, [sp, #-16]!
+	stp x6, x7, [sp, #-16]!
+	stp x8, x9, [sp, #-16]!
+	stp x10, x11, [sp, #-16]!
+	mov w0, #447
+	bl nbv_resolve
+	mov x16, x0
+	ldp x10, x11, [sp], #16
+	ldp x8, x9, [sp], #16
+	ldp x6, x7, [sp], #16
+	ldp x4, x5, [sp], #16
+	ldp x2, x3, [sp], #16
+	ldp x0, x1, [sp], #16
+	br x16
+	.globl vkGetDeferredOperationResultKHR
+	.type vkGetDeferredOperationResultKHR, %function
+vkGetDeferredOperationResultKHR:
+	stp x0, x1, [sp, #-16]!
+	stp x2, x3, [sp, #-16]!
+	stp x4, x5, [sp, #-16]!
+	stp x6, x7, [sp, #-16]!
+	stp x8, x9, [sp, #-16]!
+	stp x10, x11, [sp, #-16]!
+	mov w0, #448
+	bl nbv_resolve
+	mov x16, x0
+	ldp x10, x11, [sp], #16
+	ldp x8, x9, [sp], #16
+	ldp x6, x7, [sp], #16
+	ldp x4, x5, [sp], #16
+	ldp x2, x3, [sp], #16
+	ldp x0, x1, [sp], #16
+	br x16
+	.globl vkGetDescriptorEXT
+	.type vkGetDescriptorEXT, %function
+vkGetDescriptorEXT:
+	stp x0, x1, [sp, #-16]!
+	stp x2, x3, [sp, #-16]!
+	stp x4, x5, [sp, #-16]!
+	stp x6, x7, [sp, #-16]!
+	stp x8, x9, [sp, #-16]!
+	stp x10, x11, [sp, #-16]!
+	mov w0, #449
+	bl nbv_resolve
+	mov x16, x0
+	ldp x10, x11, [sp], #16
+	ldp x8, x9, [sp], #16
+	ldp x6, x7, [sp], #16
+	ldp x4, x5, [sp], #16
+	ldp x2, x3, [sp], #16
+	ldp x0, x1, [sp], #16
+	br x16
+	.globl vkGetDescriptorSetHostMappingVALVE
+	.type vkGetDescriptorSetHostMappingVALVE, %function
+vkGetDescriptorSetHostMappingVALVE:
+	stp x0, x1, [sp, #-16]!
+	stp x2, x3, [sp, #-16]!
+	stp x4, x5, [sp, #-16]!
+	stp x6, x7, [sp, #-16]!
+	stp x8, x9, [sp, #-16]!
+	stp x10, x11, [sp, #-16]!
+	mov w0, #450
+	bl nbv_resolve
+	mov x16, x0
+	ldp x10, x11, [sp], #16
+	ldp x8, x9, [sp], #16
+	ldp x6, x7, [sp], #16
+	ldp x4, x5, [sp], #16
+	ldp x2, x3, [sp], #16
+	ldp x0, x1, [sp], #16
+	br x16
+	.globl vkGetDescriptorSetLayoutBindingOffsetEXT
+	.type vkGetDescriptorSetLayoutBindingOffsetEXT, %function
+vkGetDescriptorSetLayoutBindingOffsetEXT:
+	stp x0, x1, [sp, #-16]!
+	stp x2, x3, [sp, #-16]!
+	stp x4, x5, [sp, #-16]!
+	stp x6, x7, [sp, #-16]!
+	stp x8, x9, [sp, #-16]!
+	stp x10, x11, [sp, #-16]!
+	mov w0, #451
+	bl nbv_resolve
+	mov x16, x0
+	ldp x10, x11, [sp], #16
+	ldp x8, x9, [sp], #16
+	ldp x6, x7, [sp], #16
+	ldp x4, x5, [sp], #16
+	ldp x2, x3, [sp], #16
+	ldp x0, x1, [sp], #16
+	br x16
+	.globl vkGetDescriptorSetLayoutHostMappingInfoVALVE
+	.type vkGetDescriptorSetLayoutHostMappingInfoVALVE, %function
+vkGetDescriptorSetLayoutHostMappingInfoVALVE:
+	stp x0, x1, [sp, #-16]!
+	stp x2, x3, [sp, #-16]!
+	stp x4, x5, [sp, #-16]!
+	stp x6, x7, [sp, #-16]!
+	stp x8, x9, [sp, #-16]!
+	stp x10, x11, [sp, #-16]!
+	mov w0, #452
+	bl nbv_resolve
+	mov x16, x0
+	ldp x10, x11, [sp], #16
+	ldp x8, x9, [sp], #16
+	ldp x6, x7, [sp], #16
+	ldp x4, x5, [sp], #16
+	ldp x2, x3, [sp], #16
+	ldp x0, x1, [sp], #16
+	br x16
+	.globl vkGetDescriptorSetLayoutSizeEXT
+	.type vkGetDescriptorSetLayoutSizeEXT, %function
+vkGetDescriptorSetLayoutSizeEXT:
+	stp x0, x1, [sp, #-16]!
+	stp x2, x3, [sp, #-16]!
+	stp x4, x5, [sp, #-16]!
+	stp x6, x7, [sp, #-16]!
+	stp x8, x9, [sp, #-16]!
+	stp x10, x11, [sp, #-16]!
+	mov w0, #453
+	bl nbv_resolve
+	mov x16, x0
+	ldp x10, x11, [sp], #16
 	ldp x8, x9, [sp], #16
 	ldp x6, x7, [sp], #16
 	ldp x4, x5, [sp], #16
@@ -4512,9 +8633,11 @@ vkGetDescriptorSetLayoutSupport:
 	stp x4, x5, [sp, #-16]!
 	stp x6, x7, [sp, #-16]!
 	stp x8, x9, [sp, #-16]!
-	mov w0, #265
+	stp x10, x11, [sp, #-16]!
+	mov w0, #454
 	bl nbv_resolve
 	mov x16, x0
+	ldp x10, x11, [sp], #16
 	ldp x8, x9, [sp], #16
 	ldp x6, x7, [sp], #16
 	ldp x4, x5, [sp], #16
@@ -4529,9 +8652,30 @@ vkGetDescriptorSetLayoutSupportKHR:
 	stp x4, x5, [sp, #-16]!
 	stp x6, x7, [sp, #-16]!
 	stp x8, x9, [sp, #-16]!
-	mov w0, #266
+	stp x10, x11, [sp, #-16]!
+	mov w0, #455
 	bl nbv_resolve
 	mov x16, x0
+	ldp x10, x11, [sp], #16
+	ldp x8, x9, [sp], #16
+	ldp x6, x7, [sp], #16
+	ldp x4, x5, [sp], #16
+	ldp x2, x3, [sp], #16
+	ldp x0, x1, [sp], #16
+	br x16
+	.globl vkGetDeviceAccelerationStructureCompatibilityKHR
+	.type vkGetDeviceAccelerationStructureCompatibilityKHR, %function
+vkGetDeviceAccelerationStructureCompatibilityKHR:
+	stp x0, x1, [sp, #-16]!
+	stp x2, x3, [sp, #-16]!
+	stp x4, x5, [sp, #-16]!
+	stp x6, x7, [sp, #-16]!
+	stp x8, x9, [sp, #-16]!
+	stp x10, x11, [sp, #-16]!
+	mov w0, #456
+	bl nbv_resolve
+	mov x16, x0
+	ldp x10, x11, [sp], #16
 	ldp x8, x9, [sp], #16
 	ldp x6, x7, [sp], #16
 	ldp x4, x5, [sp], #16
@@ -4546,9 +8690,11 @@ vkGetDeviceBufferMemoryRequirements:
 	stp x4, x5, [sp, #-16]!
 	stp x6, x7, [sp, #-16]!
 	stp x8, x9, [sp, #-16]!
-	mov w0, #267
+	stp x10, x11, [sp, #-16]!
+	mov w0, #457
 	bl nbv_resolve
 	mov x16, x0
+	ldp x10, x11, [sp], #16
 	ldp x8, x9, [sp], #16
 	ldp x6, x7, [sp], #16
 	ldp x4, x5, [sp], #16
@@ -4563,9 +8709,30 @@ vkGetDeviceBufferMemoryRequirementsKHR:
 	stp x4, x5, [sp, #-16]!
 	stp x6, x7, [sp, #-16]!
 	stp x8, x9, [sp, #-16]!
-	mov w0, #268
+	stp x10, x11, [sp, #-16]!
+	mov w0, #458
 	bl nbv_resolve
 	mov x16, x0
+	ldp x10, x11, [sp], #16
+	ldp x8, x9, [sp], #16
+	ldp x6, x7, [sp], #16
+	ldp x4, x5, [sp], #16
+	ldp x2, x3, [sp], #16
+	ldp x0, x1, [sp], #16
+	br x16
+	.globl vkGetDeviceFaultInfoEXT
+	.type vkGetDeviceFaultInfoEXT, %function
+vkGetDeviceFaultInfoEXT:
+	stp x0, x1, [sp, #-16]!
+	stp x2, x3, [sp, #-16]!
+	stp x4, x5, [sp, #-16]!
+	stp x6, x7, [sp, #-16]!
+	stp x8, x9, [sp, #-16]!
+	stp x10, x11, [sp, #-16]!
+	mov w0, #459
+	bl nbv_resolve
+	mov x16, x0
+	ldp x10, x11, [sp], #16
 	ldp x8, x9, [sp], #16
 	ldp x6, x7, [sp], #16
 	ldp x4, x5, [sp], #16
@@ -4580,9 +8747,30 @@ vkGetDeviceGroupPeerMemoryFeatures:
 	stp x4, x5, [sp, #-16]!
 	stp x6, x7, [sp, #-16]!
 	stp x8, x9, [sp, #-16]!
-	mov w0, #269
+	stp x10, x11, [sp, #-16]!
+	mov w0, #460
 	bl nbv_resolve
 	mov x16, x0
+	ldp x10, x11, [sp], #16
+	ldp x8, x9, [sp], #16
+	ldp x6, x7, [sp], #16
+	ldp x4, x5, [sp], #16
+	ldp x2, x3, [sp], #16
+	ldp x0, x1, [sp], #16
+	br x16
+	.globl vkGetDeviceGroupPeerMemoryFeaturesKHR
+	.type vkGetDeviceGroupPeerMemoryFeaturesKHR, %function
+vkGetDeviceGroupPeerMemoryFeaturesKHR:
+	stp x0, x1, [sp, #-16]!
+	stp x2, x3, [sp, #-16]!
+	stp x4, x5, [sp, #-16]!
+	stp x6, x7, [sp, #-16]!
+	stp x8, x9, [sp, #-16]!
+	stp x10, x11, [sp, #-16]!
+	mov w0, #461
+	bl nbv_resolve
+	mov x16, x0
+	ldp x10, x11, [sp], #16
 	ldp x8, x9, [sp], #16
 	ldp x6, x7, [sp], #16
 	ldp x4, x5, [sp], #16
@@ -4597,9 +8785,11 @@ vkGetDeviceGroupPresentCapabilitiesKHR:
 	stp x4, x5, [sp, #-16]!
 	stp x6, x7, [sp, #-16]!
 	stp x8, x9, [sp, #-16]!
-	mov w0, #270
+	stp x10, x11, [sp, #-16]!
+	mov w0, #462
 	bl nbv_resolve
 	mov x16, x0
+	ldp x10, x11, [sp], #16
 	ldp x8, x9, [sp], #16
 	ldp x6, x7, [sp], #16
 	ldp x4, x5, [sp], #16
@@ -4614,9 +8804,11 @@ vkGetDeviceGroupSurfacePresentModesKHR:
 	stp x4, x5, [sp, #-16]!
 	stp x6, x7, [sp, #-16]!
 	stp x8, x9, [sp, #-16]!
-	mov w0, #271
+	stp x10, x11, [sp, #-16]!
+	mov w0, #463
 	bl nbv_resolve
 	mov x16, x0
+	ldp x10, x11, [sp], #16
 	ldp x8, x9, [sp], #16
 	ldp x6, x7, [sp], #16
 	ldp x4, x5, [sp], #16
@@ -4631,9 +8823,11 @@ vkGetDeviceImageMemoryRequirements:
 	stp x4, x5, [sp, #-16]!
 	stp x6, x7, [sp, #-16]!
 	stp x8, x9, [sp, #-16]!
-	mov w0, #272
+	stp x10, x11, [sp, #-16]!
+	mov w0, #464
 	bl nbv_resolve
 	mov x16, x0
+	ldp x10, x11, [sp], #16
 	ldp x8, x9, [sp], #16
 	ldp x6, x7, [sp], #16
 	ldp x4, x5, [sp], #16
@@ -4648,9 +8842,11 @@ vkGetDeviceImageMemoryRequirementsKHR:
 	stp x4, x5, [sp, #-16]!
 	stp x6, x7, [sp, #-16]!
 	stp x8, x9, [sp, #-16]!
-	mov w0, #273
+	stp x10, x11, [sp, #-16]!
+	mov w0, #465
 	bl nbv_resolve
 	mov x16, x0
+	ldp x10, x11, [sp], #16
 	ldp x8, x9, [sp], #16
 	ldp x6, x7, [sp], #16
 	ldp x4, x5, [sp], #16
@@ -4665,9 +8861,11 @@ vkGetDeviceImageSparseMemoryRequirements:
 	stp x4, x5, [sp, #-16]!
 	stp x6, x7, [sp, #-16]!
 	stp x8, x9, [sp, #-16]!
-	mov w0, #274
+	stp x10, x11, [sp, #-16]!
+	mov w0, #466
 	bl nbv_resolve
 	mov x16, x0
+	ldp x10, x11, [sp], #16
 	ldp x8, x9, [sp], #16
 	ldp x6, x7, [sp], #16
 	ldp x4, x5, [sp], #16
@@ -4682,9 +8880,11 @@ vkGetDeviceImageSparseMemoryRequirementsKHR:
 	stp x4, x5, [sp, #-16]!
 	stp x6, x7, [sp, #-16]!
 	stp x8, x9, [sp, #-16]!
-	mov w0, #275
+	stp x10, x11, [sp, #-16]!
+	mov w0, #467
 	bl nbv_resolve
 	mov x16, x0
+	ldp x10, x11, [sp], #16
 	ldp x8, x9, [sp], #16
 	ldp x6, x7, [sp], #16
 	ldp x4, x5, [sp], #16
@@ -4699,9 +8899,11 @@ vkGetDeviceImageSubresourceLayout:
 	stp x4, x5, [sp, #-16]!
 	stp x6, x7, [sp, #-16]!
 	stp x8, x9, [sp, #-16]!
-	mov w0, #276
+	stp x10, x11, [sp, #-16]!
+	mov w0, #468
 	bl nbv_resolve
 	mov x16, x0
+	ldp x10, x11, [sp], #16
 	ldp x8, x9, [sp], #16
 	ldp x6, x7, [sp], #16
 	ldp x4, x5, [sp], #16
@@ -4716,9 +8918,11 @@ vkGetDeviceImageSubresourceLayoutKHR:
 	stp x4, x5, [sp, #-16]!
 	stp x6, x7, [sp, #-16]!
 	stp x8, x9, [sp, #-16]!
-	mov w0, #277
+	stp x10, x11, [sp, #-16]!
+	mov w0, #469
 	bl nbv_resolve
 	mov x16, x0
+	ldp x10, x11, [sp], #16
 	ldp x8, x9, [sp], #16
 	ldp x6, x7, [sp], #16
 	ldp x4, x5, [sp], #16
@@ -4733,9 +8937,11 @@ vkGetDeviceMemoryCommitment:
 	stp x4, x5, [sp, #-16]!
 	stp x6, x7, [sp, #-16]!
 	stp x8, x9, [sp, #-16]!
-	mov w0, #278
+	stp x10, x11, [sp, #-16]!
+	mov w0, #470
 	bl nbv_resolve
 	mov x16, x0
+	ldp x10, x11, [sp], #16
 	ldp x8, x9, [sp], #16
 	ldp x6, x7, [sp], #16
 	ldp x4, x5, [sp], #16
@@ -4750,9 +8956,11 @@ vkGetDeviceMemoryOpaqueCaptureAddress:
 	stp x4, x5, [sp, #-16]!
 	stp x6, x7, [sp, #-16]!
 	stp x8, x9, [sp, #-16]!
-	mov w0, #279
+	stp x10, x11, [sp, #-16]!
+	mov w0, #471
 	bl nbv_resolve
 	mov x16, x0
+	ldp x10, x11, [sp], #16
 	ldp x8, x9, [sp], #16
 	ldp x6, x7, [sp], #16
 	ldp x4, x5, [sp], #16
@@ -4767,9 +8975,30 @@ vkGetDeviceMemoryOpaqueCaptureAddressKHR:
 	stp x4, x5, [sp, #-16]!
 	stp x6, x7, [sp, #-16]!
 	stp x8, x9, [sp, #-16]!
-	mov w0, #280
+	stp x10, x11, [sp, #-16]!
+	mov w0, #472
 	bl nbv_resolve
 	mov x16, x0
+	ldp x10, x11, [sp], #16
+	ldp x8, x9, [sp], #16
+	ldp x6, x7, [sp], #16
+	ldp x4, x5, [sp], #16
+	ldp x2, x3, [sp], #16
+	ldp x0, x1, [sp], #16
+	br x16
+	.globl vkGetDeviceMicromapCompatibilityEXT
+	.type vkGetDeviceMicromapCompatibilityEXT, %function
+vkGetDeviceMicromapCompatibilityEXT:
+	stp x0, x1, [sp, #-16]!
+	stp x2, x3, [sp, #-16]!
+	stp x4, x5, [sp, #-16]!
+	stp x6, x7, [sp, #-16]!
+	stp x8, x9, [sp, #-16]!
+	stp x10, x11, [sp, #-16]!
+	mov w0, #473
+	bl nbv_resolve
+	mov x16, x0
+	ldp x10, x11, [sp], #16
 	ldp x8, x9, [sp], #16
 	ldp x6, x7, [sp], #16
 	ldp x4, x5, [sp], #16
@@ -4784,9 +9013,11 @@ vkGetDeviceProcAddr:
 	stp x4, x5, [sp, #-16]!
 	stp x6, x7, [sp, #-16]!
 	stp x8, x9, [sp, #-16]!
-	mov w0, #281
+	stp x10, x11, [sp, #-16]!
+	mov w0, #474
 	bl nbv_resolve
 	mov x16, x0
+	ldp x10, x11, [sp], #16
 	ldp x8, x9, [sp], #16
 	ldp x6, x7, [sp], #16
 	ldp x4, x5, [sp], #16
@@ -4801,9 +9032,11 @@ vkGetDeviceQueue:
 	stp x4, x5, [sp, #-16]!
 	stp x6, x7, [sp, #-16]!
 	stp x8, x9, [sp, #-16]!
-	mov w0, #282
+	stp x10, x11, [sp, #-16]!
+	mov w0, #475
 	bl nbv_resolve
 	mov x16, x0
+	ldp x10, x11, [sp], #16
 	ldp x8, x9, [sp], #16
 	ldp x6, x7, [sp], #16
 	ldp x4, x5, [sp], #16
@@ -4818,9 +9051,182 @@ vkGetDeviceQueue2:
 	stp x4, x5, [sp, #-16]!
 	stp x6, x7, [sp, #-16]!
 	stp x8, x9, [sp, #-16]!
-	mov w0, #283
+	stp x10, x11, [sp, #-16]!
+	mov w0, #476
 	bl nbv_resolve
 	mov x16, x0
+	ldp x10, x11, [sp], #16
+	ldp x8, x9, [sp], #16
+	ldp x6, x7, [sp], #16
+	ldp x4, x5, [sp], #16
+	ldp x2, x3, [sp], #16
+	ldp x0, x1, [sp], #16
+	br x16
+	.globl vkGetDeviceSubpassShadingMaxWorkgroupSizeHUAWEI
+	.type vkGetDeviceSubpassShadingMaxWorkgroupSizeHUAWEI, %function
+vkGetDeviceSubpassShadingMaxWorkgroupSizeHUAWEI:
+	stp x0, x1, [sp, #-16]!
+	stp x2, x3, [sp, #-16]!
+	stp x4, x5, [sp, #-16]!
+	stp x6, x7, [sp, #-16]!
+	stp x8, x9, [sp, #-16]!
+	stp x10, x11, [sp, #-16]!
+	mov w0, #477
+	bl nbv_resolve
+	mov x16, x0
+	ldp x10, x11, [sp], #16
+	ldp x8, x9, [sp], #16
+	ldp x6, x7, [sp], #16
+	ldp x4, x5, [sp], #16
+	ldp x2, x3, [sp], #16
+	ldp x0, x1, [sp], #16
+	br x16
+	.globl vkGetDisplayModeProperties2KHR
+	.type vkGetDisplayModeProperties2KHR, %function
+vkGetDisplayModeProperties2KHR:
+	stp x0, x1, [sp, #-16]!
+	stp x2, x3, [sp, #-16]!
+	stp x4, x5, [sp, #-16]!
+	stp x6, x7, [sp, #-16]!
+	stp x8, x9, [sp, #-16]!
+	stp x10, x11, [sp, #-16]!
+	mov w0, #478
+	bl nbv_resolve
+	mov x16, x0
+	ldp x10, x11, [sp], #16
+	ldp x8, x9, [sp], #16
+	ldp x6, x7, [sp], #16
+	ldp x4, x5, [sp], #16
+	ldp x2, x3, [sp], #16
+	ldp x0, x1, [sp], #16
+	br x16
+	.globl vkGetDisplayModePropertiesKHR
+	.type vkGetDisplayModePropertiesKHR, %function
+vkGetDisplayModePropertiesKHR:
+	stp x0, x1, [sp, #-16]!
+	stp x2, x3, [sp, #-16]!
+	stp x4, x5, [sp, #-16]!
+	stp x6, x7, [sp, #-16]!
+	stp x8, x9, [sp, #-16]!
+	stp x10, x11, [sp, #-16]!
+	mov w0, #479
+	bl nbv_resolve
+	mov x16, x0
+	ldp x10, x11, [sp], #16
+	ldp x8, x9, [sp], #16
+	ldp x6, x7, [sp], #16
+	ldp x4, x5, [sp], #16
+	ldp x2, x3, [sp], #16
+	ldp x0, x1, [sp], #16
+	br x16
+	.globl vkGetDisplayPlaneCapabilities2KHR
+	.type vkGetDisplayPlaneCapabilities2KHR, %function
+vkGetDisplayPlaneCapabilities2KHR:
+	stp x0, x1, [sp, #-16]!
+	stp x2, x3, [sp, #-16]!
+	stp x4, x5, [sp, #-16]!
+	stp x6, x7, [sp, #-16]!
+	stp x8, x9, [sp, #-16]!
+	stp x10, x11, [sp, #-16]!
+	mov w0, #480
+	bl nbv_resolve
+	mov x16, x0
+	ldp x10, x11, [sp], #16
+	ldp x8, x9, [sp], #16
+	ldp x6, x7, [sp], #16
+	ldp x4, x5, [sp], #16
+	ldp x2, x3, [sp], #16
+	ldp x0, x1, [sp], #16
+	br x16
+	.globl vkGetDisplayPlaneCapabilitiesKHR
+	.type vkGetDisplayPlaneCapabilitiesKHR, %function
+vkGetDisplayPlaneCapabilitiesKHR:
+	stp x0, x1, [sp, #-16]!
+	stp x2, x3, [sp, #-16]!
+	stp x4, x5, [sp, #-16]!
+	stp x6, x7, [sp, #-16]!
+	stp x8, x9, [sp, #-16]!
+	stp x10, x11, [sp, #-16]!
+	mov w0, #481
+	bl nbv_resolve
+	mov x16, x0
+	ldp x10, x11, [sp], #16
+	ldp x8, x9, [sp], #16
+	ldp x6, x7, [sp], #16
+	ldp x4, x5, [sp], #16
+	ldp x2, x3, [sp], #16
+	ldp x0, x1, [sp], #16
+	br x16
+	.globl vkGetDisplayPlaneSupportedDisplaysKHR
+	.type vkGetDisplayPlaneSupportedDisplaysKHR, %function
+vkGetDisplayPlaneSupportedDisplaysKHR:
+	stp x0, x1, [sp, #-16]!
+	stp x2, x3, [sp, #-16]!
+	stp x4, x5, [sp, #-16]!
+	stp x6, x7, [sp, #-16]!
+	stp x8, x9, [sp, #-16]!
+	stp x10, x11, [sp, #-16]!
+	mov w0, #482
+	bl nbv_resolve
+	mov x16, x0
+	ldp x10, x11, [sp], #16
+	ldp x8, x9, [sp], #16
+	ldp x6, x7, [sp], #16
+	ldp x4, x5, [sp], #16
+	ldp x2, x3, [sp], #16
+	ldp x0, x1, [sp], #16
+	br x16
+	.globl vkGetDrmDisplayEXT
+	.type vkGetDrmDisplayEXT, %function
+vkGetDrmDisplayEXT:
+	stp x0, x1, [sp, #-16]!
+	stp x2, x3, [sp, #-16]!
+	stp x4, x5, [sp, #-16]!
+	stp x6, x7, [sp, #-16]!
+	stp x8, x9, [sp, #-16]!
+	stp x10, x11, [sp, #-16]!
+	mov w0, #483
+	bl nbv_resolve
+	mov x16, x0
+	ldp x10, x11, [sp], #16
+	ldp x8, x9, [sp], #16
+	ldp x6, x7, [sp], #16
+	ldp x4, x5, [sp], #16
+	ldp x2, x3, [sp], #16
+	ldp x0, x1, [sp], #16
+	br x16
+	.globl vkGetDynamicRenderingTilePropertiesQCOM
+	.type vkGetDynamicRenderingTilePropertiesQCOM, %function
+vkGetDynamicRenderingTilePropertiesQCOM:
+	stp x0, x1, [sp, #-16]!
+	stp x2, x3, [sp, #-16]!
+	stp x4, x5, [sp, #-16]!
+	stp x6, x7, [sp, #-16]!
+	stp x8, x9, [sp, #-16]!
+	stp x10, x11, [sp, #-16]!
+	mov w0, #484
+	bl nbv_resolve
+	mov x16, x0
+	ldp x10, x11, [sp], #16
+	ldp x8, x9, [sp], #16
+	ldp x6, x7, [sp], #16
+	ldp x4, x5, [sp], #16
+	ldp x2, x3, [sp], #16
+	ldp x0, x1, [sp], #16
+	br x16
+	.globl vkGetEncodedVideoSessionParametersKHR
+	.type vkGetEncodedVideoSessionParametersKHR, %function
+vkGetEncodedVideoSessionParametersKHR:
+	stp x0, x1, [sp, #-16]!
+	stp x2, x3, [sp, #-16]!
+	stp x4, x5, [sp, #-16]!
+	stp x6, x7, [sp, #-16]!
+	stp x8, x9, [sp, #-16]!
+	stp x10, x11, [sp, #-16]!
+	mov w0, #485
+	bl nbv_resolve
+	mov x16, x0
+	ldp x10, x11, [sp], #16
 	ldp x8, x9, [sp], #16
 	ldp x6, x7, [sp], #16
 	ldp x4, x5, [sp], #16
@@ -4835,9 +9241,11 @@ vkGetEventStatus:
 	stp x4, x5, [sp, #-16]!
 	stp x6, x7, [sp, #-16]!
 	stp x8, x9, [sp, #-16]!
-	mov w0, #284
+	stp x10, x11, [sp, #-16]!
+	mov w0, #486
 	bl nbv_resolve
 	mov x16, x0
+	ldp x10, x11, [sp], #16
 	ldp x8, x9, [sp], #16
 	ldp x6, x7, [sp], #16
 	ldp x4, x5, [sp], #16
@@ -4852,9 +9260,11 @@ vkGetFenceFdKHR:
 	stp x4, x5, [sp, #-16]!
 	stp x6, x7, [sp, #-16]!
 	stp x8, x9, [sp, #-16]!
-	mov w0, #285
+	stp x10, x11, [sp, #-16]!
+	mov w0, #487
 	bl nbv_resolve
 	mov x16, x0
+	ldp x10, x11, [sp], #16
 	ldp x8, x9, [sp], #16
 	ldp x6, x7, [sp], #16
 	ldp x4, x5, [sp], #16
@@ -4869,9 +9279,49 @@ vkGetFenceStatus:
 	stp x4, x5, [sp, #-16]!
 	stp x6, x7, [sp, #-16]!
 	stp x8, x9, [sp, #-16]!
-	mov w0, #286
+	stp x10, x11, [sp, #-16]!
+	mov w0, #488
 	bl nbv_resolve
 	mov x16, x0
+	ldp x10, x11, [sp], #16
+	ldp x8, x9, [sp], #16
+	ldp x6, x7, [sp], #16
+	ldp x4, x5, [sp], #16
+	ldp x2, x3, [sp], #16
+	ldp x0, x1, [sp], #16
+	br x16
+	.globl vkGetFramebufferTilePropertiesQCOM
+	.type vkGetFramebufferTilePropertiesQCOM, %function
+vkGetFramebufferTilePropertiesQCOM:
+	stp x0, x1, [sp, #-16]!
+	stp x2, x3, [sp, #-16]!
+	stp x4, x5, [sp, #-16]!
+	stp x6, x7, [sp, #-16]!
+	stp x8, x9, [sp, #-16]!
+	stp x10, x11, [sp, #-16]!
+	mov w0, #489
+	bl nbv_resolve
+	mov x16, x0
+	ldp x10, x11, [sp], #16
+	ldp x8, x9, [sp], #16
+	ldp x6, x7, [sp], #16
+	ldp x4, x5, [sp], #16
+	ldp x2, x3, [sp], #16
+	ldp x0, x1, [sp], #16
+	br x16
+	.globl vkGetGeneratedCommandsMemoryRequirementsNV
+	.type vkGetGeneratedCommandsMemoryRequirementsNV, %function
+vkGetGeneratedCommandsMemoryRequirementsNV:
+	stp x0, x1, [sp, #-16]!
+	stp x2, x3, [sp, #-16]!
+	stp x4, x5, [sp, #-16]!
+	stp x6, x7, [sp, #-16]!
+	stp x8, x9, [sp, #-16]!
+	stp x10, x11, [sp, #-16]!
+	mov w0, #490
+	bl nbv_resolve
+	mov x16, x0
+	ldp x10, x11, [sp], #16
 	ldp x8, x9, [sp], #16
 	ldp x6, x7, [sp], #16
 	ldp x4, x5, [sp], #16
@@ -4886,9 +9336,11 @@ vkGetImageDrmFormatModifierPropertiesEXT:
 	stp x4, x5, [sp, #-16]!
 	stp x6, x7, [sp, #-16]!
 	stp x8, x9, [sp, #-16]!
-	mov w0, #287
+	stp x10, x11, [sp, #-16]!
+	mov w0, #491
 	bl nbv_resolve
 	mov x16, x0
+	ldp x10, x11, [sp], #16
 	ldp x8, x9, [sp], #16
 	ldp x6, x7, [sp], #16
 	ldp x4, x5, [sp], #16
@@ -4903,9 +9355,11 @@ vkGetImageMemoryRequirements:
 	stp x4, x5, [sp, #-16]!
 	stp x6, x7, [sp, #-16]!
 	stp x8, x9, [sp, #-16]!
-	mov w0, #288
+	stp x10, x11, [sp, #-16]!
+	mov w0, #492
 	bl nbv_resolve
 	mov x16, x0
+	ldp x10, x11, [sp], #16
 	ldp x8, x9, [sp], #16
 	ldp x6, x7, [sp], #16
 	ldp x4, x5, [sp], #16
@@ -4920,9 +9374,11 @@ vkGetImageMemoryRequirements2:
 	stp x4, x5, [sp, #-16]!
 	stp x6, x7, [sp, #-16]!
 	stp x8, x9, [sp, #-16]!
-	mov w0, #289
+	stp x10, x11, [sp, #-16]!
+	mov w0, #493
 	bl nbv_resolve
 	mov x16, x0
+	ldp x10, x11, [sp], #16
 	ldp x8, x9, [sp], #16
 	ldp x6, x7, [sp], #16
 	ldp x4, x5, [sp], #16
@@ -4937,9 +9393,30 @@ vkGetImageMemoryRequirements2KHR:
 	stp x4, x5, [sp, #-16]!
 	stp x6, x7, [sp, #-16]!
 	stp x8, x9, [sp, #-16]!
-	mov w0, #290
+	stp x10, x11, [sp, #-16]!
+	mov w0, #494
 	bl nbv_resolve
 	mov x16, x0
+	ldp x10, x11, [sp], #16
+	ldp x8, x9, [sp], #16
+	ldp x6, x7, [sp], #16
+	ldp x4, x5, [sp], #16
+	ldp x2, x3, [sp], #16
+	ldp x0, x1, [sp], #16
+	br x16
+	.globl vkGetImageOpaqueCaptureDescriptorDataEXT
+	.type vkGetImageOpaqueCaptureDescriptorDataEXT, %function
+vkGetImageOpaqueCaptureDescriptorDataEXT:
+	stp x0, x1, [sp, #-16]!
+	stp x2, x3, [sp, #-16]!
+	stp x4, x5, [sp, #-16]!
+	stp x6, x7, [sp, #-16]!
+	stp x8, x9, [sp, #-16]!
+	stp x10, x11, [sp, #-16]!
+	mov w0, #495
+	bl nbv_resolve
+	mov x16, x0
+	ldp x10, x11, [sp], #16
 	ldp x8, x9, [sp], #16
 	ldp x6, x7, [sp], #16
 	ldp x4, x5, [sp], #16
@@ -4954,9 +9431,11 @@ vkGetImageSparseMemoryRequirements:
 	stp x4, x5, [sp, #-16]!
 	stp x6, x7, [sp, #-16]!
 	stp x8, x9, [sp, #-16]!
-	mov w0, #291
+	stp x10, x11, [sp, #-16]!
+	mov w0, #496
 	bl nbv_resolve
 	mov x16, x0
+	ldp x10, x11, [sp], #16
 	ldp x8, x9, [sp], #16
 	ldp x6, x7, [sp], #16
 	ldp x4, x5, [sp], #16
@@ -4971,9 +9450,11 @@ vkGetImageSparseMemoryRequirements2:
 	stp x4, x5, [sp, #-16]!
 	stp x6, x7, [sp, #-16]!
 	stp x8, x9, [sp, #-16]!
-	mov w0, #292
+	stp x10, x11, [sp, #-16]!
+	mov w0, #497
 	bl nbv_resolve
 	mov x16, x0
+	ldp x10, x11, [sp], #16
 	ldp x8, x9, [sp], #16
 	ldp x6, x7, [sp], #16
 	ldp x4, x5, [sp], #16
@@ -4988,9 +9469,11 @@ vkGetImageSparseMemoryRequirements2KHR:
 	stp x4, x5, [sp, #-16]!
 	stp x6, x7, [sp, #-16]!
 	stp x8, x9, [sp, #-16]!
-	mov w0, #293
+	stp x10, x11, [sp, #-16]!
+	mov w0, #498
 	bl nbv_resolve
 	mov x16, x0
+	ldp x10, x11, [sp], #16
 	ldp x8, x9, [sp], #16
 	ldp x6, x7, [sp], #16
 	ldp x4, x5, [sp], #16
@@ -5005,9 +9488,11 @@ vkGetImageSubresourceLayout:
 	stp x4, x5, [sp, #-16]!
 	stp x6, x7, [sp, #-16]!
 	stp x8, x9, [sp, #-16]!
-	mov w0, #294
+	stp x10, x11, [sp, #-16]!
+	mov w0, #499
 	bl nbv_resolve
 	mov x16, x0
+	ldp x10, x11, [sp], #16
 	ldp x8, x9, [sp], #16
 	ldp x6, x7, [sp], #16
 	ldp x4, x5, [sp], #16
@@ -5022,9 +9507,11 @@ vkGetImageSubresourceLayout2:
 	stp x4, x5, [sp, #-16]!
 	stp x6, x7, [sp, #-16]!
 	stp x8, x9, [sp, #-16]!
-	mov w0, #295
+	stp x10, x11, [sp, #-16]!
+	mov w0, #500
 	bl nbv_resolve
 	mov x16, x0
+	ldp x10, x11, [sp], #16
 	ldp x8, x9, [sp], #16
 	ldp x6, x7, [sp], #16
 	ldp x4, x5, [sp], #16
@@ -5039,9 +9526,11 @@ vkGetImageSubresourceLayout2EXT:
 	stp x4, x5, [sp, #-16]!
 	stp x6, x7, [sp, #-16]!
 	stp x8, x9, [sp, #-16]!
-	mov w0, #296
+	stp x10, x11, [sp, #-16]!
+	mov w0, #501
 	bl nbv_resolve
 	mov x16, x0
+	ldp x10, x11, [sp], #16
 	ldp x8, x9, [sp], #16
 	ldp x6, x7, [sp], #16
 	ldp x4, x5, [sp], #16
@@ -5056,9 +9545,68 @@ vkGetImageSubresourceLayout2KHR:
 	stp x4, x5, [sp, #-16]!
 	stp x6, x7, [sp, #-16]!
 	stp x8, x9, [sp, #-16]!
-	mov w0, #297
+	stp x10, x11, [sp, #-16]!
+	mov w0, #502
 	bl nbv_resolve
 	mov x16, x0
+	ldp x10, x11, [sp], #16
+	ldp x8, x9, [sp], #16
+	ldp x6, x7, [sp], #16
+	ldp x4, x5, [sp], #16
+	ldp x2, x3, [sp], #16
+	ldp x0, x1, [sp], #16
+	br x16
+	.globl vkGetImageViewAddressNVX
+	.type vkGetImageViewAddressNVX, %function
+vkGetImageViewAddressNVX:
+	stp x0, x1, [sp, #-16]!
+	stp x2, x3, [sp, #-16]!
+	stp x4, x5, [sp, #-16]!
+	stp x6, x7, [sp, #-16]!
+	stp x8, x9, [sp, #-16]!
+	stp x10, x11, [sp, #-16]!
+	mov w0, #503
+	bl nbv_resolve
+	mov x16, x0
+	ldp x10, x11, [sp], #16
+	ldp x8, x9, [sp], #16
+	ldp x6, x7, [sp], #16
+	ldp x4, x5, [sp], #16
+	ldp x2, x3, [sp], #16
+	ldp x0, x1, [sp], #16
+	br x16
+	.globl vkGetImageViewHandleNVX
+	.type vkGetImageViewHandleNVX, %function
+vkGetImageViewHandleNVX:
+	stp x0, x1, [sp, #-16]!
+	stp x2, x3, [sp, #-16]!
+	stp x4, x5, [sp, #-16]!
+	stp x6, x7, [sp, #-16]!
+	stp x8, x9, [sp, #-16]!
+	stp x10, x11, [sp, #-16]!
+	mov w0, #504
+	bl nbv_resolve
+	mov x16, x0
+	ldp x10, x11, [sp], #16
+	ldp x8, x9, [sp], #16
+	ldp x6, x7, [sp], #16
+	ldp x4, x5, [sp], #16
+	ldp x2, x3, [sp], #16
+	ldp x0, x1, [sp], #16
+	br x16
+	.globl vkGetImageViewOpaqueCaptureDescriptorDataEXT
+	.type vkGetImageViewOpaqueCaptureDescriptorDataEXT, %function
+vkGetImageViewOpaqueCaptureDescriptorDataEXT:
+	stp x0, x1, [sp, #-16]!
+	stp x2, x3, [sp, #-16]!
+	stp x4, x5, [sp, #-16]!
+	stp x6, x7, [sp, #-16]!
+	stp x8, x9, [sp, #-16]!
+	stp x10, x11, [sp, #-16]!
+	mov w0, #505
+	bl nbv_resolve
+	mov x16, x0
+	ldp x10, x11, [sp], #16
 	ldp x8, x9, [sp], #16
 	ldp x6, x7, [sp], #16
 	ldp x4, x5, [sp], #16
@@ -5073,9 +9621,30 @@ vkGetInstanceProcAddr:
 	stp x4, x5, [sp, #-16]!
 	stp x6, x7, [sp, #-16]!
 	stp x8, x9, [sp, #-16]!
-	mov w0, #298
+	stp x10, x11, [sp, #-16]!
+	mov w0, #506
 	bl nbv_resolve
 	mov x16, x0
+	ldp x10, x11, [sp], #16
+	ldp x8, x9, [sp], #16
+	ldp x6, x7, [sp], #16
+	ldp x4, x5, [sp], #16
+	ldp x2, x3, [sp], #16
+	ldp x0, x1, [sp], #16
+	br x16
+	.globl vkGetLatencyTimingsNV
+	.type vkGetLatencyTimingsNV, %function
+vkGetLatencyTimingsNV:
+	stp x0, x1, [sp, #-16]!
+	stp x2, x3, [sp, #-16]!
+	stp x4, x5, [sp, #-16]!
+	stp x6, x7, [sp, #-16]!
+	stp x8, x9, [sp, #-16]!
+	stp x10, x11, [sp, #-16]!
+	mov w0, #507
+	bl nbv_resolve
+	mov x16, x0
+	ldp x10, x11, [sp], #16
 	ldp x8, x9, [sp], #16
 	ldp x6, x7, [sp], #16
 	ldp x4, x5, [sp], #16
@@ -5090,9 +9659,11 @@ vkGetLinearImageLayout2GOOGLE:
 	stp x4, x5, [sp, #-16]!
 	stp x6, x7, [sp, #-16]!
 	stp x8, x9, [sp, #-16]!
-	mov w0, #299
+	stp x10, x11, [sp, #-16]!
+	mov w0, #508
 	bl nbv_resolve
 	mov x16, x0
+	ldp x10, x11, [sp], #16
 	ldp x8, x9, [sp], #16
 	ldp x6, x7, [sp], #16
 	ldp x4, x5, [sp], #16
@@ -5107,9 +9678,11 @@ vkGetLinearImageLayoutGOOGLE:
 	stp x4, x5, [sp, #-16]!
 	stp x6, x7, [sp, #-16]!
 	stp x8, x9, [sp, #-16]!
-	mov w0, #300
+	stp x10, x11, [sp, #-16]!
+	mov w0, #509
 	bl nbv_resolve
 	mov x16, x0
+	ldp x10, x11, [sp], #16
 	ldp x8, x9, [sp], #16
 	ldp x6, x7, [sp], #16
 	ldp x4, x5, [sp], #16
@@ -5124,9 +9697,11 @@ vkGetMemoryAndroidHardwareBufferANDROID:
 	stp x4, x5, [sp, #-16]!
 	stp x6, x7, [sp, #-16]!
 	stp x8, x9, [sp, #-16]!
-	mov w0, #301
+	stp x10, x11, [sp, #-16]!
+	mov w0, #510
 	bl nbv_resolve
 	mov x16, x0
+	ldp x10, x11, [sp], #16
 	ldp x8, x9, [sp], #16
 	ldp x6, x7, [sp], #16
 	ldp x4, x5, [sp], #16
@@ -5141,9 +9716,11 @@ vkGetMemoryFdKHR:
 	stp x4, x5, [sp, #-16]!
 	stp x6, x7, [sp, #-16]!
 	stp x8, x9, [sp, #-16]!
-	mov w0, #302
+	stp x10, x11, [sp, #-16]!
+	mov w0, #511
 	bl nbv_resolve
 	mov x16, x0
+	ldp x10, x11, [sp], #16
 	ldp x8, x9, [sp], #16
 	ldp x6, x7, [sp], #16
 	ldp x4, x5, [sp], #16
@@ -5158,9 +9735,11 @@ vkGetMemoryFdPropertiesKHR:
 	stp x4, x5, [sp, #-16]!
 	stp x6, x7, [sp, #-16]!
 	stp x8, x9, [sp, #-16]!
-	mov w0, #303
+	stp x10, x11, [sp, #-16]!
+	mov w0, #512
 	bl nbv_resolve
 	mov x16, x0
+	ldp x10, x11, [sp], #16
 	ldp x8, x9, [sp], #16
 	ldp x6, x7, [sp], #16
 	ldp x4, x5, [sp], #16
@@ -5175,9 +9754,11 @@ vkGetMemoryHostAddressInfoGOOGLE:
 	stp x4, x5, [sp, #-16]!
 	stp x6, x7, [sp, #-16]!
 	stp x8, x9, [sp, #-16]!
-	mov w0, #304
+	stp x10, x11, [sp, #-16]!
+	mov w0, #513
 	bl nbv_resolve
 	mov x16, x0
+	ldp x10, x11, [sp], #16
 	ldp x8, x9, [sp], #16
 	ldp x6, x7, [sp], #16
 	ldp x4, x5, [sp], #16
@@ -5192,9 +9773,239 @@ vkGetMemoryHostPointerPropertiesEXT:
 	stp x4, x5, [sp, #-16]!
 	stp x6, x7, [sp, #-16]!
 	stp x8, x9, [sp, #-16]!
-	mov w0, #305
+	stp x10, x11, [sp, #-16]!
+	mov w0, #514
 	bl nbv_resolve
 	mov x16, x0
+	ldp x10, x11, [sp], #16
+	ldp x8, x9, [sp], #16
+	ldp x6, x7, [sp], #16
+	ldp x4, x5, [sp], #16
+	ldp x2, x3, [sp], #16
+	ldp x0, x1, [sp], #16
+	br x16
+	.globl vkGetMemoryRemoteAddressNV
+	.type vkGetMemoryRemoteAddressNV, %function
+vkGetMemoryRemoteAddressNV:
+	stp x0, x1, [sp, #-16]!
+	stp x2, x3, [sp, #-16]!
+	stp x4, x5, [sp, #-16]!
+	stp x6, x7, [sp, #-16]!
+	stp x8, x9, [sp, #-16]!
+	stp x10, x11, [sp, #-16]!
+	mov w0, #515
+	bl nbv_resolve
+	mov x16, x0
+	ldp x10, x11, [sp], #16
+	ldp x8, x9, [sp], #16
+	ldp x6, x7, [sp], #16
+	ldp x4, x5, [sp], #16
+	ldp x2, x3, [sp], #16
+	ldp x0, x1, [sp], #16
+	br x16
+	.globl vkGetMicromapBuildSizesEXT
+	.type vkGetMicromapBuildSizesEXT, %function
+vkGetMicromapBuildSizesEXT:
+	stp x0, x1, [sp, #-16]!
+	stp x2, x3, [sp, #-16]!
+	stp x4, x5, [sp, #-16]!
+	stp x6, x7, [sp, #-16]!
+	stp x8, x9, [sp, #-16]!
+	stp x10, x11, [sp, #-16]!
+	mov w0, #516
+	bl nbv_resolve
+	mov x16, x0
+	ldp x10, x11, [sp], #16
+	ldp x8, x9, [sp], #16
+	ldp x6, x7, [sp], #16
+	ldp x4, x5, [sp], #16
+	ldp x2, x3, [sp], #16
+	ldp x0, x1, [sp], #16
+	br x16
+	.globl vkGetPastPresentationTimingGOOGLE
+	.type vkGetPastPresentationTimingGOOGLE, %function
+vkGetPastPresentationTimingGOOGLE:
+	stp x0, x1, [sp, #-16]!
+	stp x2, x3, [sp, #-16]!
+	stp x4, x5, [sp, #-16]!
+	stp x6, x7, [sp, #-16]!
+	stp x8, x9, [sp, #-16]!
+	stp x10, x11, [sp, #-16]!
+	mov w0, #517
+	bl nbv_resolve
+	mov x16, x0
+	ldp x10, x11, [sp], #16
+	ldp x8, x9, [sp], #16
+	ldp x6, x7, [sp], #16
+	ldp x4, x5, [sp], #16
+	ldp x2, x3, [sp], #16
+	ldp x0, x1, [sp], #16
+	br x16
+	.globl vkGetPerformanceParameterINTEL
+	.type vkGetPerformanceParameterINTEL, %function
+vkGetPerformanceParameterINTEL:
+	stp x0, x1, [sp, #-16]!
+	stp x2, x3, [sp, #-16]!
+	stp x4, x5, [sp, #-16]!
+	stp x6, x7, [sp, #-16]!
+	stp x8, x9, [sp, #-16]!
+	stp x10, x11, [sp, #-16]!
+	mov w0, #518
+	bl nbv_resolve
+	mov x16, x0
+	ldp x10, x11, [sp], #16
+	ldp x8, x9, [sp], #16
+	ldp x6, x7, [sp], #16
+	ldp x4, x5, [sp], #16
+	ldp x2, x3, [sp], #16
+	ldp x0, x1, [sp], #16
+	br x16
+	.globl vkGetPhysicalDeviceCalibrateableTimeDomainsEXT
+	.type vkGetPhysicalDeviceCalibrateableTimeDomainsEXT, %function
+vkGetPhysicalDeviceCalibrateableTimeDomainsEXT:
+	stp x0, x1, [sp, #-16]!
+	stp x2, x3, [sp, #-16]!
+	stp x4, x5, [sp, #-16]!
+	stp x6, x7, [sp, #-16]!
+	stp x8, x9, [sp, #-16]!
+	stp x10, x11, [sp, #-16]!
+	mov w0, #519
+	bl nbv_resolve
+	mov x16, x0
+	ldp x10, x11, [sp], #16
+	ldp x8, x9, [sp], #16
+	ldp x6, x7, [sp], #16
+	ldp x4, x5, [sp], #16
+	ldp x2, x3, [sp], #16
+	ldp x0, x1, [sp], #16
+	br x16
+	.globl vkGetPhysicalDeviceCalibrateableTimeDomainsKHR
+	.type vkGetPhysicalDeviceCalibrateableTimeDomainsKHR, %function
+vkGetPhysicalDeviceCalibrateableTimeDomainsKHR:
+	stp x0, x1, [sp, #-16]!
+	stp x2, x3, [sp, #-16]!
+	stp x4, x5, [sp, #-16]!
+	stp x6, x7, [sp, #-16]!
+	stp x8, x9, [sp, #-16]!
+	stp x10, x11, [sp, #-16]!
+	mov w0, #520
+	bl nbv_resolve
+	mov x16, x0
+	ldp x10, x11, [sp], #16
+	ldp x8, x9, [sp], #16
+	ldp x6, x7, [sp], #16
+	ldp x4, x5, [sp], #16
+	ldp x2, x3, [sp], #16
+	ldp x0, x1, [sp], #16
+	br x16
+	.globl vkGetPhysicalDeviceCooperativeMatrixPropertiesKHR
+	.type vkGetPhysicalDeviceCooperativeMatrixPropertiesKHR, %function
+vkGetPhysicalDeviceCooperativeMatrixPropertiesKHR:
+	stp x0, x1, [sp, #-16]!
+	stp x2, x3, [sp, #-16]!
+	stp x4, x5, [sp, #-16]!
+	stp x6, x7, [sp, #-16]!
+	stp x8, x9, [sp, #-16]!
+	stp x10, x11, [sp, #-16]!
+	mov w0, #521
+	bl nbv_resolve
+	mov x16, x0
+	ldp x10, x11, [sp], #16
+	ldp x8, x9, [sp], #16
+	ldp x6, x7, [sp], #16
+	ldp x4, x5, [sp], #16
+	ldp x2, x3, [sp], #16
+	ldp x0, x1, [sp], #16
+	br x16
+	.globl vkGetPhysicalDeviceCooperativeMatrixPropertiesNV
+	.type vkGetPhysicalDeviceCooperativeMatrixPropertiesNV, %function
+vkGetPhysicalDeviceCooperativeMatrixPropertiesNV:
+	stp x0, x1, [sp, #-16]!
+	stp x2, x3, [sp, #-16]!
+	stp x4, x5, [sp, #-16]!
+	stp x6, x7, [sp, #-16]!
+	stp x8, x9, [sp, #-16]!
+	stp x10, x11, [sp, #-16]!
+	mov w0, #522
+	bl nbv_resolve
+	mov x16, x0
+	ldp x10, x11, [sp], #16
+	ldp x8, x9, [sp], #16
+	ldp x6, x7, [sp], #16
+	ldp x4, x5, [sp], #16
+	ldp x2, x3, [sp], #16
+	ldp x0, x1, [sp], #16
+	br x16
+	.globl vkGetPhysicalDeviceDisplayPlaneProperties2KHR
+	.type vkGetPhysicalDeviceDisplayPlaneProperties2KHR, %function
+vkGetPhysicalDeviceDisplayPlaneProperties2KHR:
+	stp x0, x1, [sp, #-16]!
+	stp x2, x3, [sp, #-16]!
+	stp x4, x5, [sp, #-16]!
+	stp x6, x7, [sp, #-16]!
+	stp x8, x9, [sp, #-16]!
+	stp x10, x11, [sp, #-16]!
+	mov w0, #523
+	bl nbv_resolve
+	mov x16, x0
+	ldp x10, x11, [sp], #16
+	ldp x8, x9, [sp], #16
+	ldp x6, x7, [sp], #16
+	ldp x4, x5, [sp], #16
+	ldp x2, x3, [sp], #16
+	ldp x0, x1, [sp], #16
+	br x16
+	.globl vkGetPhysicalDeviceDisplayPlanePropertiesKHR
+	.type vkGetPhysicalDeviceDisplayPlanePropertiesKHR, %function
+vkGetPhysicalDeviceDisplayPlanePropertiesKHR:
+	stp x0, x1, [sp, #-16]!
+	stp x2, x3, [sp, #-16]!
+	stp x4, x5, [sp, #-16]!
+	stp x6, x7, [sp, #-16]!
+	stp x8, x9, [sp, #-16]!
+	stp x10, x11, [sp, #-16]!
+	mov w0, #524
+	bl nbv_resolve
+	mov x16, x0
+	ldp x10, x11, [sp], #16
+	ldp x8, x9, [sp], #16
+	ldp x6, x7, [sp], #16
+	ldp x4, x5, [sp], #16
+	ldp x2, x3, [sp], #16
+	ldp x0, x1, [sp], #16
+	br x16
+	.globl vkGetPhysicalDeviceDisplayProperties2KHR
+	.type vkGetPhysicalDeviceDisplayProperties2KHR, %function
+vkGetPhysicalDeviceDisplayProperties2KHR:
+	stp x0, x1, [sp, #-16]!
+	stp x2, x3, [sp, #-16]!
+	stp x4, x5, [sp, #-16]!
+	stp x6, x7, [sp, #-16]!
+	stp x8, x9, [sp, #-16]!
+	stp x10, x11, [sp, #-16]!
+	mov w0, #525
+	bl nbv_resolve
+	mov x16, x0
+	ldp x10, x11, [sp], #16
+	ldp x8, x9, [sp], #16
+	ldp x6, x7, [sp], #16
+	ldp x4, x5, [sp], #16
+	ldp x2, x3, [sp], #16
+	ldp x0, x1, [sp], #16
+	br x16
+	.globl vkGetPhysicalDeviceDisplayPropertiesKHR
+	.type vkGetPhysicalDeviceDisplayPropertiesKHR, %function
+vkGetPhysicalDeviceDisplayPropertiesKHR:
+	stp x0, x1, [sp, #-16]!
+	stp x2, x3, [sp, #-16]!
+	stp x4, x5, [sp, #-16]!
+	stp x6, x7, [sp, #-16]!
+	stp x8, x9, [sp, #-16]!
+	stp x10, x11, [sp, #-16]!
+	mov w0, #526
+	bl nbv_resolve
+	mov x16, x0
+	ldp x10, x11, [sp], #16
 	ldp x8, x9, [sp], #16
 	ldp x6, x7, [sp], #16
 	ldp x4, x5, [sp], #16
@@ -5209,9 +10020,11 @@ vkGetPhysicalDeviceExternalBufferProperties:
 	stp x4, x5, [sp, #-16]!
 	stp x6, x7, [sp, #-16]!
 	stp x8, x9, [sp, #-16]!
-	mov w0, #306
+	stp x10, x11, [sp, #-16]!
+	mov w0, #527
 	bl nbv_resolve
 	mov x16, x0
+	ldp x10, x11, [sp], #16
 	ldp x8, x9, [sp], #16
 	ldp x6, x7, [sp], #16
 	ldp x4, x5, [sp], #16
@@ -5226,9 +10039,11 @@ vkGetPhysicalDeviceExternalBufferPropertiesKHR:
 	stp x4, x5, [sp, #-16]!
 	stp x6, x7, [sp, #-16]!
 	stp x8, x9, [sp, #-16]!
-	mov w0, #307
+	stp x10, x11, [sp, #-16]!
+	mov w0, #528
 	bl nbv_resolve
 	mov x16, x0
+	ldp x10, x11, [sp], #16
 	ldp x8, x9, [sp], #16
 	ldp x6, x7, [sp], #16
 	ldp x4, x5, [sp], #16
@@ -5243,9 +10058,11 @@ vkGetPhysicalDeviceExternalFenceProperties:
 	stp x4, x5, [sp, #-16]!
 	stp x6, x7, [sp, #-16]!
 	stp x8, x9, [sp, #-16]!
-	mov w0, #308
+	stp x10, x11, [sp, #-16]!
+	mov w0, #529
 	bl nbv_resolve
 	mov x16, x0
+	ldp x10, x11, [sp], #16
 	ldp x8, x9, [sp], #16
 	ldp x6, x7, [sp], #16
 	ldp x4, x5, [sp], #16
@@ -5260,9 +10077,30 @@ vkGetPhysicalDeviceExternalFencePropertiesKHR:
 	stp x4, x5, [sp, #-16]!
 	stp x6, x7, [sp, #-16]!
 	stp x8, x9, [sp, #-16]!
-	mov w0, #309
+	stp x10, x11, [sp, #-16]!
+	mov w0, #530
 	bl nbv_resolve
 	mov x16, x0
+	ldp x10, x11, [sp], #16
+	ldp x8, x9, [sp], #16
+	ldp x6, x7, [sp], #16
+	ldp x4, x5, [sp], #16
+	ldp x2, x3, [sp], #16
+	ldp x0, x1, [sp], #16
+	br x16
+	.globl vkGetPhysicalDeviceExternalImageFormatPropertiesNV
+	.type vkGetPhysicalDeviceExternalImageFormatPropertiesNV, %function
+vkGetPhysicalDeviceExternalImageFormatPropertiesNV:
+	stp x0, x1, [sp, #-16]!
+	stp x2, x3, [sp, #-16]!
+	stp x4, x5, [sp, #-16]!
+	stp x6, x7, [sp, #-16]!
+	stp x8, x9, [sp, #-16]!
+	stp x10, x11, [sp, #-16]!
+	mov w0, #531
+	bl nbv_resolve
+	mov x16, x0
+	ldp x10, x11, [sp], #16
 	ldp x8, x9, [sp], #16
 	ldp x6, x7, [sp], #16
 	ldp x4, x5, [sp], #16
@@ -5277,9 +10115,11 @@ vkGetPhysicalDeviceExternalSemaphoreProperties:
 	stp x4, x5, [sp, #-16]!
 	stp x6, x7, [sp, #-16]!
 	stp x8, x9, [sp, #-16]!
-	mov w0, #310
+	stp x10, x11, [sp, #-16]!
+	mov w0, #532
 	bl nbv_resolve
 	mov x16, x0
+	ldp x10, x11, [sp], #16
 	ldp x8, x9, [sp], #16
 	ldp x6, x7, [sp], #16
 	ldp x4, x5, [sp], #16
@@ -5294,9 +10134,11 @@ vkGetPhysicalDeviceExternalSemaphorePropertiesKHR:
 	stp x4, x5, [sp, #-16]!
 	stp x6, x7, [sp, #-16]!
 	stp x8, x9, [sp, #-16]!
-	mov w0, #311
+	stp x10, x11, [sp, #-16]!
+	mov w0, #533
 	bl nbv_resolve
 	mov x16, x0
+	ldp x10, x11, [sp], #16
 	ldp x8, x9, [sp], #16
 	ldp x6, x7, [sp], #16
 	ldp x4, x5, [sp], #16
@@ -5311,9 +10153,11 @@ vkGetPhysicalDeviceFeatures:
 	stp x4, x5, [sp, #-16]!
 	stp x6, x7, [sp, #-16]!
 	stp x8, x9, [sp, #-16]!
-	mov w0, #312
+	stp x10, x11, [sp, #-16]!
+	mov w0, #534
 	bl nbv_resolve
 	mov x16, x0
+	ldp x10, x11, [sp], #16
 	ldp x8, x9, [sp], #16
 	ldp x6, x7, [sp], #16
 	ldp x4, x5, [sp], #16
@@ -5328,9 +10172,11 @@ vkGetPhysicalDeviceFeatures2:
 	stp x4, x5, [sp, #-16]!
 	stp x6, x7, [sp, #-16]!
 	stp x8, x9, [sp, #-16]!
-	mov w0, #313
+	stp x10, x11, [sp, #-16]!
+	mov w0, #535
 	bl nbv_resolve
 	mov x16, x0
+	ldp x10, x11, [sp], #16
 	ldp x8, x9, [sp], #16
 	ldp x6, x7, [sp], #16
 	ldp x4, x5, [sp], #16
@@ -5345,9 +10191,11 @@ vkGetPhysicalDeviceFeatures2KHR:
 	stp x4, x5, [sp, #-16]!
 	stp x6, x7, [sp, #-16]!
 	stp x8, x9, [sp, #-16]!
-	mov w0, #314
+	stp x10, x11, [sp, #-16]!
+	mov w0, #536
 	bl nbv_resolve
 	mov x16, x0
+	ldp x10, x11, [sp], #16
 	ldp x8, x9, [sp], #16
 	ldp x6, x7, [sp], #16
 	ldp x4, x5, [sp], #16
@@ -5362,9 +10210,11 @@ vkGetPhysicalDeviceFormatProperties:
 	stp x4, x5, [sp, #-16]!
 	stp x6, x7, [sp, #-16]!
 	stp x8, x9, [sp, #-16]!
-	mov w0, #315
+	stp x10, x11, [sp, #-16]!
+	mov w0, #537
 	bl nbv_resolve
 	mov x16, x0
+	ldp x10, x11, [sp], #16
 	ldp x8, x9, [sp], #16
 	ldp x6, x7, [sp], #16
 	ldp x4, x5, [sp], #16
@@ -5379,9 +10229,11 @@ vkGetPhysicalDeviceFormatProperties2:
 	stp x4, x5, [sp, #-16]!
 	stp x6, x7, [sp, #-16]!
 	stp x8, x9, [sp, #-16]!
-	mov w0, #316
+	stp x10, x11, [sp, #-16]!
+	mov w0, #538
 	bl nbv_resolve
 	mov x16, x0
+	ldp x10, x11, [sp], #16
 	ldp x8, x9, [sp], #16
 	ldp x6, x7, [sp], #16
 	ldp x4, x5, [sp], #16
@@ -5396,9 +10248,11 @@ vkGetPhysicalDeviceFormatProperties2EPNS2_4base8BumpPoolEmP18Vk:
 	stp x4, x5, [sp, #-16]!
 	stp x6, x7, [sp, #-16]!
 	stp x8, x9, [sp, #-16]!
-	mov w0, #317
+	stp x10, x11, [sp, #-16]!
+	mov w0, #539
 	bl nbv_resolve
 	mov x16, x0
+	ldp x10, x11, [sp], #16
 	ldp x8, x9, [sp], #16
 	ldp x6, x7, [sp], #16
 	ldp x4, x5, [sp], #16
@@ -5413,9 +10267,11 @@ vkGetPhysicalDeviceFormatProperties2EPNS_4base8BumpPoolEmP18VkP:
 	stp x4, x5, [sp, #-16]!
 	stp x6, x7, [sp, #-16]!
 	stp x8, x9, [sp, #-16]!
-	mov w0, #318
+	stp x10, x11, [sp, #-16]!
+	mov w0, #540
 	bl nbv_resolve
 	mov x16, x0
+	ldp x10, x11, [sp], #16
 	ldp x8, x9, [sp], #16
 	ldp x6, x7, [sp], #16
 	ldp x4, x5, [sp], #16
@@ -5430,9 +10286,11 @@ vkGetPhysicalDeviceFormatProperties2KHR:
 	stp x4, x5, [sp, #-16]!
 	stp x6, x7, [sp, #-16]!
 	stp x8, x9, [sp, #-16]!
-	mov w0, #319
+	stp x10, x11, [sp, #-16]!
+	mov w0, #541
 	bl nbv_resolve
 	mov x16, x0
+	ldp x10, x11, [sp], #16
 	ldp x8, x9, [sp], #16
 	ldp x6, x7, [sp], #16
 	ldp x4, x5, [sp], #16
@@ -5447,9 +10305,11 @@ vkGetPhysicalDeviceFormatPropertiesEPNS2_4base8BumpPoolEmP18VkP:
 	stp x4, x5, [sp, #-16]!
 	stp x6, x7, [sp, #-16]!
 	stp x8, x9, [sp, #-16]!
-	mov w0, #320
+	stp x10, x11, [sp, #-16]!
+	mov w0, #542
 	bl nbv_resolve
 	mov x16, x0
+	ldp x10, x11, [sp], #16
 	ldp x8, x9, [sp], #16
 	ldp x6, x7, [sp], #16
 	ldp x4, x5, [sp], #16
@@ -5464,9 +10324,30 @@ vkGetPhysicalDeviceFormatPropertiesEPNS_4base8BumpPoolEmP18VkPh:
 	stp x4, x5, [sp, #-16]!
 	stp x6, x7, [sp, #-16]!
 	stp x8, x9, [sp, #-16]!
-	mov w0, #321
+	stp x10, x11, [sp, #-16]!
+	mov w0, #543
 	bl nbv_resolve
 	mov x16, x0
+	ldp x10, x11, [sp], #16
+	ldp x8, x9, [sp], #16
+	ldp x6, x7, [sp], #16
+	ldp x4, x5, [sp], #16
+	ldp x2, x3, [sp], #16
+	ldp x0, x1, [sp], #16
+	br x16
+	.globl vkGetPhysicalDeviceFragmentShadingRatesKHR
+	.type vkGetPhysicalDeviceFragmentShadingRatesKHR, %function
+vkGetPhysicalDeviceFragmentShadingRatesKHR:
+	stp x0, x1, [sp, #-16]!
+	stp x2, x3, [sp, #-16]!
+	stp x4, x5, [sp, #-16]!
+	stp x6, x7, [sp, #-16]!
+	stp x8, x9, [sp, #-16]!
+	stp x10, x11, [sp, #-16]!
+	mov w0, #544
+	bl nbv_resolve
+	mov x16, x0
+	ldp x10, x11, [sp], #16
 	ldp x8, x9, [sp], #16
 	ldp x6, x7, [sp], #16
 	ldp x4, x5, [sp], #16
@@ -5481,9 +10362,11 @@ vkGetPhysicalDeviceImageFormatProperties:
 	stp x4, x5, [sp, #-16]!
 	stp x6, x7, [sp, #-16]!
 	stp x8, x9, [sp, #-16]!
-	mov w0, #322
+	stp x10, x11, [sp, #-16]!
+	mov w0, #545
 	bl nbv_resolve
 	mov x16, x0
+	ldp x10, x11, [sp], #16
 	ldp x8, x9, [sp], #16
 	ldp x6, x7, [sp], #16
 	ldp x4, x5, [sp], #16
@@ -5498,9 +10381,11 @@ vkGetPhysicalDeviceImageFormatProperties2:
 	stp x4, x5, [sp, #-16]!
 	stp x6, x7, [sp, #-16]!
 	stp x8, x9, [sp, #-16]!
-	mov w0, #323
+	stp x10, x11, [sp, #-16]!
+	mov w0, #546
 	bl nbv_resolve
 	mov x16, x0
+	ldp x10, x11, [sp], #16
 	ldp x8, x9, [sp], #16
 	ldp x6, x7, [sp], #16
 	ldp x4, x5, [sp], #16
@@ -5515,9 +10400,11 @@ vkGetPhysicalDeviceImageFormatProperties2KHR:
 	stp x4, x5, [sp, #-16]!
 	stp x6, x7, [sp, #-16]!
 	stp x8, x9, [sp, #-16]!
-	mov w0, #324
+	stp x10, x11, [sp, #-16]!
+	mov w0, #547
 	bl nbv_resolve
 	mov x16, x0
+	ldp x10, x11, [sp], #16
 	ldp x8, x9, [sp], #16
 	ldp x6, x7, [sp], #16
 	ldp x4, x5, [sp], #16
@@ -5532,9 +10419,11 @@ vkGetPhysicalDeviceMemoryProperties:
 	stp x4, x5, [sp, #-16]!
 	stp x6, x7, [sp, #-16]!
 	stp x8, x9, [sp, #-16]!
-	mov w0, #325
+	stp x10, x11, [sp, #-16]!
+	mov w0, #548
 	bl nbv_resolve
 	mov x16, x0
+	ldp x10, x11, [sp], #16
 	ldp x8, x9, [sp], #16
 	ldp x6, x7, [sp], #16
 	ldp x4, x5, [sp], #16
@@ -5549,9 +10438,11 @@ vkGetPhysicalDeviceMemoryProperties2:
 	stp x4, x5, [sp, #-16]!
 	stp x6, x7, [sp, #-16]!
 	stp x8, x9, [sp, #-16]!
-	mov w0, #326
+	stp x10, x11, [sp, #-16]!
+	mov w0, #549
 	bl nbv_resolve
 	mov x16, x0
+	ldp x10, x11, [sp], #16
 	ldp x8, x9, [sp], #16
 	ldp x6, x7, [sp], #16
 	ldp x4, x5, [sp], #16
@@ -5566,9 +10457,49 @@ vkGetPhysicalDeviceMemoryProperties2KHR:
 	stp x4, x5, [sp, #-16]!
 	stp x6, x7, [sp, #-16]!
 	stp x8, x9, [sp, #-16]!
-	mov w0, #327
+	stp x10, x11, [sp, #-16]!
+	mov w0, #550
 	bl nbv_resolve
 	mov x16, x0
+	ldp x10, x11, [sp], #16
+	ldp x8, x9, [sp], #16
+	ldp x6, x7, [sp], #16
+	ldp x4, x5, [sp], #16
+	ldp x2, x3, [sp], #16
+	ldp x0, x1, [sp], #16
+	br x16
+	.globl vkGetPhysicalDeviceMultisamplePropertiesEXT
+	.type vkGetPhysicalDeviceMultisamplePropertiesEXT, %function
+vkGetPhysicalDeviceMultisamplePropertiesEXT:
+	stp x0, x1, [sp, #-16]!
+	stp x2, x3, [sp, #-16]!
+	stp x4, x5, [sp, #-16]!
+	stp x6, x7, [sp, #-16]!
+	stp x8, x9, [sp, #-16]!
+	stp x10, x11, [sp, #-16]!
+	mov w0, #551
+	bl nbv_resolve
+	mov x16, x0
+	ldp x10, x11, [sp], #16
+	ldp x8, x9, [sp], #16
+	ldp x6, x7, [sp], #16
+	ldp x4, x5, [sp], #16
+	ldp x2, x3, [sp], #16
+	ldp x0, x1, [sp], #16
+	br x16
+	.globl vkGetPhysicalDeviceOpticalFlowImageFormatsNV
+	.type vkGetPhysicalDeviceOpticalFlowImageFormatsNV, %function
+vkGetPhysicalDeviceOpticalFlowImageFormatsNV:
+	stp x0, x1, [sp, #-16]!
+	stp x2, x3, [sp, #-16]!
+	stp x4, x5, [sp, #-16]!
+	stp x6, x7, [sp, #-16]!
+	stp x8, x9, [sp, #-16]!
+	stp x10, x11, [sp, #-16]!
+	mov w0, #552
+	bl nbv_resolve
+	mov x16, x0
+	ldp x10, x11, [sp], #16
 	ldp x8, x9, [sp], #16
 	ldp x6, x7, [sp], #16
 	ldp x4, x5, [sp], #16
@@ -5583,9 +10514,11 @@ vkGetPhysicalDevicePresentRectanglesKHR:
 	stp x4, x5, [sp, #-16]!
 	stp x6, x7, [sp, #-16]!
 	stp x8, x9, [sp, #-16]!
-	mov w0, #328
+	stp x10, x11, [sp, #-16]!
+	mov w0, #553
 	bl nbv_resolve
 	mov x16, x0
+	ldp x10, x11, [sp], #16
 	ldp x8, x9, [sp], #16
 	ldp x6, x7, [sp], #16
 	ldp x4, x5, [sp], #16
@@ -5600,9 +10533,11 @@ vkGetPhysicalDeviceProperties:
 	stp x4, x5, [sp, #-16]!
 	stp x6, x7, [sp, #-16]!
 	stp x8, x9, [sp, #-16]!
-	mov w0, #329
+	stp x10, x11, [sp, #-16]!
+	mov w0, #554
 	bl nbv_resolve
 	mov x16, x0
+	ldp x10, x11, [sp], #16
 	ldp x8, x9, [sp], #16
 	ldp x6, x7, [sp], #16
 	ldp x4, x5, [sp], #16
@@ -5617,9 +10552,11 @@ vkGetPhysicalDeviceProperties2:
 	stp x4, x5, [sp, #-16]!
 	stp x6, x7, [sp, #-16]!
 	stp x8, x9, [sp, #-16]!
-	mov w0, #330
+	stp x10, x11, [sp, #-16]!
+	mov w0, #555
 	bl nbv_resolve
 	mov x16, x0
+	ldp x10, x11, [sp], #16
 	ldp x8, x9, [sp], #16
 	ldp x6, x7, [sp], #16
 	ldp x4, x5, [sp], #16
@@ -5634,9 +10571,30 @@ vkGetPhysicalDeviceProperties2KHR:
 	stp x4, x5, [sp, #-16]!
 	stp x6, x7, [sp, #-16]!
 	stp x8, x9, [sp, #-16]!
-	mov w0, #331
+	stp x10, x11, [sp, #-16]!
+	mov w0, #556
 	bl nbv_resolve
 	mov x16, x0
+	ldp x10, x11, [sp], #16
+	ldp x8, x9, [sp], #16
+	ldp x6, x7, [sp], #16
+	ldp x4, x5, [sp], #16
+	ldp x2, x3, [sp], #16
+	ldp x0, x1, [sp], #16
+	br x16
+	.globl vkGetPhysicalDeviceQueueFamilyPerformanceQueryPassesKHR
+	.type vkGetPhysicalDeviceQueueFamilyPerformanceQueryPassesKHR, %function
+vkGetPhysicalDeviceQueueFamilyPerformanceQueryPassesKHR:
+	stp x0, x1, [sp, #-16]!
+	stp x2, x3, [sp, #-16]!
+	stp x4, x5, [sp, #-16]!
+	stp x6, x7, [sp, #-16]!
+	stp x8, x9, [sp, #-16]!
+	stp x10, x11, [sp, #-16]!
+	mov w0, #557
+	bl nbv_resolve
+	mov x16, x0
+	ldp x10, x11, [sp], #16
 	ldp x8, x9, [sp], #16
 	ldp x6, x7, [sp], #16
 	ldp x4, x5, [sp], #16
@@ -5651,9 +10609,11 @@ vkGetPhysicalDeviceQueueFamilyProperties:
 	stp x4, x5, [sp, #-16]!
 	stp x6, x7, [sp, #-16]!
 	stp x8, x9, [sp, #-16]!
-	mov w0, #332
+	stp x10, x11, [sp, #-16]!
+	mov w0, #558
 	bl nbv_resolve
 	mov x16, x0
+	ldp x10, x11, [sp], #16
 	ldp x8, x9, [sp], #16
 	ldp x6, x7, [sp], #16
 	ldp x4, x5, [sp], #16
@@ -5668,9 +10628,11 @@ vkGetPhysicalDeviceQueueFamilyProperties2:
 	stp x4, x5, [sp, #-16]!
 	stp x6, x7, [sp, #-16]!
 	stp x8, x9, [sp, #-16]!
-	mov w0, #333
+	stp x10, x11, [sp, #-16]!
+	mov w0, #559
 	bl nbv_resolve
 	mov x16, x0
+	ldp x10, x11, [sp], #16
 	ldp x8, x9, [sp], #16
 	ldp x6, x7, [sp], #16
 	ldp x4, x5, [sp], #16
@@ -5685,9 +10647,11 @@ vkGetPhysicalDeviceQueueFamilyProperties2KHR:
 	stp x4, x5, [sp, #-16]!
 	stp x6, x7, [sp, #-16]!
 	stp x8, x9, [sp, #-16]!
-	mov w0, #334
+	stp x10, x11, [sp, #-16]!
+	mov w0, #560
 	bl nbv_resolve
 	mov x16, x0
+	ldp x10, x11, [sp], #16
 	ldp x8, x9, [sp], #16
 	ldp x6, x7, [sp], #16
 	ldp x4, x5, [sp], #16
@@ -5702,9 +10666,11 @@ vkGetPhysicalDeviceSparseImageFormatProperties:
 	stp x4, x5, [sp, #-16]!
 	stp x6, x7, [sp, #-16]!
 	stp x8, x9, [sp, #-16]!
-	mov w0, #335
+	stp x10, x11, [sp, #-16]!
+	mov w0, #561
 	bl nbv_resolve
 	mov x16, x0
+	ldp x10, x11, [sp], #16
 	ldp x8, x9, [sp], #16
 	ldp x6, x7, [sp], #16
 	ldp x4, x5, [sp], #16
@@ -5719,9 +10685,11 @@ vkGetPhysicalDeviceSparseImageFormatProperties2:
 	stp x4, x5, [sp, #-16]!
 	stp x6, x7, [sp, #-16]!
 	stp x8, x9, [sp, #-16]!
-	mov w0, #336
+	stp x10, x11, [sp, #-16]!
+	mov w0, #562
 	bl nbv_resolve
 	mov x16, x0
+	ldp x10, x11, [sp], #16
 	ldp x8, x9, [sp], #16
 	ldp x6, x7, [sp], #16
 	ldp x4, x5, [sp], #16
@@ -5736,9 +10704,68 @@ vkGetPhysicalDeviceSparseImageFormatProperties2KHR:
 	stp x4, x5, [sp, #-16]!
 	stp x6, x7, [sp, #-16]!
 	stp x8, x9, [sp, #-16]!
-	mov w0, #337
+	stp x10, x11, [sp, #-16]!
+	mov w0, #563
 	bl nbv_resolve
 	mov x16, x0
+	ldp x10, x11, [sp], #16
+	ldp x8, x9, [sp], #16
+	ldp x6, x7, [sp], #16
+	ldp x4, x5, [sp], #16
+	ldp x2, x3, [sp], #16
+	ldp x0, x1, [sp], #16
+	br x16
+	.globl vkGetPhysicalDeviceSupportedFramebufferMixedSamplesCombinationsNV
+	.type vkGetPhysicalDeviceSupportedFramebufferMixedSamplesCombinationsNV, %function
+vkGetPhysicalDeviceSupportedFramebufferMixedSamplesCombinationsNV:
+	stp x0, x1, [sp, #-16]!
+	stp x2, x3, [sp, #-16]!
+	stp x4, x5, [sp, #-16]!
+	stp x6, x7, [sp, #-16]!
+	stp x8, x9, [sp, #-16]!
+	stp x10, x11, [sp, #-16]!
+	mov w0, #564
+	bl nbv_resolve
+	mov x16, x0
+	ldp x10, x11, [sp], #16
+	ldp x8, x9, [sp], #16
+	ldp x6, x7, [sp], #16
+	ldp x4, x5, [sp], #16
+	ldp x2, x3, [sp], #16
+	ldp x0, x1, [sp], #16
+	br x16
+	.globl vkGetPhysicalDeviceSurfaceCapabilities2EXT
+	.type vkGetPhysicalDeviceSurfaceCapabilities2EXT, %function
+vkGetPhysicalDeviceSurfaceCapabilities2EXT:
+	stp x0, x1, [sp, #-16]!
+	stp x2, x3, [sp, #-16]!
+	stp x4, x5, [sp, #-16]!
+	stp x6, x7, [sp, #-16]!
+	stp x8, x9, [sp, #-16]!
+	stp x10, x11, [sp, #-16]!
+	mov w0, #565
+	bl nbv_resolve
+	mov x16, x0
+	ldp x10, x11, [sp], #16
+	ldp x8, x9, [sp], #16
+	ldp x6, x7, [sp], #16
+	ldp x4, x5, [sp], #16
+	ldp x2, x3, [sp], #16
+	ldp x0, x1, [sp], #16
+	br x16
+	.globl vkGetPhysicalDeviceSurfaceCapabilities2KHR
+	.type vkGetPhysicalDeviceSurfaceCapabilities2KHR, %function
+vkGetPhysicalDeviceSurfaceCapabilities2KHR:
+	stp x0, x1, [sp, #-16]!
+	stp x2, x3, [sp, #-16]!
+	stp x4, x5, [sp, #-16]!
+	stp x6, x7, [sp, #-16]!
+	stp x8, x9, [sp, #-16]!
+	stp x10, x11, [sp, #-16]!
+	mov w0, #566
+	bl nbv_resolve
+	mov x16, x0
+	ldp x10, x11, [sp], #16
 	ldp x8, x9, [sp], #16
 	ldp x6, x7, [sp], #16
 	ldp x4, x5, [sp], #16
@@ -5753,9 +10780,30 @@ vkGetPhysicalDeviceSurfaceCapabilitiesKHR:
 	stp x4, x5, [sp, #-16]!
 	stp x6, x7, [sp, #-16]!
 	stp x8, x9, [sp, #-16]!
-	mov w0, #338
+	stp x10, x11, [sp, #-16]!
+	mov w0, #567
 	bl nbv_resolve
 	mov x16, x0
+	ldp x10, x11, [sp], #16
+	ldp x8, x9, [sp], #16
+	ldp x6, x7, [sp], #16
+	ldp x4, x5, [sp], #16
+	ldp x2, x3, [sp], #16
+	ldp x0, x1, [sp], #16
+	br x16
+	.globl vkGetPhysicalDeviceSurfaceFormats2KHR
+	.type vkGetPhysicalDeviceSurfaceFormats2KHR, %function
+vkGetPhysicalDeviceSurfaceFormats2KHR:
+	stp x0, x1, [sp, #-16]!
+	stp x2, x3, [sp, #-16]!
+	stp x4, x5, [sp, #-16]!
+	stp x6, x7, [sp, #-16]!
+	stp x8, x9, [sp, #-16]!
+	stp x10, x11, [sp, #-16]!
+	mov w0, #568
+	bl nbv_resolve
+	mov x16, x0
+	ldp x10, x11, [sp], #16
 	ldp x8, x9, [sp], #16
 	ldp x6, x7, [sp], #16
 	ldp x4, x5, [sp], #16
@@ -5770,9 +10818,11 @@ vkGetPhysicalDeviceSurfaceFormatsKHR:
 	stp x4, x5, [sp, #-16]!
 	stp x6, x7, [sp, #-16]!
 	stp x8, x9, [sp, #-16]!
-	mov w0, #339
+	stp x10, x11, [sp, #-16]!
+	mov w0, #569
 	bl nbv_resolve
 	mov x16, x0
+	ldp x10, x11, [sp], #16
 	ldp x8, x9, [sp], #16
 	ldp x6, x7, [sp], #16
 	ldp x4, x5, [sp], #16
@@ -5787,9 +10837,11 @@ vkGetPhysicalDeviceSurfacePresentModesKHR:
 	stp x4, x5, [sp, #-16]!
 	stp x6, x7, [sp, #-16]!
 	stp x8, x9, [sp, #-16]!
-	mov w0, #340
+	stp x10, x11, [sp, #-16]!
+	mov w0, #570
 	bl nbv_resolve
 	mov x16, x0
+	ldp x10, x11, [sp], #16
 	ldp x8, x9, [sp], #16
 	ldp x6, x7, [sp], #16
 	ldp x4, x5, [sp], #16
@@ -5804,9 +10856,11 @@ vkGetPhysicalDeviceSurfaceSupportKHR:
 	stp x4, x5, [sp, #-16]!
 	stp x6, x7, [sp, #-16]!
 	stp x8, x9, [sp, #-16]!
-	mov w0, #341
+	stp x10, x11, [sp, #-16]!
+	mov w0, #571
 	bl nbv_resolve
 	mov x16, x0
+	ldp x10, x11, [sp], #16
 	ldp x8, x9, [sp], #16
 	ldp x6, x7, [sp], #16
 	ldp x4, x5, [sp], #16
@@ -5821,9 +10875,11 @@ vkGetPhysicalDeviceToolProperties:
 	stp x4, x5, [sp, #-16]!
 	stp x6, x7, [sp, #-16]!
 	stp x8, x9, [sp, #-16]!
-	mov w0, #342
+	stp x10, x11, [sp, #-16]!
+	mov w0, #572
 	bl nbv_resolve
 	mov x16, x0
+	ldp x10, x11, [sp], #16
 	ldp x8, x9, [sp], #16
 	ldp x6, x7, [sp], #16
 	ldp x4, x5, [sp], #16
@@ -5838,9 +10894,68 @@ vkGetPhysicalDeviceToolPropertiesEXT:
 	stp x4, x5, [sp, #-16]!
 	stp x6, x7, [sp, #-16]!
 	stp x8, x9, [sp, #-16]!
-	mov w0, #343
+	stp x10, x11, [sp, #-16]!
+	mov w0, #573
 	bl nbv_resolve
 	mov x16, x0
+	ldp x10, x11, [sp], #16
+	ldp x8, x9, [sp], #16
+	ldp x6, x7, [sp], #16
+	ldp x4, x5, [sp], #16
+	ldp x2, x3, [sp], #16
+	ldp x0, x1, [sp], #16
+	br x16
+	.globl vkGetPhysicalDeviceVideoCapabilitiesKHR
+	.type vkGetPhysicalDeviceVideoCapabilitiesKHR, %function
+vkGetPhysicalDeviceVideoCapabilitiesKHR:
+	stp x0, x1, [sp, #-16]!
+	stp x2, x3, [sp, #-16]!
+	stp x4, x5, [sp, #-16]!
+	stp x6, x7, [sp, #-16]!
+	stp x8, x9, [sp, #-16]!
+	stp x10, x11, [sp, #-16]!
+	mov w0, #574
+	bl nbv_resolve
+	mov x16, x0
+	ldp x10, x11, [sp], #16
+	ldp x8, x9, [sp], #16
+	ldp x6, x7, [sp], #16
+	ldp x4, x5, [sp], #16
+	ldp x2, x3, [sp], #16
+	ldp x0, x1, [sp], #16
+	br x16
+	.globl vkGetPhysicalDeviceVideoEncodeQualityLevelPropertiesKHR
+	.type vkGetPhysicalDeviceVideoEncodeQualityLevelPropertiesKHR, %function
+vkGetPhysicalDeviceVideoEncodeQualityLevelPropertiesKHR:
+	stp x0, x1, [sp, #-16]!
+	stp x2, x3, [sp, #-16]!
+	stp x4, x5, [sp, #-16]!
+	stp x6, x7, [sp, #-16]!
+	stp x8, x9, [sp, #-16]!
+	stp x10, x11, [sp, #-16]!
+	mov w0, #575
+	bl nbv_resolve
+	mov x16, x0
+	ldp x10, x11, [sp], #16
+	ldp x8, x9, [sp], #16
+	ldp x6, x7, [sp], #16
+	ldp x4, x5, [sp], #16
+	ldp x2, x3, [sp], #16
+	ldp x0, x1, [sp], #16
+	br x16
+	.globl vkGetPhysicalDeviceVideoFormatPropertiesKHR
+	.type vkGetPhysicalDeviceVideoFormatPropertiesKHR, %function
+vkGetPhysicalDeviceVideoFormatPropertiesKHR:
+	stp x0, x1, [sp, #-16]!
+	stp x2, x3, [sp, #-16]!
+	stp x4, x5, [sp, #-16]!
+	stp x6, x7, [sp, #-16]!
+	stp x8, x9, [sp, #-16]!
+	stp x10, x11, [sp, #-16]!
+	mov w0, #576
+	bl nbv_resolve
+	mov x16, x0
+	ldp x10, x11, [sp], #16
 	ldp x8, x9, [sp], #16
 	ldp x6, x7, [sp], #16
 	ldp x4, x5, [sp], #16
@@ -5855,9 +10970,11 @@ vkGetPipelineCacheData:
 	stp x4, x5, [sp, #-16]!
 	stp x6, x7, [sp, #-16]!
 	stp x8, x9, [sp, #-16]!
-	mov w0, #344
+	stp x10, x11, [sp, #-16]!
+	mov w0, #577
 	bl nbv_resolve
 	mov x16, x0
+	ldp x10, x11, [sp], #16
 	ldp x8, x9, [sp], #16
 	ldp x6, x7, [sp], #16
 	ldp x4, x5, [sp], #16
@@ -5872,9 +10989,11 @@ vkGetPipelineExecutableInternalRepresentationsKHR:
 	stp x4, x5, [sp, #-16]!
 	stp x6, x7, [sp, #-16]!
 	stp x8, x9, [sp, #-16]!
-	mov w0, #345
+	stp x10, x11, [sp, #-16]!
+	mov w0, #578
 	bl nbv_resolve
 	mov x16, x0
+	ldp x10, x11, [sp], #16
 	ldp x8, x9, [sp], #16
 	ldp x6, x7, [sp], #16
 	ldp x4, x5, [sp], #16
@@ -5889,9 +11008,11 @@ vkGetPipelineExecutablePropertiesKHR:
 	stp x4, x5, [sp, #-16]!
 	stp x6, x7, [sp, #-16]!
 	stp x8, x9, [sp, #-16]!
-	mov w0, #346
+	stp x10, x11, [sp, #-16]!
+	mov w0, #579
 	bl nbv_resolve
 	mov x16, x0
+	ldp x10, x11, [sp], #16
 	ldp x8, x9, [sp], #16
 	ldp x6, x7, [sp], #16
 	ldp x4, x5, [sp], #16
@@ -5906,9 +11027,68 @@ vkGetPipelineExecutableStatisticsKHR:
 	stp x4, x5, [sp, #-16]!
 	stp x6, x7, [sp, #-16]!
 	stp x8, x9, [sp, #-16]!
-	mov w0, #347
+	stp x10, x11, [sp, #-16]!
+	mov w0, #580
 	bl nbv_resolve
 	mov x16, x0
+	ldp x10, x11, [sp], #16
+	ldp x8, x9, [sp], #16
+	ldp x6, x7, [sp], #16
+	ldp x4, x5, [sp], #16
+	ldp x2, x3, [sp], #16
+	ldp x0, x1, [sp], #16
+	br x16
+	.globl vkGetPipelineIndirectDeviceAddressNV
+	.type vkGetPipelineIndirectDeviceAddressNV, %function
+vkGetPipelineIndirectDeviceAddressNV:
+	stp x0, x1, [sp, #-16]!
+	stp x2, x3, [sp, #-16]!
+	stp x4, x5, [sp, #-16]!
+	stp x6, x7, [sp, #-16]!
+	stp x8, x9, [sp, #-16]!
+	stp x10, x11, [sp, #-16]!
+	mov w0, #581
+	bl nbv_resolve
+	mov x16, x0
+	ldp x10, x11, [sp], #16
+	ldp x8, x9, [sp], #16
+	ldp x6, x7, [sp], #16
+	ldp x4, x5, [sp], #16
+	ldp x2, x3, [sp], #16
+	ldp x0, x1, [sp], #16
+	br x16
+	.globl vkGetPipelineIndirectMemoryRequirementsNV
+	.type vkGetPipelineIndirectMemoryRequirementsNV, %function
+vkGetPipelineIndirectMemoryRequirementsNV:
+	stp x0, x1, [sp, #-16]!
+	stp x2, x3, [sp, #-16]!
+	stp x4, x5, [sp, #-16]!
+	stp x6, x7, [sp, #-16]!
+	stp x8, x9, [sp, #-16]!
+	stp x10, x11, [sp, #-16]!
+	mov w0, #582
+	bl nbv_resolve
+	mov x16, x0
+	ldp x10, x11, [sp], #16
+	ldp x8, x9, [sp], #16
+	ldp x6, x7, [sp], #16
+	ldp x4, x5, [sp], #16
+	ldp x2, x3, [sp], #16
+	ldp x0, x1, [sp], #16
+	br x16
+	.globl vkGetPipelinePropertiesEXT
+	.type vkGetPipelinePropertiesEXT, %function
+vkGetPipelinePropertiesEXT:
+	stp x0, x1, [sp, #-16]!
+	stp x2, x3, [sp, #-16]!
+	stp x4, x5, [sp, #-16]!
+	stp x6, x7, [sp, #-16]!
+	stp x8, x9, [sp, #-16]!
+	stp x10, x11, [sp, #-16]!
+	mov w0, #583
+	bl nbv_resolve
+	mov x16, x0
+	ldp x10, x11, [sp], #16
 	ldp x8, x9, [sp], #16
 	ldp x6, x7, [sp], #16
 	ldp x4, x5, [sp], #16
@@ -5923,9 +11103,11 @@ vkGetPrivateData:
 	stp x4, x5, [sp, #-16]!
 	stp x6, x7, [sp, #-16]!
 	stp x8, x9, [sp, #-16]!
-	mov w0, #348
+	stp x10, x11, [sp, #-16]!
+	mov w0, #584
 	bl nbv_resolve
 	mov x16, x0
+	ldp x10, x11, [sp], #16
 	ldp x8, x9, [sp], #16
 	ldp x6, x7, [sp], #16
 	ldp x4, x5, [sp], #16
@@ -5940,9 +11122,11 @@ vkGetPrivateDataEXT:
 	stp x4, x5, [sp, #-16]!
 	stp x6, x7, [sp, #-16]!
 	stp x8, x9, [sp, #-16]!
-	mov w0, #349
+	stp x10, x11, [sp, #-16]!
+	mov w0, #585
 	bl nbv_resolve
 	mov x16, x0
+	ldp x10, x11, [sp], #16
 	ldp x8, x9, [sp], #16
 	ldp x6, x7, [sp], #16
 	ldp x4, x5, [sp], #16
@@ -5957,9 +11141,11 @@ vkGetQueryPoolResults:
 	stp x4, x5, [sp, #-16]!
 	stp x6, x7, [sp, #-16]!
 	stp x8, x9, [sp, #-16]!
-	mov w0, #350
+	stp x10, x11, [sp, #-16]!
+	mov w0, #586
 	bl nbv_resolve
 	mov x16, x0
+	ldp x10, x11, [sp], #16
 	ldp x8, x9, [sp], #16
 	ldp x6, x7, [sp], #16
 	ldp x4, x5, [sp], #16
@@ -5974,9 +11160,11 @@ vkGetQueueCheckpointData2NV:
 	stp x4, x5, [sp, #-16]!
 	stp x6, x7, [sp, #-16]!
 	stp x8, x9, [sp, #-16]!
-	mov w0, #351
+	stp x10, x11, [sp, #-16]!
+	mov w0, #587
 	bl nbv_resolve
 	mov x16, x0
+	ldp x10, x11, [sp], #16
 	ldp x8, x9, [sp], #16
 	ldp x6, x7, [sp], #16
 	ldp x4, x5, [sp], #16
@@ -5991,9 +11179,11 @@ vkGetQueueCheckpointDataNV:
 	stp x4, x5, [sp, #-16]!
 	stp x6, x7, [sp, #-16]!
 	stp x8, x9, [sp, #-16]!
-	mov w0, #352
+	stp x10, x11, [sp, #-16]!
+	mov w0, #588
 	bl nbv_resolve
 	mov x16, x0
+	ldp x10, x11, [sp], #16
 	ldp x8, x9, [sp], #16
 	ldp x6, x7, [sp], #16
 	ldp x4, x5, [sp], #16
@@ -6008,9 +11198,49 @@ vkGetRayTracingCaptureReplayShaderGroupHandlesKHR:
 	stp x4, x5, [sp, #-16]!
 	stp x6, x7, [sp, #-16]!
 	stp x8, x9, [sp, #-16]!
-	mov w0, #353
+	stp x10, x11, [sp, #-16]!
+	mov w0, #589
 	bl nbv_resolve
 	mov x16, x0
+	ldp x10, x11, [sp], #16
+	ldp x8, x9, [sp], #16
+	ldp x6, x7, [sp], #16
+	ldp x4, x5, [sp], #16
+	ldp x2, x3, [sp], #16
+	ldp x0, x1, [sp], #16
+	br x16
+	.globl vkGetRayTracingShaderGroupHandlesKHR
+	.type vkGetRayTracingShaderGroupHandlesKHR, %function
+vkGetRayTracingShaderGroupHandlesKHR:
+	stp x0, x1, [sp, #-16]!
+	stp x2, x3, [sp, #-16]!
+	stp x4, x5, [sp, #-16]!
+	stp x6, x7, [sp, #-16]!
+	stp x8, x9, [sp, #-16]!
+	stp x10, x11, [sp, #-16]!
+	mov w0, #590
+	bl nbv_resolve
+	mov x16, x0
+	ldp x10, x11, [sp], #16
+	ldp x8, x9, [sp], #16
+	ldp x6, x7, [sp], #16
+	ldp x4, x5, [sp], #16
+	ldp x2, x3, [sp], #16
+	ldp x0, x1, [sp], #16
+	br x16
+	.globl vkGetRayTracingShaderGroupHandlesNV
+	.type vkGetRayTracingShaderGroupHandlesNV, %function
+vkGetRayTracingShaderGroupHandlesNV:
+	stp x0, x1, [sp, #-16]!
+	stp x2, x3, [sp, #-16]!
+	stp x4, x5, [sp, #-16]!
+	stp x6, x7, [sp, #-16]!
+	stp x8, x9, [sp, #-16]!
+	stp x10, x11, [sp, #-16]!
+	mov w0, #591
+	bl nbv_resolve
+	mov x16, x0
+	ldp x10, x11, [sp], #16
 	ldp x8, x9, [sp], #16
 	ldp x6, x7, [sp], #16
 	ldp x4, x5, [sp], #16
@@ -6025,9 +11255,30 @@ vkGetRayTracingShaderGroupStackSizeKHR:
 	stp x4, x5, [sp, #-16]!
 	stp x6, x7, [sp, #-16]!
 	stp x8, x9, [sp, #-16]!
-	mov w0, #354
+	stp x10, x11, [sp, #-16]!
+	mov w0, #592
 	bl nbv_resolve
 	mov x16, x0
+	ldp x10, x11, [sp], #16
+	ldp x8, x9, [sp], #16
+	ldp x6, x7, [sp], #16
+	ldp x4, x5, [sp], #16
+	ldp x2, x3, [sp], #16
+	ldp x0, x1, [sp], #16
+	br x16
+	.globl vkGetRefreshCycleDurationGOOGLE
+	.type vkGetRefreshCycleDurationGOOGLE, %function
+vkGetRefreshCycleDurationGOOGLE:
+	stp x0, x1, [sp, #-16]!
+	stp x2, x3, [sp, #-16]!
+	stp x4, x5, [sp, #-16]!
+	stp x6, x7, [sp, #-16]!
+	stp x8, x9, [sp, #-16]!
+	stp x10, x11, [sp, #-16]!
+	mov w0, #593
+	bl nbv_resolve
+	mov x16, x0
+	ldp x10, x11, [sp], #16
 	ldp x8, x9, [sp], #16
 	ldp x6, x7, [sp], #16
 	ldp x4, x5, [sp], #16
@@ -6042,9 +11293,11 @@ vkGetRenderAreaGranularity:
 	stp x4, x5, [sp, #-16]!
 	stp x6, x7, [sp, #-16]!
 	stp x8, x9, [sp, #-16]!
-	mov w0, #355
+	stp x10, x11, [sp, #-16]!
+	mov w0, #594
 	bl nbv_resolve
 	mov x16, x0
+	ldp x10, x11, [sp], #16
 	ldp x8, x9, [sp], #16
 	ldp x6, x7, [sp], #16
 	ldp x4, x5, [sp], #16
@@ -6059,9 +11312,11 @@ vkGetRenderingAreaGranularity:
 	stp x4, x5, [sp, #-16]!
 	stp x6, x7, [sp, #-16]!
 	stp x8, x9, [sp, #-16]!
-	mov w0, #356
+	stp x10, x11, [sp, #-16]!
+	mov w0, #595
 	bl nbv_resolve
 	mov x16, x0
+	ldp x10, x11, [sp], #16
 	ldp x8, x9, [sp], #16
 	ldp x6, x7, [sp], #16
 	ldp x4, x5, [sp], #16
@@ -6076,9 +11331,30 @@ vkGetRenderingAreaGranularityKHR:
 	stp x4, x5, [sp, #-16]!
 	stp x6, x7, [sp, #-16]!
 	stp x8, x9, [sp, #-16]!
-	mov w0, #357
+	stp x10, x11, [sp, #-16]!
+	mov w0, #596
 	bl nbv_resolve
 	mov x16, x0
+	ldp x10, x11, [sp], #16
+	ldp x8, x9, [sp], #16
+	ldp x6, x7, [sp], #16
+	ldp x4, x5, [sp], #16
+	ldp x2, x3, [sp], #16
+	ldp x0, x1, [sp], #16
+	br x16
+	.globl vkGetSamplerOpaqueCaptureDescriptorDataEXT
+	.type vkGetSamplerOpaqueCaptureDescriptorDataEXT, %function
+vkGetSamplerOpaqueCaptureDescriptorDataEXT:
+	stp x0, x1, [sp, #-16]!
+	stp x2, x3, [sp, #-16]!
+	stp x4, x5, [sp, #-16]!
+	stp x6, x7, [sp, #-16]!
+	stp x8, x9, [sp, #-16]!
+	stp x10, x11, [sp, #-16]!
+	mov w0, #597
+	bl nbv_resolve
+	mov x16, x0
+	ldp x10, x11, [sp], #16
 	ldp x8, x9, [sp], #16
 	ldp x6, x7, [sp], #16
 	ldp x4, x5, [sp], #16
@@ -6093,9 +11369,30 @@ vkGetSemaphoreCounterValue:
 	stp x4, x5, [sp, #-16]!
 	stp x6, x7, [sp, #-16]!
 	stp x8, x9, [sp, #-16]!
-	mov w0, #358
+	stp x10, x11, [sp, #-16]!
+	mov w0, #598
 	bl nbv_resolve
 	mov x16, x0
+	ldp x10, x11, [sp], #16
+	ldp x8, x9, [sp], #16
+	ldp x6, x7, [sp], #16
+	ldp x4, x5, [sp], #16
+	ldp x2, x3, [sp], #16
+	ldp x0, x1, [sp], #16
+	br x16
+	.globl vkGetSemaphoreCounterValueKHR
+	.type vkGetSemaphoreCounterValueKHR, %function
+vkGetSemaphoreCounterValueKHR:
+	stp x0, x1, [sp, #-16]!
+	stp x2, x3, [sp, #-16]!
+	stp x4, x5, [sp, #-16]!
+	stp x6, x7, [sp, #-16]!
+	stp x8, x9, [sp, #-16]!
+	stp x10, x11, [sp, #-16]!
+	mov w0, #599
+	bl nbv_resolve
+	mov x16, x0
+	ldp x10, x11, [sp], #16
 	ldp x8, x9, [sp], #16
 	ldp x6, x7, [sp], #16
 	ldp x4, x5, [sp], #16
@@ -6110,9 +11407,11 @@ vkGetSemaphoreFdKHR:
 	stp x4, x5, [sp, #-16]!
 	stp x6, x7, [sp, #-16]!
 	stp x8, x9, [sp, #-16]!
-	mov w0, #359
+	stp x10, x11, [sp, #-16]!
+	mov w0, #600
 	bl nbv_resolve
 	mov x16, x0
+	ldp x10, x11, [sp], #16
 	ldp x8, x9, [sp], #16
 	ldp x6, x7, [sp], #16
 	ldp x4, x5, [sp], #16
@@ -6127,9 +11426,106 @@ vkGetSemaphoreGOOGLE:
 	stp x4, x5, [sp, #-16]!
 	stp x6, x7, [sp, #-16]!
 	stp x8, x9, [sp, #-16]!
-	mov w0, #360
+	stp x10, x11, [sp, #-16]!
+	mov w0, #601
 	bl nbv_resolve
 	mov x16, x0
+	ldp x10, x11, [sp], #16
+	ldp x8, x9, [sp], #16
+	ldp x6, x7, [sp], #16
+	ldp x4, x5, [sp], #16
+	ldp x2, x3, [sp], #16
+	ldp x0, x1, [sp], #16
+	br x16
+	.globl vkGetShaderBinaryDataEXT
+	.type vkGetShaderBinaryDataEXT, %function
+vkGetShaderBinaryDataEXT:
+	stp x0, x1, [sp, #-16]!
+	stp x2, x3, [sp, #-16]!
+	stp x4, x5, [sp, #-16]!
+	stp x6, x7, [sp, #-16]!
+	stp x8, x9, [sp, #-16]!
+	stp x10, x11, [sp, #-16]!
+	mov w0, #602
+	bl nbv_resolve
+	mov x16, x0
+	ldp x10, x11, [sp], #16
+	ldp x8, x9, [sp], #16
+	ldp x6, x7, [sp], #16
+	ldp x4, x5, [sp], #16
+	ldp x2, x3, [sp], #16
+	ldp x0, x1, [sp], #16
+	br x16
+	.globl vkGetShaderInfoAMD
+	.type vkGetShaderInfoAMD, %function
+vkGetShaderInfoAMD:
+	stp x0, x1, [sp, #-16]!
+	stp x2, x3, [sp, #-16]!
+	stp x4, x5, [sp, #-16]!
+	stp x6, x7, [sp, #-16]!
+	stp x8, x9, [sp, #-16]!
+	stp x10, x11, [sp, #-16]!
+	mov w0, #603
+	bl nbv_resolve
+	mov x16, x0
+	ldp x10, x11, [sp], #16
+	ldp x8, x9, [sp], #16
+	ldp x6, x7, [sp], #16
+	ldp x4, x5, [sp], #16
+	ldp x2, x3, [sp], #16
+	ldp x0, x1, [sp], #16
+	br x16
+	.globl vkGetShaderModuleCreateInfoIdentifierEXT
+	.type vkGetShaderModuleCreateInfoIdentifierEXT, %function
+vkGetShaderModuleCreateInfoIdentifierEXT:
+	stp x0, x1, [sp, #-16]!
+	stp x2, x3, [sp, #-16]!
+	stp x4, x5, [sp, #-16]!
+	stp x6, x7, [sp, #-16]!
+	stp x8, x9, [sp, #-16]!
+	stp x10, x11, [sp, #-16]!
+	mov w0, #604
+	bl nbv_resolve
+	mov x16, x0
+	ldp x10, x11, [sp], #16
+	ldp x8, x9, [sp], #16
+	ldp x6, x7, [sp], #16
+	ldp x4, x5, [sp], #16
+	ldp x2, x3, [sp], #16
+	ldp x0, x1, [sp], #16
+	br x16
+	.globl vkGetShaderModuleIdentifierEXT
+	.type vkGetShaderModuleIdentifierEXT, %function
+vkGetShaderModuleIdentifierEXT:
+	stp x0, x1, [sp, #-16]!
+	stp x2, x3, [sp, #-16]!
+	stp x4, x5, [sp, #-16]!
+	stp x6, x7, [sp, #-16]!
+	stp x8, x9, [sp, #-16]!
+	stp x10, x11, [sp, #-16]!
+	mov w0, #605
+	bl nbv_resolve
+	mov x16, x0
+	ldp x10, x11, [sp], #16
+	ldp x8, x9, [sp], #16
+	ldp x6, x7, [sp], #16
+	ldp x4, x5, [sp], #16
+	ldp x2, x3, [sp], #16
+	ldp x0, x1, [sp], #16
+	br x16
+	.globl vkGetSwapchainCounterEXT
+	.type vkGetSwapchainCounterEXT, %function
+vkGetSwapchainCounterEXT:
+	stp x0, x1, [sp, #-16]!
+	stp x2, x3, [sp, #-16]!
+	stp x4, x5, [sp, #-16]!
+	stp x6, x7, [sp, #-16]!
+	stp x8, x9, [sp, #-16]!
+	stp x10, x11, [sp, #-16]!
+	mov w0, #606
+	bl nbv_resolve
+	mov x16, x0
+	ldp x10, x11, [sp], #16
 	ldp x8, x9, [sp], #16
 	ldp x6, x7, [sp], #16
 	ldp x4, x5, [sp], #16
@@ -6144,9 +11540,11 @@ vkGetSwapchainGrallocUsage2ANDROID:
 	stp x4, x5, [sp, #-16]!
 	stp x6, x7, [sp, #-16]!
 	stp x8, x9, [sp, #-16]!
-	mov w0, #361
+	stp x10, x11, [sp, #-16]!
+	mov w0, #607
 	bl nbv_resolve
 	mov x16, x0
+	ldp x10, x11, [sp], #16
 	ldp x8, x9, [sp], #16
 	ldp x6, x7, [sp], #16
 	ldp x4, x5, [sp], #16
@@ -6161,9 +11559,11 @@ vkGetSwapchainGrallocUsageANDROID:
 	stp x4, x5, [sp, #-16]!
 	stp x6, x7, [sp, #-16]!
 	stp x8, x9, [sp, #-16]!
-	mov w0, #362
+	stp x10, x11, [sp, #-16]!
+	mov w0, #608
 	bl nbv_resolve
 	mov x16, x0
+	ldp x10, x11, [sp], #16
 	ldp x8, x9, [sp], #16
 	ldp x6, x7, [sp], #16
 	ldp x4, x5, [sp], #16
@@ -6178,9 +11578,68 @@ vkGetSwapchainImagesKHR:
 	stp x4, x5, [sp, #-16]!
 	stp x6, x7, [sp, #-16]!
 	stp x8, x9, [sp, #-16]!
-	mov w0, #363
+	stp x10, x11, [sp, #-16]!
+	mov w0, #609
 	bl nbv_resolve
 	mov x16, x0
+	ldp x10, x11, [sp], #16
+	ldp x8, x9, [sp], #16
+	ldp x6, x7, [sp], #16
+	ldp x4, x5, [sp], #16
+	ldp x2, x3, [sp], #16
+	ldp x0, x1, [sp], #16
+	br x16
+	.globl vkGetSwapchainStatusKHR
+	.type vkGetSwapchainStatusKHR, %function
+vkGetSwapchainStatusKHR:
+	stp x0, x1, [sp, #-16]!
+	stp x2, x3, [sp, #-16]!
+	stp x4, x5, [sp, #-16]!
+	stp x6, x7, [sp, #-16]!
+	stp x8, x9, [sp, #-16]!
+	stp x10, x11, [sp, #-16]!
+	mov w0, #610
+	bl nbv_resolve
+	mov x16, x0
+	ldp x10, x11, [sp], #16
+	ldp x8, x9, [sp], #16
+	ldp x6, x7, [sp], #16
+	ldp x4, x5, [sp], #16
+	ldp x2, x3, [sp], #16
+	ldp x0, x1, [sp], #16
+	br x16
+	.globl vkGetValidationCacheDataEXT
+	.type vkGetValidationCacheDataEXT, %function
+vkGetValidationCacheDataEXT:
+	stp x0, x1, [sp, #-16]!
+	stp x2, x3, [sp, #-16]!
+	stp x4, x5, [sp, #-16]!
+	stp x6, x7, [sp, #-16]!
+	stp x8, x9, [sp, #-16]!
+	stp x10, x11, [sp, #-16]!
+	mov w0, #611
+	bl nbv_resolve
+	mov x16, x0
+	ldp x10, x11, [sp], #16
+	ldp x8, x9, [sp], #16
+	ldp x6, x7, [sp], #16
+	ldp x4, x5, [sp], #16
+	ldp x2, x3, [sp], #16
+	ldp x0, x1, [sp], #16
+	br x16
+	.globl vkGetVideoSessionMemoryRequirementsKHR
+	.type vkGetVideoSessionMemoryRequirementsKHR, %function
+vkGetVideoSessionMemoryRequirementsKHR:
+	stp x0, x1, [sp, #-16]!
+	stp x2, x3, [sp, #-16]!
+	stp x4, x5, [sp, #-16]!
+	stp x6, x7, [sp, #-16]!
+	stp x8, x9, [sp, #-16]!
+	stp x10, x11, [sp, #-16]!
+	mov w0, #612
+	bl nbv_resolve
+	mov x16, x0
+	ldp x10, x11, [sp], #16
 	ldp x8, x9, [sp], #16
 	ldp x6, x7, [sp], #16
 	ldp x4, x5, [sp], #16
@@ -6195,9 +11654,11 @@ vkImage:
 	stp x4, x5, [sp, #-16]!
 	stp x6, x7, [sp, #-16]!
 	stp x8, x9, [sp, #-16]!
-	mov w0, #364
+	stp x10, x11, [sp, #-16]!
+	mov w0, #613
 	bl nbv_resolve
 	mov x16, x0
+	ldp x10, x11, [sp], #16
 	ldp x8, x9, [sp], #16
 	ldp x6, x7, [sp], #16
 	ldp x4, x5, [sp], #16
@@ -6212,9 +11673,11 @@ vkImageViews:
 	stp x4, x5, [sp, #-16]!
 	stp x6, x7, [sp, #-16]!
 	stp x8, x9, [sp, #-16]!
-	mov w0, #365
+	stp x10, x11, [sp, #-16]!
+	mov w0, #614
 	bl nbv_resolve
 	mov x16, x0
+	ldp x10, x11, [sp], #16
 	ldp x8, x9, [sp], #16
 	ldp x6, x7, [sp], #16
 	ldp x4, x5, [sp], #16
@@ -6229,9 +11692,11 @@ vkImages:
 	stp x4, x5, [sp, #-16]!
 	stp x6, x7, [sp, #-16]!
 	stp x8, x9, [sp, #-16]!
-	mov w0, #366
+	stp x10, x11, [sp, #-16]!
+	mov w0, #615
 	bl nbv_resolve
 	mov x16, x0
+	ldp x10, x11, [sp], #16
 	ldp x8, x9, [sp], #16
 	ldp x6, x7, [sp], #16
 	ldp x4, x5, [sp], #16
@@ -6246,9 +11711,11 @@ vkImportFenceFdKHR:
 	stp x4, x5, [sp, #-16]!
 	stp x6, x7, [sp, #-16]!
 	stp x8, x9, [sp, #-16]!
-	mov w0, #367
+	stp x10, x11, [sp, #-16]!
+	mov w0, #616
 	bl nbv_resolve
 	mov x16, x0
+	ldp x10, x11, [sp], #16
 	ldp x8, x9, [sp], #16
 	ldp x6, x7, [sp], #16
 	ldp x4, x5, [sp], #16
@@ -6263,9 +11730,11 @@ vkImportMemory:
 	stp x4, x5, [sp, #-16]!
 	stp x6, x7, [sp, #-16]!
 	stp x8, x9, [sp, #-16]!
-	mov w0, #368
+	stp x10, x11, [sp, #-16]!
+	mov w0, #617
 	bl nbv_resolve
 	mov x16, x0
+	ldp x10, x11, [sp], #16
 	ldp x8, x9, [sp], #16
 	ldp x6, x7, [sp], #16
 	ldp x4, x5, [sp], #16
@@ -6280,9 +11749,30 @@ vkImportSemaphoreFdKHR:
 	stp x4, x5, [sp, #-16]!
 	stp x6, x7, [sp, #-16]!
 	stp x8, x9, [sp, #-16]!
-	mov w0, #369
+	stp x10, x11, [sp, #-16]!
+	mov w0, #618
 	bl nbv_resolve
 	mov x16, x0
+	ldp x10, x11, [sp], #16
+	ldp x8, x9, [sp], #16
+	ldp x6, x7, [sp], #16
+	ldp x4, x5, [sp], #16
+	ldp x2, x3, [sp], #16
+	ldp x0, x1, [sp], #16
+	br x16
+	.globl vkInitializePerformanceApiINTEL
+	.type vkInitializePerformanceApiINTEL, %function
+vkInitializePerformanceApiINTEL:
+	stp x0, x1, [sp, #-16]!
+	stp x2, x3, [sp, #-16]!
+	stp x4, x5, [sp, #-16]!
+	stp x6, x7, [sp, #-16]!
+	stp x8, x9, [sp, #-16]!
+	stp x10, x11, [sp, #-16]!
+	mov w0, #619
+	bl nbv_resolve
+	mov x16, x0
+	ldp x10, x11, [sp], #16
 	ldp x8, x9, [sp], #16
 	ldp x6, x7, [sp], #16
 	ldp x4, x5, [sp], #16
@@ -6297,9 +11787,30 @@ vkInvalidateMappedMemoryRanges:
 	stp x4, x5, [sp, #-16]!
 	stp x6, x7, [sp, #-16]!
 	stp x8, x9, [sp, #-16]!
-	mov w0, #370
+	stp x10, x11, [sp, #-16]!
+	mov w0, #620
 	bl nbv_resolve
 	mov x16, x0
+	ldp x10, x11, [sp], #16
+	ldp x8, x9, [sp], #16
+	ldp x6, x7, [sp], #16
+	ldp x4, x5, [sp], #16
+	ldp x2, x3, [sp], #16
+	ldp x0, x1, [sp], #16
+	br x16
+	.globl vkLatencySleepNV
+	.type vkLatencySleepNV, %function
+vkLatencySleepNV:
+	stp x0, x1, [sp, #-16]!
+	stp x2, x3, [sp, #-16]!
+	stp x4, x5, [sp, #-16]!
+	stp x6, x7, [sp, #-16]!
+	stp x8, x9, [sp, #-16]!
+	stp x10, x11, [sp, #-16]!
+	mov w0, #621
+	bl nbv_resolve
+	mov x16, x0
+	ldp x10, x11, [sp], #16
 	ldp x8, x9, [sp], #16
 	ldp x6, x7, [sp], #16
 	ldp x4, x5, [sp], #16
@@ -6314,9 +11825,11 @@ vkMapMemory:
 	stp x4, x5, [sp, #-16]!
 	stp x6, x7, [sp, #-16]!
 	stp x8, x9, [sp, #-16]!
-	mov w0, #371
+	stp x10, x11, [sp, #-16]!
+	mov w0, #622
 	bl nbv_resolve
 	mov x16, x0
+	ldp x10, x11, [sp], #16
 	ldp x8, x9, [sp], #16
 	ldp x6, x7, [sp], #16
 	ldp x4, x5, [sp], #16
@@ -6331,9 +11844,30 @@ vkMapMemory2:
 	stp x4, x5, [sp, #-16]!
 	stp x6, x7, [sp, #-16]!
 	stp x8, x9, [sp, #-16]!
-	mov w0, #372
+	stp x10, x11, [sp, #-16]!
+	mov w0, #623
 	bl nbv_resolve
 	mov x16, x0
+	ldp x10, x11, [sp], #16
+	ldp x8, x9, [sp], #16
+	ldp x6, x7, [sp], #16
+	ldp x4, x5, [sp], #16
+	ldp x2, x3, [sp], #16
+	ldp x0, x1, [sp], #16
+	br x16
+	.globl vkMapMemory2KHR
+	.type vkMapMemory2KHR, %function
+vkMapMemory2KHR:
+	stp x0, x1, [sp, #-16]!
+	stp x2, x3, [sp, #-16]!
+	stp x4, x5, [sp, #-16]!
+	stp x6, x7, [sp, #-16]!
+	stp x8, x9, [sp, #-16]!
+	stp x10, x11, [sp, #-16]!
+	mov w0, #624
+	bl nbv_resolve
+	mov x16, x0
+	ldp x10, x11, [sp], #16
 	ldp x8, x9, [sp], #16
 	ldp x6, x7, [sp], #16
 	ldp x4, x5, [sp], #16
@@ -6348,9 +11882,11 @@ vkMapMemoryIntoAddressSpaceGOOGLE:
 	stp x4, x5, [sp, #-16]!
 	stp x6, x7, [sp, #-16]!
 	stp x8, x9, [sp, #-16]!
-	mov w0, #373
+	stp x10, x11, [sp, #-16]!
+	mov w0, #625
 	bl nbv_resolve
 	mov x16, x0
+	ldp x10, x11, [sp], #16
 	ldp x8, x9, [sp], #16
 	ldp x6, x7, [sp], #16
 	ldp x4, x5, [sp], #16
@@ -6365,9 +11901,30 @@ vkMergePipelineCaches:
 	stp x4, x5, [sp, #-16]!
 	stp x6, x7, [sp, #-16]!
 	stp x8, x9, [sp, #-16]!
-	mov w0, #374
+	stp x10, x11, [sp, #-16]!
+	mov w0, #626
 	bl nbv_resolve
 	mov x16, x0
+	ldp x10, x11, [sp], #16
+	ldp x8, x9, [sp], #16
+	ldp x6, x7, [sp], #16
+	ldp x4, x5, [sp], #16
+	ldp x2, x3, [sp], #16
+	ldp x0, x1, [sp], #16
+	br x16
+	.globl vkMergeValidationCachesEXT
+	.type vkMergeValidationCachesEXT, %function
+vkMergeValidationCachesEXT:
+	stp x0, x1, [sp, #-16]!
+	stp x2, x3, [sp, #-16]!
+	stp x4, x5, [sp, #-16]!
+	stp x6, x7, [sp, #-16]!
+	stp x8, x9, [sp, #-16]!
+	stp x10, x11, [sp, #-16]!
+	mov w0, #627
+	bl nbv_resolve
+	mov x16, x0
+	ldp x10, x11, [sp], #16
 	ldp x8, x9, [sp], #16
 	ldp x6, x7, [sp], #16
 	ldp x4, x5, [sp], #16
@@ -6382,9 +11939,11 @@ vkQueue:
 	stp x4, x5, [sp, #-16]!
 	stp x6, x7, [sp, #-16]!
 	stp x8, x9, [sp, #-16]!
-	mov w0, #375
+	stp x10, x11, [sp, #-16]!
+	mov w0, #628
 	bl nbv_resolve
 	mov x16, x0
+	ldp x10, x11, [sp], #16
 	ldp x8, x9, [sp], #16
 	ldp x6, x7, [sp], #16
 	ldp x4, x5, [sp], #16
@@ -6399,9 +11958,11 @@ vkQueueBeginDebugUtilsLabelEXT:
 	stp x4, x5, [sp, #-16]!
 	stp x6, x7, [sp, #-16]!
 	stp x8, x9, [sp, #-16]!
-	mov w0, #376
+	stp x10, x11, [sp, #-16]!
+	mov w0, #629
 	bl nbv_resolve
 	mov x16, x0
+	ldp x10, x11, [sp], #16
 	ldp x8, x9, [sp], #16
 	ldp x6, x7, [sp], #16
 	ldp x4, x5, [sp], #16
@@ -6416,9 +11977,11 @@ vkQueueBindSparse:
 	stp x4, x5, [sp, #-16]!
 	stp x6, x7, [sp, #-16]!
 	stp x8, x9, [sp, #-16]!
-	mov w0, #377
+	stp x10, x11, [sp, #-16]!
+	mov w0, #630
 	bl nbv_resolve
 	mov x16, x0
+	ldp x10, x11, [sp], #16
 	ldp x8, x9, [sp], #16
 	ldp x6, x7, [sp], #16
 	ldp x4, x5, [sp], #16
@@ -6433,9 +11996,11 @@ vkQueueBindSparseAsyncGOOGLE:
 	stp x4, x5, [sp, #-16]!
 	stp x6, x7, [sp, #-16]!
 	stp x8, x9, [sp, #-16]!
-	mov w0, #378
+	stp x10, x11, [sp, #-16]!
+	mov w0, #631
 	bl nbv_resolve
 	mov x16, x0
+	ldp x10, x11, [sp], #16
 	ldp x8, x9, [sp], #16
 	ldp x6, x7, [sp], #16
 	ldp x4, x5, [sp], #16
@@ -6450,9 +12015,11 @@ vkQueueCommitDescriptorSetUpdatesGOOGLE:
 	stp x4, x5, [sp, #-16]!
 	stp x6, x7, [sp, #-16]!
 	stp x8, x9, [sp, #-16]!
-	mov w0, #379
+	stp x10, x11, [sp, #-16]!
+	mov w0, #632
 	bl nbv_resolve
 	mov x16, x0
+	ldp x10, x11, [sp], #16
 	ldp x8, x9, [sp], #16
 	ldp x6, x7, [sp], #16
 	ldp x4, x5, [sp], #16
@@ -6467,9 +12034,11 @@ vkQueueEndDebugUtilsLabelEXT:
 	stp x4, x5, [sp, #-16]!
 	stp x6, x7, [sp, #-16]!
 	stp x8, x9, [sp, #-16]!
-	mov w0, #380
+	stp x10, x11, [sp, #-16]!
+	mov w0, #633
 	bl nbv_resolve
 	mov x16, x0
+	ldp x10, x11, [sp], #16
 	ldp x8, x9, [sp], #16
 	ldp x6, x7, [sp], #16
 	ldp x4, x5, [sp], #16
@@ -6484,9 +12053,11 @@ vkQueueFlushCommandsFromAuxMemoryGOOGLE:
 	stp x4, x5, [sp, #-16]!
 	stp x6, x7, [sp, #-16]!
 	stp x8, x9, [sp, #-16]!
-	mov w0, #381
+	stp x10, x11, [sp, #-16]!
+	mov w0, #634
 	bl nbv_resolve
 	mov x16, x0
+	ldp x10, x11, [sp], #16
 	ldp x8, x9, [sp], #16
 	ldp x6, x7, [sp], #16
 	ldp x4, x5, [sp], #16
@@ -6501,9 +12072,11 @@ vkQueueFlushCommandsGOOGLE:
 	stp x4, x5, [sp, #-16]!
 	stp x6, x7, [sp, #-16]!
 	stp x8, x9, [sp, #-16]!
-	mov w0, #382
+	stp x10, x11, [sp, #-16]!
+	mov w0, #635
 	bl nbv_resolve
 	mov x16, x0
+	ldp x10, x11, [sp], #16
 	ldp x8, x9, [sp], #16
 	ldp x6, x7, [sp], #16
 	ldp x4, x5, [sp], #16
@@ -6518,9 +12091,11 @@ vkQueueHostSyncGOOGLE:
 	stp x4, x5, [sp, #-16]!
 	stp x6, x7, [sp, #-16]!
 	stp x8, x9, [sp, #-16]!
-	mov w0, #383
+	stp x10, x11, [sp, #-16]!
+	mov w0, #636
 	bl nbv_resolve
 	mov x16, x0
+	ldp x10, x11, [sp], #16
 	ldp x8, x9, [sp], #16
 	ldp x6, x7, [sp], #16
 	ldp x4, x5, [sp], #16
@@ -6535,9 +12110,30 @@ vkQueueInsertDebugUtilsLabelEXT:
 	stp x4, x5, [sp, #-16]!
 	stp x6, x7, [sp, #-16]!
 	stp x8, x9, [sp, #-16]!
-	mov w0, #384
+	stp x10, x11, [sp, #-16]!
+	mov w0, #637
 	bl nbv_resolve
 	mov x16, x0
+	ldp x10, x11, [sp], #16
+	ldp x8, x9, [sp], #16
+	ldp x6, x7, [sp], #16
+	ldp x4, x5, [sp], #16
+	ldp x2, x3, [sp], #16
+	ldp x0, x1, [sp], #16
+	br x16
+	.globl vkQueueNotifyOutOfBandNV
+	.type vkQueueNotifyOutOfBandNV, %function
+vkQueueNotifyOutOfBandNV:
+	stp x0, x1, [sp, #-16]!
+	stp x2, x3, [sp, #-16]!
+	stp x4, x5, [sp, #-16]!
+	stp x6, x7, [sp, #-16]!
+	stp x8, x9, [sp, #-16]!
+	stp x10, x11, [sp, #-16]!
+	mov w0, #638
+	bl nbv_resolve
+	mov x16, x0
+	ldp x10, x11, [sp], #16
 	ldp x8, x9, [sp], #16
 	ldp x6, x7, [sp], #16
 	ldp x4, x5, [sp], #16
@@ -6552,9 +12148,30 @@ vkQueuePresentKHR:
 	stp x4, x5, [sp, #-16]!
 	stp x6, x7, [sp, #-16]!
 	stp x8, x9, [sp, #-16]!
-	mov w0, #385
+	stp x10, x11, [sp, #-16]!
+	mov w0, #639
 	bl nbv_resolve
 	mov x16, x0
+	ldp x10, x11, [sp], #16
+	ldp x8, x9, [sp], #16
+	ldp x6, x7, [sp], #16
+	ldp x4, x5, [sp], #16
+	ldp x2, x3, [sp], #16
+	ldp x0, x1, [sp], #16
+	br x16
+	.globl vkQueueSetPerformanceConfigurationINTEL
+	.type vkQueueSetPerformanceConfigurationINTEL, %function
+vkQueueSetPerformanceConfigurationINTEL:
+	stp x0, x1, [sp, #-16]!
+	stp x2, x3, [sp, #-16]!
+	stp x4, x5, [sp, #-16]!
+	stp x6, x7, [sp, #-16]!
+	stp x8, x9, [sp, #-16]!
+	stp x10, x11, [sp, #-16]!
+	mov w0, #640
+	bl nbv_resolve
+	mov x16, x0
+	ldp x10, x11, [sp], #16
 	ldp x8, x9, [sp], #16
 	ldp x6, x7, [sp], #16
 	ldp x4, x5, [sp], #16
@@ -6569,9 +12186,11 @@ vkQueueSignalReleaseImageANDROID:
 	stp x4, x5, [sp, #-16]!
 	stp x6, x7, [sp, #-16]!
 	stp x8, x9, [sp, #-16]!
-	mov w0, #386
+	stp x10, x11, [sp, #-16]!
+	mov w0, #641
 	bl nbv_resolve
 	mov x16, x0
+	ldp x10, x11, [sp], #16
 	ldp x8, x9, [sp], #16
 	ldp x6, x7, [sp], #16
 	ldp x4, x5, [sp], #16
@@ -6586,9 +12205,11 @@ vkQueueSignalReleaseImageANDROIDAsyncGOOGLE:
 	stp x4, x5, [sp, #-16]!
 	stp x6, x7, [sp, #-16]!
 	stp x8, x9, [sp, #-16]!
-	mov w0, #387
+	stp x10, x11, [sp, #-16]!
+	mov w0, #642
 	bl nbv_resolve
 	mov x16, x0
+	ldp x10, x11, [sp], #16
 	ldp x8, x9, [sp], #16
 	ldp x6, x7, [sp], #16
 	ldp x4, x5, [sp], #16
@@ -6603,9 +12224,11 @@ vkQueueSignalReleaseImageANDROIDEPNS1_11VkEmulationEPNS1_14Vulk:
 	stp x4, x5, [sp, #-16]!
 	stp x6, x7, [sp, #-16]!
 	stp x8, x9, [sp, #-16]!
-	mov w0, #388
+	stp x10, x11, [sp, #-16]!
+	mov w0, #643
 	bl nbv_resolve
 	mov x16, x0
+	ldp x10, x11, [sp], #16
 	ldp x8, x9, [sp], #16
 	ldp x6, x7, [sp], #16
 	ldp x4, x5, [sp], #16
@@ -6620,9 +12243,11 @@ vkQueueSignalReleaseImageANDROIDEPNS4_11VkEmulationEPNS4_14Vulk:
 	stp x4, x5, [sp, #-16]!
 	stp x6, x7, [sp, #-16]!
 	stp x8, x9, [sp, #-16]!
-	mov w0, #389
+	stp x10, x11, [sp, #-16]!
+	mov w0, #644
 	bl nbv_resolve
 	mov x16, x0
+	ldp x10, x11, [sp], #16
 	ldp x8, x9, [sp], #16
 	ldp x6, x7, [sp], #16
 	ldp x4, x5, [sp], #16
@@ -6637,9 +12262,11 @@ vkQueueSubmit:
 	stp x4, x5, [sp, #-16]!
 	stp x6, x7, [sp, #-16]!
 	stp x8, x9, [sp, #-16]!
-	mov w0, #390
+	stp x10, x11, [sp, #-16]!
+	mov w0, #645
 	bl nbv_resolve
 	mov x16, x0
+	ldp x10, x11, [sp], #16
 	ldp x8, x9, [sp], #16
 	ldp x6, x7, [sp], #16
 	ldp x4, x5, [sp], #16
@@ -6654,9 +12281,11 @@ vkQueueSubmit2:
 	stp x4, x5, [sp, #-16]!
 	stp x6, x7, [sp, #-16]!
 	stp x8, x9, [sp, #-16]!
-	mov w0, #391
+	stp x10, x11, [sp, #-16]!
+	mov w0, #646
 	bl nbv_resolve
 	mov x16, x0
+	ldp x10, x11, [sp], #16
 	ldp x8, x9, [sp], #16
 	ldp x6, x7, [sp], #16
 	ldp x4, x5, [sp], #16
@@ -6671,9 +12300,11 @@ vkQueueSubmit2KHR:
 	stp x4, x5, [sp, #-16]!
 	stp x6, x7, [sp, #-16]!
 	stp x8, x9, [sp, #-16]!
-	mov w0, #392
+	stp x10, x11, [sp, #-16]!
+	mov w0, #647
 	bl nbv_resolve
 	mov x16, x0
+	ldp x10, x11, [sp], #16
 	ldp x8, x9, [sp], #16
 	ldp x6, x7, [sp], #16
 	ldp x4, x5, [sp], #16
@@ -6688,9 +12319,11 @@ vkQueueSubmitAsync2GOOGLE:
 	stp x4, x5, [sp, #-16]!
 	stp x6, x7, [sp, #-16]!
 	stp x8, x9, [sp, #-16]!
-	mov w0, #393
+	stp x10, x11, [sp, #-16]!
+	mov w0, #648
 	bl nbv_resolve
 	mov x16, x0
+	ldp x10, x11, [sp], #16
 	ldp x8, x9, [sp], #16
 	ldp x6, x7, [sp], #16
 	ldp x4, x5, [sp], #16
@@ -6705,9 +12338,11 @@ vkQueueSubmitAsyncGOOGLE:
 	stp x4, x5, [sp, #-16]!
 	stp x6, x7, [sp, #-16]!
 	stp x8, x9, [sp, #-16]!
-	mov w0, #394
+	stp x10, x11, [sp, #-16]!
+	mov w0, #649
 	bl nbv_resolve
 	mov x16, x0
+	ldp x10, x11, [sp], #16
 	ldp x8, x9, [sp], #16
 	ldp x6, x7, [sp], #16
 	ldp x4, x5, [sp], #16
@@ -6722,9 +12357,11 @@ vkQueueWaitIdle:
 	stp x4, x5, [sp, #-16]!
 	stp x6, x7, [sp, #-16]!
 	stp x8, x9, [sp, #-16]!
-	mov w0, #395
+	stp x10, x11, [sp, #-16]!
+	mov w0, #650
 	bl nbv_resolve
 	mov x16, x0
+	ldp x10, x11, [sp], #16
 	ldp x8, x9, [sp], #16
 	ldp x6, x7, [sp], #16
 	ldp x4, x5, [sp], #16
@@ -6739,9 +12376,106 @@ vkQueueWaitIdleAsyncGOOGLE:
 	stp x4, x5, [sp, #-16]!
 	stp x6, x7, [sp, #-16]!
 	stp x8, x9, [sp, #-16]!
-	mov w0, #396
+	stp x10, x11, [sp, #-16]!
+	mov w0, #651
 	bl nbv_resolve
 	mov x16, x0
+	ldp x10, x11, [sp], #16
+	ldp x8, x9, [sp], #16
+	ldp x6, x7, [sp], #16
+	ldp x4, x5, [sp], #16
+	ldp x2, x3, [sp], #16
+	ldp x0, x1, [sp], #16
+	br x16
+	.globl vkRegisterDeviceEventEXT
+	.type vkRegisterDeviceEventEXT, %function
+vkRegisterDeviceEventEXT:
+	stp x0, x1, [sp, #-16]!
+	stp x2, x3, [sp, #-16]!
+	stp x4, x5, [sp, #-16]!
+	stp x6, x7, [sp, #-16]!
+	stp x8, x9, [sp, #-16]!
+	stp x10, x11, [sp, #-16]!
+	mov w0, #652
+	bl nbv_resolve
+	mov x16, x0
+	ldp x10, x11, [sp], #16
+	ldp x8, x9, [sp], #16
+	ldp x6, x7, [sp], #16
+	ldp x4, x5, [sp], #16
+	ldp x2, x3, [sp], #16
+	ldp x0, x1, [sp], #16
+	br x16
+	.globl vkRegisterDisplayEventEXT
+	.type vkRegisterDisplayEventEXT, %function
+vkRegisterDisplayEventEXT:
+	stp x0, x1, [sp, #-16]!
+	stp x2, x3, [sp, #-16]!
+	stp x4, x5, [sp, #-16]!
+	stp x6, x7, [sp, #-16]!
+	stp x8, x9, [sp, #-16]!
+	stp x10, x11, [sp, #-16]!
+	mov w0, #653
+	bl nbv_resolve
+	mov x16, x0
+	ldp x10, x11, [sp], #16
+	ldp x8, x9, [sp], #16
+	ldp x6, x7, [sp], #16
+	ldp x4, x5, [sp], #16
+	ldp x2, x3, [sp], #16
+	ldp x0, x1, [sp], #16
+	br x16
+	.globl vkReleaseDisplayEXT
+	.type vkReleaseDisplayEXT, %function
+vkReleaseDisplayEXT:
+	stp x0, x1, [sp, #-16]!
+	stp x2, x3, [sp, #-16]!
+	stp x4, x5, [sp, #-16]!
+	stp x6, x7, [sp, #-16]!
+	stp x8, x9, [sp, #-16]!
+	stp x10, x11, [sp, #-16]!
+	mov w0, #654
+	bl nbv_resolve
+	mov x16, x0
+	ldp x10, x11, [sp], #16
+	ldp x8, x9, [sp], #16
+	ldp x6, x7, [sp], #16
+	ldp x4, x5, [sp], #16
+	ldp x2, x3, [sp], #16
+	ldp x0, x1, [sp], #16
+	br x16
+	.globl vkReleasePerformanceConfigurationINTEL
+	.type vkReleasePerformanceConfigurationINTEL, %function
+vkReleasePerformanceConfigurationINTEL:
+	stp x0, x1, [sp, #-16]!
+	stp x2, x3, [sp, #-16]!
+	stp x4, x5, [sp, #-16]!
+	stp x6, x7, [sp, #-16]!
+	stp x8, x9, [sp, #-16]!
+	stp x10, x11, [sp, #-16]!
+	mov w0, #655
+	bl nbv_resolve
+	mov x16, x0
+	ldp x10, x11, [sp], #16
+	ldp x8, x9, [sp], #16
+	ldp x6, x7, [sp], #16
+	ldp x4, x5, [sp], #16
+	ldp x2, x3, [sp], #16
+	ldp x0, x1, [sp], #16
+	br x16
+	.globl vkReleaseProfilingLockKHR
+	.type vkReleaseProfilingLockKHR, %function
+vkReleaseProfilingLockKHR:
+	stp x0, x1, [sp, #-16]!
+	stp x2, x3, [sp, #-16]!
+	stp x4, x5, [sp, #-16]!
+	stp x6, x7, [sp, #-16]!
+	stp x8, x9, [sp, #-16]!
+	stp x10, x11, [sp, #-16]!
+	mov w0, #656
+	bl nbv_resolve
+	mov x16, x0
+	ldp x10, x11, [sp], #16
 	ldp x8, x9, [sp], #16
 	ldp x6, x7, [sp], #16
 	ldp x4, x5, [sp], #16
@@ -6756,9 +12490,11 @@ vkReleaseSwapchainImagesEXT:
 	stp x4, x5, [sp, #-16]!
 	stp x6, x7, [sp, #-16]!
 	stp x8, x9, [sp, #-16]!
-	mov w0, #397
+	stp x10, x11, [sp, #-16]!
+	mov w0, #657
 	bl nbv_resolve
 	mov x16, x0
+	ldp x10, x11, [sp], #16
 	ldp x8, x9, [sp], #16
 	ldp x6, x7, [sp], #16
 	ldp x4, x5, [sp], #16
@@ -6773,9 +12509,11 @@ vkRenderPasses:
 	stp x4, x5, [sp, #-16]!
 	stp x6, x7, [sp, #-16]!
 	stp x8, x9, [sp, #-16]!
-	mov w0, #398
+	stp x10, x11, [sp, #-16]!
+	mov w0, #658
 	bl nbv_resolve
 	mov x16, x0
+	ldp x10, x11, [sp], #16
 	ldp x8, x9, [sp], #16
 	ldp x6, x7, [sp], #16
 	ldp x4, x5, [sp], #16
@@ -6790,9 +12528,11 @@ vkResetCommandBuffer:
 	stp x4, x5, [sp, #-16]!
 	stp x6, x7, [sp, #-16]!
 	stp x8, x9, [sp, #-16]!
-	mov w0, #399
+	stp x10, x11, [sp, #-16]!
+	mov w0, #659
 	bl nbv_resolve
 	mov x16, x0
+	ldp x10, x11, [sp], #16
 	ldp x8, x9, [sp], #16
 	ldp x6, x7, [sp], #16
 	ldp x4, x5, [sp], #16
@@ -6807,9 +12547,11 @@ vkResetCommandBufferAsyncGOOGLE:
 	stp x4, x5, [sp, #-16]!
 	stp x6, x7, [sp, #-16]!
 	stp x8, x9, [sp, #-16]!
-	mov w0, #400
+	stp x10, x11, [sp, #-16]!
+	mov w0, #660
 	bl nbv_resolve
 	mov x16, x0
+	ldp x10, x11, [sp], #16
 	ldp x8, x9, [sp], #16
 	ldp x6, x7, [sp], #16
 	ldp x4, x5, [sp], #16
@@ -6824,9 +12566,11 @@ vkResetCommandPool:
 	stp x4, x5, [sp, #-16]!
 	stp x6, x7, [sp, #-16]!
 	stp x8, x9, [sp, #-16]!
-	mov w0, #401
+	stp x10, x11, [sp, #-16]!
+	mov w0, #661
 	bl nbv_resolve
 	mov x16, x0
+	ldp x10, x11, [sp], #16
 	ldp x8, x9, [sp], #16
 	ldp x6, x7, [sp], #16
 	ldp x4, x5, [sp], #16
@@ -6841,9 +12585,11 @@ vkResetDescriptorPool:
 	stp x4, x5, [sp, #-16]!
 	stp x6, x7, [sp, #-16]!
 	stp x8, x9, [sp, #-16]!
-	mov w0, #402
+	stp x10, x11, [sp, #-16]!
+	mov w0, #662
 	bl nbv_resolve
 	mov x16, x0
+	ldp x10, x11, [sp], #16
 	ldp x8, x9, [sp], #16
 	ldp x6, x7, [sp], #16
 	ldp x4, x5, [sp], #16
@@ -6858,9 +12604,11 @@ vkResetEvent:
 	stp x4, x5, [sp, #-16]!
 	stp x6, x7, [sp, #-16]!
 	stp x8, x9, [sp, #-16]!
-	mov w0, #403
+	stp x10, x11, [sp, #-16]!
+	mov w0, #663
 	bl nbv_resolve
 	mov x16, x0
+	ldp x10, x11, [sp], #16
 	ldp x8, x9, [sp], #16
 	ldp x6, x7, [sp], #16
 	ldp x4, x5, [sp], #16
@@ -6875,9 +12623,11 @@ vkResetFences:
 	stp x4, x5, [sp, #-16]!
 	stp x6, x7, [sp, #-16]!
 	stp x8, x9, [sp, #-16]!
-	mov w0, #404
+	stp x10, x11, [sp, #-16]!
+	mov w0, #664
 	bl nbv_resolve
 	mov x16, x0
+	ldp x10, x11, [sp], #16
 	ldp x8, x9, [sp], #16
 	ldp x6, x7, [sp], #16
 	ldp x4, x5, [sp], #16
@@ -6892,9 +12642,30 @@ vkResetQueryPool:
 	stp x4, x5, [sp, #-16]!
 	stp x6, x7, [sp, #-16]!
 	stp x8, x9, [sp, #-16]!
-	mov w0, #405
+	stp x10, x11, [sp, #-16]!
+	mov w0, #665
 	bl nbv_resolve
 	mov x16, x0
+	ldp x10, x11, [sp], #16
+	ldp x8, x9, [sp], #16
+	ldp x6, x7, [sp], #16
+	ldp x4, x5, [sp], #16
+	ldp x2, x3, [sp], #16
+	ldp x0, x1, [sp], #16
+	br x16
+	.globl vkResetQueryPoolEXT
+	.type vkResetQueryPoolEXT, %function
+vkResetQueryPoolEXT:
+	stp x0, x1, [sp, #-16]!
+	stp x2, x3, [sp, #-16]!
+	stp x4, x5, [sp, #-16]!
+	stp x6, x7, [sp, #-16]!
+	stp x8, x9, [sp, #-16]!
+	stp x10, x11, [sp, #-16]!
+	mov w0, #666
+	bl nbv_resolve
+	mov x16, x0
+	ldp x10, x11, [sp], #16
 	ldp x8, x9, [sp], #16
 	ldp x6, x7, [sp], #16
 	ldp x4, x5, [sp], #16
@@ -6909,9 +12680,11 @@ vkSetDebugMetadataAsyncGOOGLE:
 	stp x4, x5, [sp, #-16]!
 	stp x6, x7, [sp, #-16]!
 	stp x8, x9, [sp, #-16]!
-	mov w0, #406
+	stp x10, x11, [sp, #-16]!
+	mov w0, #667
 	bl nbv_resolve
 	mov x16, x0
+	ldp x10, x11, [sp], #16
 	ldp x8, x9, [sp], #16
 	ldp x6, x7, [sp], #16
 	ldp x4, x5, [sp], #16
@@ -6926,9 +12699,11 @@ vkSetDebugUtilsObjectNameEXT:
 	stp x4, x5, [sp, #-16]!
 	stp x6, x7, [sp, #-16]!
 	stp x8, x9, [sp, #-16]!
-	mov w0, #407
+	stp x10, x11, [sp, #-16]!
+	mov w0, #668
 	bl nbv_resolve
 	mov x16, x0
+	ldp x10, x11, [sp], #16
 	ldp x8, x9, [sp], #16
 	ldp x6, x7, [sp], #16
 	ldp x4, x5, [sp], #16
@@ -6943,9 +12718,30 @@ vkSetDebugUtilsObjectTagEXT:
 	stp x4, x5, [sp, #-16]!
 	stp x6, x7, [sp, #-16]!
 	stp x8, x9, [sp, #-16]!
-	mov w0, #408
+	stp x10, x11, [sp, #-16]!
+	mov w0, #669
 	bl nbv_resolve
 	mov x16, x0
+	ldp x10, x11, [sp], #16
+	ldp x8, x9, [sp], #16
+	ldp x6, x7, [sp], #16
+	ldp x4, x5, [sp], #16
+	ldp x2, x3, [sp], #16
+	ldp x0, x1, [sp], #16
+	br x16
+	.globl vkSetDeviceMemoryPriorityEXT
+	.type vkSetDeviceMemoryPriorityEXT, %function
+vkSetDeviceMemoryPriorityEXT:
+	stp x0, x1, [sp, #-16]!
+	stp x2, x3, [sp, #-16]!
+	stp x4, x5, [sp, #-16]!
+	stp x6, x7, [sp, #-16]!
+	stp x8, x9, [sp, #-16]!
+	stp x10, x11, [sp, #-16]!
+	mov w0, #670
+	bl nbv_resolve
+	mov x16, x0
+	ldp x10, x11, [sp], #16
 	ldp x8, x9, [sp], #16
 	ldp x6, x7, [sp], #16
 	ldp x4, x5, [sp], #16
@@ -6960,9 +12756,87 @@ vkSetEvent:
 	stp x4, x5, [sp, #-16]!
 	stp x6, x7, [sp, #-16]!
 	stp x8, x9, [sp, #-16]!
-	mov w0, #409
+	stp x10, x11, [sp, #-16]!
+	mov w0, #671
 	bl nbv_resolve
 	mov x16, x0
+	ldp x10, x11, [sp], #16
+	ldp x8, x9, [sp], #16
+	ldp x6, x7, [sp], #16
+	ldp x4, x5, [sp], #16
+	ldp x2, x3, [sp], #16
+	ldp x0, x1, [sp], #16
+	br x16
+	.globl vkSetHdrMetadataEXT
+	.type vkSetHdrMetadataEXT, %function
+vkSetHdrMetadataEXT:
+	stp x0, x1, [sp, #-16]!
+	stp x2, x3, [sp, #-16]!
+	stp x4, x5, [sp, #-16]!
+	stp x6, x7, [sp, #-16]!
+	stp x8, x9, [sp, #-16]!
+	stp x10, x11, [sp, #-16]!
+	mov w0, #672
+	bl nbv_resolve
+	mov x16, x0
+	ldp x10, x11, [sp], #16
+	ldp x8, x9, [sp], #16
+	ldp x6, x7, [sp], #16
+	ldp x4, x5, [sp], #16
+	ldp x2, x3, [sp], #16
+	ldp x0, x1, [sp], #16
+	br x16
+	.globl vkSetLatencyMarkerNV
+	.type vkSetLatencyMarkerNV, %function
+vkSetLatencyMarkerNV:
+	stp x0, x1, [sp, #-16]!
+	stp x2, x3, [sp, #-16]!
+	stp x4, x5, [sp, #-16]!
+	stp x6, x7, [sp, #-16]!
+	stp x8, x9, [sp, #-16]!
+	stp x10, x11, [sp, #-16]!
+	mov w0, #673
+	bl nbv_resolve
+	mov x16, x0
+	ldp x10, x11, [sp], #16
+	ldp x8, x9, [sp], #16
+	ldp x6, x7, [sp], #16
+	ldp x4, x5, [sp], #16
+	ldp x2, x3, [sp], #16
+	ldp x0, x1, [sp], #16
+	br x16
+	.globl vkSetLatencySleepModeNV
+	.type vkSetLatencySleepModeNV, %function
+vkSetLatencySleepModeNV:
+	stp x0, x1, [sp, #-16]!
+	stp x2, x3, [sp, #-16]!
+	stp x4, x5, [sp, #-16]!
+	stp x6, x7, [sp, #-16]!
+	stp x8, x9, [sp, #-16]!
+	stp x10, x11, [sp, #-16]!
+	mov w0, #674
+	bl nbv_resolve
+	mov x16, x0
+	ldp x10, x11, [sp], #16
+	ldp x8, x9, [sp], #16
+	ldp x6, x7, [sp], #16
+	ldp x4, x5, [sp], #16
+	ldp x2, x3, [sp], #16
+	ldp x0, x1, [sp], #16
+	br x16
+	.globl vkSetLocalDimmingAMD
+	.type vkSetLocalDimmingAMD, %function
+vkSetLocalDimmingAMD:
+	stp x0, x1, [sp, #-16]!
+	stp x2, x3, [sp, #-16]!
+	stp x4, x5, [sp, #-16]!
+	stp x6, x7, [sp, #-16]!
+	stp x8, x9, [sp, #-16]!
+	stp x10, x11, [sp, #-16]!
+	mov w0, #675
+	bl nbv_resolve
+	mov x16, x0
+	ldp x10, x11, [sp], #16
 	ldp x8, x9, [sp], #16
 	ldp x6, x7, [sp], #16
 	ldp x4, x5, [sp], #16
@@ -6977,9 +12851,11 @@ vkSetPrivateData:
 	stp x4, x5, [sp, #-16]!
 	stp x6, x7, [sp, #-16]!
 	stp x8, x9, [sp, #-16]!
-	mov w0, #410
+	stp x10, x11, [sp, #-16]!
+	mov w0, #676
 	bl nbv_resolve
 	mov x16, x0
+	ldp x10, x11, [sp], #16
 	ldp x8, x9, [sp], #16
 	ldp x6, x7, [sp], #16
 	ldp x4, x5, [sp], #16
@@ -6994,9 +12870,11 @@ vkSetPrivateDataEXT:
 	stp x4, x5, [sp, #-16]!
 	stp x6, x7, [sp, #-16]!
 	stp x8, x9, [sp, #-16]!
-	mov w0, #411
+	stp x10, x11, [sp, #-16]!
+	mov w0, #677
 	bl nbv_resolve
 	mov x16, x0
+	ldp x10, x11, [sp], #16
 	ldp x8, x9, [sp], #16
 	ldp x6, x7, [sp], #16
 	ldp x4, x5, [sp], #16
@@ -7011,9 +12889,30 @@ vkSignalSemaphore:
 	stp x4, x5, [sp, #-16]!
 	stp x6, x7, [sp, #-16]!
 	stp x8, x9, [sp, #-16]!
-	mov w0, #412
+	stp x10, x11, [sp, #-16]!
+	mov w0, #678
 	bl nbv_resolve
 	mov x16, x0
+	ldp x10, x11, [sp], #16
+	ldp x8, x9, [sp], #16
+	ldp x6, x7, [sp], #16
+	ldp x4, x5, [sp], #16
+	ldp x2, x3, [sp], #16
+	ldp x0, x1, [sp], #16
+	br x16
+	.globl vkSignalSemaphoreKHR
+	.type vkSignalSemaphoreKHR, %function
+vkSignalSemaphoreKHR:
+	stp x0, x1, [sp, #-16]!
+	stp x2, x3, [sp, #-16]!
+	stp x4, x5, [sp, #-16]!
+	stp x6, x7, [sp, #-16]!
+	stp x8, x9, [sp, #-16]!
+	stp x10, x11, [sp, #-16]!
+	mov w0, #679
+	bl nbv_resolve
+	mov x16, x0
+	ldp x10, x11, [sp], #16
 	ldp x8, x9, [sp], #16
 	ldp x6, x7, [sp], #16
 	ldp x4, x5, [sp], #16
@@ -7028,9 +12927,11 @@ vkSubmitDebugUtilsMessageEXT:
 	stp x4, x5, [sp, #-16]!
 	stp x6, x7, [sp, #-16]!
 	stp x8, x9, [sp, #-16]!
-	mov w0, #413
+	stp x10, x11, [sp, #-16]!
+	mov w0, #680
 	bl nbv_resolve
 	mov x16, x0
+	ldp x10, x11, [sp], #16
 	ldp x8, x9, [sp], #16
 	ldp x6, x7, [sp], #16
 	ldp x4, x5, [sp], #16
@@ -7045,9 +12946,11 @@ vkSwapChain:
 	stp x4, x5, [sp, #-16]!
 	stp x6, x7, [sp, #-16]!
 	stp x8, x9, [sp, #-16]!
-	mov w0, #414
+	stp x10, x11, [sp, #-16]!
+	mov w0, #681
 	bl nbv_resolve
 	mov x16, x0
+	ldp x10, x11, [sp], #16
 	ldp x8, x9, [sp], #16
 	ldp x6, x7, [sp], #16
 	ldp x4, x5, [sp], #16
@@ -7062,9 +12965,11 @@ vkTraceAsyncGOOGLE:
 	stp x4, x5, [sp, #-16]!
 	stp x6, x7, [sp, #-16]!
 	stp x8, x9, [sp, #-16]!
-	mov w0, #415
+	stp x10, x11, [sp, #-16]!
+	mov w0, #682
 	bl nbv_resolve
 	mov x16, x0
+	ldp x10, x11, [sp], #16
 	ldp x8, x9, [sp], #16
 	ldp x6, x7, [sp], #16
 	ldp x4, x5, [sp], #16
@@ -7079,9 +12984,11 @@ vkTransitionImageLayout:
 	stp x4, x5, [sp, #-16]!
 	stp x6, x7, [sp, #-16]!
 	stp x8, x9, [sp, #-16]!
-	mov w0, #416
+	stp x10, x11, [sp, #-16]!
+	mov w0, #683
 	bl nbv_resolve
 	mov x16, x0
+	ldp x10, x11, [sp], #16
 	ldp x8, x9, [sp], #16
 	ldp x6, x7, [sp], #16
 	ldp x4, x5, [sp], #16
@@ -7096,9 +13003,11 @@ vkTransitionImageLayoutEXT:
 	stp x4, x5, [sp, #-16]!
 	stp x6, x7, [sp, #-16]!
 	stp x8, x9, [sp, #-16]!
-	mov w0, #417
+	stp x10, x11, [sp, #-16]!
+	mov w0, #684
 	bl nbv_resolve
 	mov x16, x0
+	ldp x10, x11, [sp], #16
 	ldp x8, x9, [sp], #16
 	ldp x6, x7, [sp], #16
 	ldp x4, x5, [sp], #16
@@ -7113,9 +13022,11 @@ vkTrimCommandPool:
 	stp x4, x5, [sp, #-16]!
 	stp x6, x7, [sp, #-16]!
 	stp x8, x9, [sp, #-16]!
-	mov w0, #418
+	stp x10, x11, [sp, #-16]!
+	mov w0, #685
 	bl nbv_resolve
 	mov x16, x0
+	ldp x10, x11, [sp], #16
 	ldp x8, x9, [sp], #16
 	ldp x6, x7, [sp], #16
 	ldp x4, x5, [sp], #16
@@ -7130,9 +13041,30 @@ vkTrimCommandPoolKHR:
 	stp x4, x5, [sp, #-16]!
 	stp x6, x7, [sp, #-16]!
 	stp x8, x9, [sp, #-16]!
-	mov w0, #419
+	stp x10, x11, [sp, #-16]!
+	mov w0, #686
 	bl nbv_resolve
 	mov x16, x0
+	ldp x10, x11, [sp], #16
+	ldp x8, x9, [sp], #16
+	ldp x6, x7, [sp], #16
+	ldp x4, x5, [sp], #16
+	ldp x2, x3, [sp], #16
+	ldp x0, x1, [sp], #16
+	br x16
+	.globl vkUninitializePerformanceApiINTEL
+	.type vkUninitializePerformanceApiINTEL, %function
+vkUninitializePerformanceApiINTEL:
+	stp x0, x1, [sp, #-16]!
+	stp x2, x3, [sp, #-16]!
+	stp x4, x5, [sp, #-16]!
+	stp x6, x7, [sp, #-16]!
+	stp x8, x9, [sp, #-16]!
+	stp x10, x11, [sp, #-16]!
+	mov w0, #687
+	bl nbv_resolve
+	mov x16, x0
+	ldp x10, x11, [sp], #16
 	ldp x8, x9, [sp], #16
 	ldp x6, x7, [sp], #16
 	ldp x4, x5, [sp], #16
@@ -7147,9 +13079,11 @@ vkUnmapMemory:
 	stp x4, x5, [sp, #-16]!
 	stp x6, x7, [sp, #-16]!
 	stp x8, x9, [sp, #-16]!
-	mov w0, #420
+	stp x10, x11, [sp, #-16]!
+	mov w0, #688
 	bl nbv_resolve
 	mov x16, x0
+	ldp x10, x11, [sp], #16
 	ldp x8, x9, [sp], #16
 	ldp x6, x7, [sp], #16
 	ldp x4, x5, [sp], #16
@@ -7164,9 +13098,30 @@ vkUnmapMemory2:
 	stp x4, x5, [sp, #-16]!
 	stp x6, x7, [sp, #-16]!
 	stp x8, x9, [sp, #-16]!
-	mov w0, #421
+	stp x10, x11, [sp, #-16]!
+	mov w0, #689
 	bl nbv_resolve
 	mov x16, x0
+	ldp x10, x11, [sp], #16
+	ldp x8, x9, [sp], #16
+	ldp x6, x7, [sp], #16
+	ldp x4, x5, [sp], #16
+	ldp x2, x3, [sp], #16
+	ldp x0, x1, [sp], #16
+	br x16
+	.globl vkUnmapMemory2KHR
+	.type vkUnmapMemory2KHR, %function
+vkUnmapMemory2KHR:
+	stp x0, x1, [sp, #-16]!
+	stp x2, x3, [sp, #-16]!
+	stp x4, x5, [sp, #-16]!
+	stp x6, x7, [sp, #-16]!
+	stp x8, x9, [sp, #-16]!
+	stp x10, x11, [sp, #-16]!
+	mov w0, #690
+	bl nbv_resolve
+	mov x16, x0
+	ldp x10, x11, [sp], #16
 	ldp x8, x9, [sp], #16
 	ldp x6, x7, [sp], #16
 	ldp x4, x5, [sp], #16
@@ -7181,9 +13136,11 @@ vkUpdateDescriptorSetWithTemplate:
 	stp x4, x5, [sp, #-16]!
 	stp x6, x7, [sp, #-16]!
 	stp x8, x9, [sp, #-16]!
-	mov w0, #422
+	stp x10, x11, [sp, #-16]!
+	mov w0, #691
 	bl nbv_resolve
 	mov x16, x0
+	ldp x10, x11, [sp], #16
 	ldp x8, x9, [sp], #16
 	ldp x6, x7, [sp], #16
 	ldp x4, x5, [sp], #16
@@ -7198,9 +13155,11 @@ vkUpdateDescriptorSetWithTemplateKHR:
 	stp x4, x5, [sp, #-16]!
 	stp x6, x7, [sp, #-16]!
 	stp x8, x9, [sp, #-16]!
-	mov w0, #423
+	stp x10, x11, [sp, #-16]!
+	mov w0, #692
 	bl nbv_resolve
 	mov x16, x0
+	ldp x10, x11, [sp], #16
 	ldp x8, x9, [sp], #16
 	ldp x6, x7, [sp], #16
 	ldp x4, x5, [sp], #16
@@ -7215,9 +13174,11 @@ vkUpdateDescriptorSetWithTemplateSized2GOOGLE:
 	stp x4, x5, [sp, #-16]!
 	stp x6, x7, [sp, #-16]!
 	stp x8, x9, [sp, #-16]!
-	mov w0, #424
+	stp x10, x11, [sp, #-16]!
+	mov w0, #693
 	bl nbv_resolve
 	mov x16, x0
+	ldp x10, x11, [sp], #16
 	ldp x8, x9, [sp], #16
 	ldp x6, x7, [sp], #16
 	ldp x4, x5, [sp], #16
@@ -7232,9 +13193,11 @@ vkUpdateDescriptorSetWithTemplateSizedGOOGLE:
 	stp x4, x5, [sp, #-16]!
 	stp x6, x7, [sp, #-16]!
 	stp x8, x9, [sp, #-16]!
-	mov w0, #425
+	stp x10, x11, [sp, #-16]!
+	mov w0, #694
 	bl nbv_resolve
 	mov x16, x0
+	ldp x10, x11, [sp], #16
 	ldp x8, x9, [sp], #16
 	ldp x6, x7, [sp], #16
 	ldp x4, x5, [sp], #16
@@ -7249,9 +13212,11 @@ vkUpdateDescriptorSets:
 	stp x4, x5, [sp, #-16]!
 	stp x6, x7, [sp, #-16]!
 	stp x8, x9, [sp, #-16]!
-	mov w0, #426
+	stp x10, x11, [sp, #-16]!
+	mov w0, #695
 	bl nbv_resolve
 	mov x16, x0
+	ldp x10, x11, [sp], #16
 	ldp x8, x9, [sp], #16
 	ldp x6, x7, [sp], #16
 	ldp x4, x5, [sp], #16
@@ -7266,9 +13231,30 @@ vkUpdateDescriptorSetsImpl:
 	stp x4, x5, [sp, #-16]!
 	stp x6, x7, [sp, #-16]!
 	stp x8, x9, [sp, #-16]!
-	mov w0, #427
+	stp x10, x11, [sp, #-16]!
+	mov w0, #696
 	bl nbv_resolve
 	mov x16, x0
+	ldp x10, x11, [sp], #16
+	ldp x8, x9, [sp], #16
+	ldp x6, x7, [sp], #16
+	ldp x4, x5, [sp], #16
+	ldp x2, x3, [sp], #16
+	ldp x0, x1, [sp], #16
+	br x16
+	.globl vkUpdateVideoSessionParametersKHR
+	.type vkUpdateVideoSessionParametersKHR, %function
+vkUpdateVideoSessionParametersKHR:
+	stp x0, x1, [sp, #-16]!
+	stp x2, x3, [sp, #-16]!
+	stp x4, x5, [sp, #-16]!
+	stp x6, x7, [sp, #-16]!
+	stp x8, x9, [sp, #-16]!
+	stp x10, x11, [sp, #-16]!
+	mov w0, #697
+	bl nbv_resolve
+	mov x16, x0
+	ldp x10, x11, [sp], #16
 	ldp x8, x9, [sp], #16
 	ldp x6, x7, [sp], #16
 	ldp x4, x5, [sp], #16
@@ -7283,9 +13269,30 @@ vkWaitForFences:
 	stp x4, x5, [sp, #-16]!
 	stp x6, x7, [sp, #-16]!
 	stp x8, x9, [sp, #-16]!
-	mov w0, #428
+	stp x10, x11, [sp, #-16]!
+	mov w0, #698
 	bl nbv_resolve
 	mov x16, x0
+	ldp x10, x11, [sp], #16
+	ldp x8, x9, [sp], #16
+	ldp x6, x7, [sp], #16
+	ldp x4, x5, [sp], #16
+	ldp x2, x3, [sp], #16
+	ldp x0, x1, [sp], #16
+	br x16
+	.globl vkWaitForPresentKHR
+	.type vkWaitForPresentKHR, %function
+vkWaitForPresentKHR:
+	stp x0, x1, [sp, #-16]!
+	stp x2, x3, [sp, #-16]!
+	stp x4, x5, [sp, #-16]!
+	stp x6, x7, [sp, #-16]!
+	stp x8, x9, [sp, #-16]!
+	stp x10, x11, [sp, #-16]!
+	mov w0, #699
+	bl nbv_resolve
+	mov x16, x0
+	ldp x10, x11, [sp], #16
 	ldp x8, x9, [sp], #16
 	ldp x6, x7, [sp], #16
 	ldp x4, x5, [sp], #16
@@ -7300,9 +13307,68 @@ vkWaitSemaphores:
 	stp x4, x5, [sp, #-16]!
 	stp x6, x7, [sp, #-16]!
 	stp x8, x9, [sp, #-16]!
-	mov w0, #429
+	stp x10, x11, [sp, #-16]!
+	mov w0, #700
 	bl nbv_resolve
 	mov x16, x0
+	ldp x10, x11, [sp], #16
+	ldp x8, x9, [sp], #16
+	ldp x6, x7, [sp], #16
+	ldp x4, x5, [sp], #16
+	ldp x2, x3, [sp], #16
+	ldp x0, x1, [sp], #16
+	br x16
+	.globl vkWaitSemaphoresKHR
+	.type vkWaitSemaphoresKHR, %function
+vkWaitSemaphoresKHR:
+	stp x0, x1, [sp, #-16]!
+	stp x2, x3, [sp, #-16]!
+	stp x4, x5, [sp, #-16]!
+	stp x6, x7, [sp, #-16]!
+	stp x8, x9, [sp, #-16]!
+	stp x10, x11, [sp, #-16]!
+	mov w0, #701
+	bl nbv_resolve
+	mov x16, x0
+	ldp x10, x11, [sp], #16
+	ldp x8, x9, [sp], #16
+	ldp x6, x7, [sp], #16
+	ldp x4, x5, [sp], #16
+	ldp x2, x3, [sp], #16
+	ldp x0, x1, [sp], #16
+	br x16
+	.globl vkWriteAccelerationStructuresPropertiesKHR
+	.type vkWriteAccelerationStructuresPropertiesKHR, %function
+vkWriteAccelerationStructuresPropertiesKHR:
+	stp x0, x1, [sp, #-16]!
+	stp x2, x3, [sp, #-16]!
+	stp x4, x5, [sp, #-16]!
+	stp x6, x7, [sp, #-16]!
+	stp x8, x9, [sp, #-16]!
+	stp x10, x11, [sp, #-16]!
+	mov w0, #702
+	bl nbv_resolve
+	mov x16, x0
+	ldp x10, x11, [sp], #16
+	ldp x8, x9, [sp], #16
+	ldp x6, x7, [sp], #16
+	ldp x4, x5, [sp], #16
+	ldp x2, x3, [sp], #16
+	ldp x0, x1, [sp], #16
+	br x16
+	.globl vkWriteMicromapsPropertiesEXT
+	.type vkWriteMicromapsPropertiesEXT, %function
+vkWriteMicromapsPropertiesEXT:
+	stp x0, x1, [sp, #-16]!
+	stp x2, x3, [sp, #-16]!
+	stp x4, x5, [sp, #-16]!
+	stp x6, x7, [sp, #-16]!
+	stp x8, x9, [sp, #-16]!
+	stp x10, x11, [sp, #-16]!
+	mov w0, #703
+	bl nbv_resolve
+	mov x16, x0
+	ldp x10, x11, [sp], #16
 	ldp x8, x9, [sp], #16
 	ldp x6, x7, [sp], #16
 	ldp x4, x5, [sp], #16
