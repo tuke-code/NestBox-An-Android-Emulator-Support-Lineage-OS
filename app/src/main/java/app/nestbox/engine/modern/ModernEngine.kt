@@ -228,7 +228,9 @@ class ModernEngine(
                 }
             }
             "helper_exit" -> if (state.value is VmState.Booting || state.value is VmState.Running) {
-                scope.launch { fail(e.fields.firstOrNull().orEmpty()) }
+                val why = e.fields.firstOrNull().orEmpty()
+                if (usedGpu && state.value is VmState.Booting) scope.launch { gpuFallback(why.ifBlank { "the GPU server exited" }) }
+                else scope.launch { fail(why) }
             }
         }
     }
@@ -602,6 +604,9 @@ class ModernEngine(
             if (size != lastSize) {
                 lastSize = size
                 lastChange = System.currentTimeMillis()
+            } else if (usedGpu && System.currentTimeMillis() - lastChange > 90_000) {
+                // A GPU the phone cannot drive often stalls the boot instead of crashing it.
+                return gpuFallback("the boot stopped at the GPU")
             } else if (System.currentTimeMillis() - lastChange > 5 * 60_000) {
                 return fail("The guest stopped making progress (no new boot messages for 5 minutes)")
             }
