@@ -201,7 +201,7 @@ class ModernEngine(
             if (settings.gpuAcceleration && rom.sdk < 33) line("[nestbox] Android ${GuestProps.release(rom.sdk)} has no ANGLE: software rendering", 0.46f)
             else if (settings.gpuAcceleration && gpuFailed) line("[nestbox] this phone's GPU driver failed with NestBox before: software rendering", 0.46f)
             usedGpu = gpu
-            val reply = link.request(
+            suspend fun attemptStart(): HelperReply = link.request(
                 "start", vm.id, guestDir(vm.id).path,
                 "ram_mb=${p.ramGb * 1024}",
                 "cpu_cores=${p.cores}",
@@ -213,6 +213,13 @@ class ModernEngine(
                 "qemu32=0",
                 timeoutMs = 180_000,
             )
+            var reply = attemptStart()
+            if (!reply.ok && reply.payload.contains("Address already in use")) {
+                // A crashed engine may still be releasing its sockets; clean again and retry once.
+                delay(1500)
+                clearStaleSockets(vm.id)
+                reply = attemptStart()
+            }
             if (!reply.ok) return fail(reply.payload.ifBlank { "The machine could not be started" })
             openDisplay()
             watchdog = scope.launch { watchBoot(vm) }
