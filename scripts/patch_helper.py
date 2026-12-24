@@ -106,6 +106,18 @@ if anchor not in s:
     raise SystemExit("prepare_rootfs not found")
 s = s.replace(anchor, helpers + "\n" + anchor, 1)
 
+# Permission dialogs and other system windows with surface insets come out sheared (diagonal
+# bands, unreadable text) when software GLES is ANGLE over lavapipe. The image's own Mesa
+# llvmpipe draws them correctly and still exposes GLES 3.2. Only the no-GPU path changes; the
+# GPU path keeps ANGLE on gfxstream-vk, whose host ColorBuffers do not have the inset bug.
+# waydroid.prop is rewritten from this string on every boot, so the fix has to live here.
+egl_old = '           "ro.hardware.egl=angle\\n" +\n'
+egl_new = '           (gpu ? "ro.hardware.egl=angle\\n" : "ro.hardware.egl=mesa\\n") +\n'
+if egl_new not in s:
+    if s.count(egl_old) != 1:
+        raise SystemExit("waydroid_prop EGL line not found")
+    s = s.replace(egl_old, egl_new, 1)
+
 tail = "    return mkdirs_or_fail(l.run + \"/pulse\", error);\n}"
 if tail not in s:
     raise SystemExit("prepare_rootfs end not found")
