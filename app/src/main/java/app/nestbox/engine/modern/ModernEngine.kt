@@ -63,6 +63,9 @@ class ModernEngine(
     private var viewW = 0
     private var viewH = 0
     private var watchdog: Job? = null
+    /** Whether this boot asked the engine for GPU acceleration (see gpuFallback). */
+    private var usedGpu = false
+    private val gpuPrefs by lazy { context.getSharedPreferences("engine", Context.MODE_PRIVATE) }
     private var hwBridge: HwBridgeServer? = null
     private var batteryJob: Job? = null
     private var wifiSyncJob: Job? = null
@@ -180,8 +183,11 @@ class ModernEngine(
             if (vm.root) line("[nestbox] root on (su)", 0.46f)
             if (vm.shared) line("[nestbox] shared folder: /sdcard/Nestbox ↔ /sdcard/Host", 0.46f)
             if (settings.lowMemory) line("[nestbox] low memory mode on", 0.46f)
-            val gpu = settings.gpuAcceleration && rom.sdk >= 33
-            if (settings.gpuAcceleration && !gpu) line("[nestbox] Android ${GuestProps.release(rom.sdk)} has no ANGLE: software rendering", 0.46f)
+            val gpuFailed = gpuPrefs.getInt(GPU_FAILED, 0) == versionCode()
+            val gpu = settings.gpuAcceleration && rom.sdk >= 33 && !gpuFailed
+            if (settings.gpuAcceleration && rom.sdk < 33) line("[nestbox] Android ${GuestProps.release(rom.sdk)} has no ANGLE: software rendering", 0.46f)
+            else if (settings.gpuAcceleration && gpuFailed) line("[nestbox] this phone's GPU driver failed with NestBox before: software rendering", 0.46f)
+            usedGpu = gpu
             val reply = link.request(
                 "start", vm.id, guestDir(vm.id).path,
                 "ram_mb=${p.ramGb * 1024}",
@@ -213,7 +219,11 @@ class ModernEngine(
                         openDisplay()
                         scope.launch { tuneRunningGuest() }
                     }
-                    "error" -> scope.launch { fail(e.fields.getOrNull(2).orEmpty().ifBlank { "The machine stopped unexpectedly" }) }
+                    "error" -> scope.launch {
+                        val msg = e.fields.getOrNull(2).orEmpty().ifBlank { "The machine stopped unexpectedly" }
+                        if (msg.startsWith("The GPU server exited") && usedGpu && state.value is VmState.Booting) gpuFallback(msg)
+                        else fail(msg)
+                    }
                     "stopped" -> if (state.value !is VmState.Failed) state.value = VmState.Stopped
                 }
             }
@@ -603,10 +613,43 @@ class ModernEngine(
                 val elapsed = (System.currentTimeMillis() - started) / 1000f
                 fresh.takeLast(2).forEach { line(it.substringAfter("> ").take(160), (0.5f + elapsed / 600f).coerceAtMost(0.95f)) }
             }
+            // Mali: the GPU buffers it shares are read-only, so the guest's ANGLE can't allocate and
+            // SurfaceFlinger crash-loops while the GPU server stays up (issue #4). Same cure.
+            val sfCrashes = lines.count { "Service 'surfaceflinger'" in it && "received signal" in it }
+            if (usedGpu && (sfCrashes >= 3 || zygoteStarts >= 8)) {
+                // A new job: gpuFallback cancels this watchdog.
+                scope.launch { gpuFallback("SurfaceFlinger keeps crashing with GPU acceleration") }
+                return
+            }
             if (zygoteStarts >= 8) return fail("The guest keeps restarting (zygote crashed $zygoteStarts times)")
             if (System.currentTimeMillis() - started > 15 * 60_000) return fail("The guest did not finish booting in 15 minutes")
         }
     }
+
+    /**
+     * Some phones' Vulkan drivers can't run the GPU server (Galaxy A32, Mali-G52: vkCreateInstance
+     * not found), or share buffers the guest can't map (Mali-G615, issue #4). Instead of failing, boot
+     * again with software rendering, and keep doing so on this phone until the app is updated (a new
+     * version tries the GPU once more).
+     */
+    private suspend fun gpuFallback(message: String) {
+        val v = vm ?: return fail(message)
+        gpuPrefs.edit().putInt(GPU_FAILED, versionCode()).apply()
+        line("[nestbox] $message: retrying with software rendering", 0.44f)
+        watchdog?.cancel()
+        closeDisplay()
+        helper?.let {
+            runCatching { it.request("stop", v.id, timeoutMs = 30_000) }
+            runCatching { it.request("quit", timeoutMs = 8_000) }
+            it.destroy()
+        }
+        helper = null
+        // The GPU attempt's crash lines must not count against the new boot.
+        runCatching { File(guestDir(v.id), "rootless/rootfs/dev/kmsg").takeIf { it.isFile }?.writeText("") }
+        start(v, null)
+    }
+
+    private fun versionCode() = context.packageManager.getPackageInfo(context.packageName, 0).longVersionCode.toInt()
 
     private suspend fun fail(message: String) {
         if (state.value is VmState.Failed) return
@@ -635,7 +678,7 @@ class ModernEngine(
             appendLine("Nestbox ${context.packageManager.getPackageInfo(context.packageName, 0).versionName}")
             appendLine("Machine: ${v.name} (${v.id}) · Modern · ${v.romId} · ${v.preset} · ${v.res}")
             appendLine("Phone: ${host.deviceName} · ${host.osVersion} · ${host.socName} · ${host.gpu}")
-            appendLine("GPU acceleration: ${settings.gpuAcceleration}")
+            appendLine("GPU acceleration: ${settings.gpuAcceleration} (used: $usedGpu)")
             appendLine("Failure: $message")
         }
         if (h != null) {
@@ -759,6 +802,7 @@ class ModernEngine(
     private fun nativeLib(name: String) = File(context.applicationInfo.nativeLibraryDir, name).path
 
     companion object {
+        private const val GPU_FAILED = "gpu_failed_version"
         val KEYS = intArrayOf(KeyEvent.KEYCODE_BACK, KeyEvent.KEYCODE_HOME, KeyEvent.KEYCODE_APP_SWITCH)
     }
 }
