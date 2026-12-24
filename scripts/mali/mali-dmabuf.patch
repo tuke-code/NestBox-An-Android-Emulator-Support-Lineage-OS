@@ -1,0 +1,40 @@
+diff --git a/gpu/kumquat/src/main.rs b/gpu/kumquat/src/main.rs
+index e44171c..cbfdc14 100644
+--- a/gpu/kumquat/src/main.rs
++++ b/gpu/kumquat/src/main.rs
+@@ -59,9 +59,32 @@ fn ahb_export(ahb: i64) -> Result<i32, ()> {
+     if nh.is_null() || unsafe { (*nh).num_fds } < 1 {
+         return Err(());
+     }
+-    let fd = unsafe { *(*nh).data.as_ptr() };
+-    let dup = unsafe { libc::dup(fd) };
+-    if dup < 0 { Err(()) } else { Ok(dup) }
++    let count = unsafe { (*nh).num_fds };
++    for i in 0..count {
++        let fd = unsafe {
++            *(*nh).data.as_ptr().add(i as usize)
++        };
++        let path = format!("/proc/self/fd/{}", fd);
++        let target = match std::fs::read_link(path) {
++            Ok(p) => p,
++            Err(_) => continue,
++        };
++        let name = target.to_string_lossy();
++        if !name.starts_with("/dmabuf:")
++            && !name.starts_with("anon_inode:dmabuf") {
++            continue;
++        }
++        let dup = unsafe { libc::dup(fd) };
++        if dup >= 0 {
++            eprintln!(
++                "vine_kumquat: selected DMA-BUF index {}",
++                i
++            );
++            return Ok(dup);
++        }
++    }
++    eprintln!("vine_kumquat: no DMA-BUF found");
++    Err(())
+ }
+ 
+ /// Answers one app connection on the AHB socket until it closes
