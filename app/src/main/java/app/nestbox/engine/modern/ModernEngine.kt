@@ -554,6 +554,22 @@ class ModernEngine(
     private var paused = false
 
     /** Battery preset: freeze the guest while its screen is minimized (CPU and battery, not RAM). */
+    override suspend fun screenshot(vmId: String): Result<File> = withContext(Dispatchers.IO) {
+        runCatching {
+            val name = "data/local/tmp/nestbox-frame.png"
+            val f = File(guestDir(vmId), "rootless/$name")
+            f.delete()
+            // Through init: a command from the helper runs outside the guest's session, where
+            // screencap finds neither its libraries nor the display.
+            val out = sh(
+                "setprop ctl.start nestbox-frame; i=0; while [ \$i -lt 60 ]; do sleep 0.1; i=\$((i+1)); " +
+                    "[ -s /$name ] && [ \"\$(getprop init.svc.nestbox-frame)\" = stopped ] && exit 0; done; exit 1", 10_000,
+            )
+            if (!exitOk(out)) throw IOException("No screenshot: ${out.take(200)}")
+            f
+        }
+    }
+
     override fun setVisible(vmId: String, visible: Boolean) {
         val v = vm ?: return
         if (v.preset != "battery" || state.value !is VmState.Running) return

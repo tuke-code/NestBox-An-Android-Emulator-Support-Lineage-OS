@@ -22,7 +22,8 @@ NestBox runs full Android machines inside a normal app, in the style of VMOS. It
 Xiaomi's HyperOS, which closes background apps aggressively.
 
 > [!NOTE]
-> **New in 0.8.7: Android 16 Lite**, with GPU, browser, video, sound and camera.
+> **New in 0.8.8: Android 16 Lite downloads much faster**, from NestBox's own GitHub. Machine cards show
+> the machine's last screen with GPU acceleration too.
 
 **News, help and feedback: [t.me/nestboxos](https://t.me/nestboxos)** · **Support NestBox: [buymeacoffee.com/rhneon](https://buymeacoffee.com/rhneon)** ☕
 
@@ -243,7 +244,7 @@ the MIT-licensed tawcroot for some Android versions, and a few separate add-on p
 build from this source is meant for Android 13. NestBox uses these open-source projects:
 
 - [Wayondroid](https://github.com/yoro1836/wayondroid) — the base the engine was developed from (GPL-3.0; its tawcroot runtime is MIT)
-- [Waydroid](https://waydro.id) and [LineageOS](https://lineageos.org) — the Android 10, 13 and 16 system images (16 by [WayDroid-ATV](https://github.com/WayDroid-ATV))
+- [Waydroid](https://waydro.id) and [LineageOS](https://lineageos.org) — the Android 10, 13 and 16 system images (16 by [WayDroid-ATV](https://github.com/WayDroid-ATV), shared here with the author's permission)
 - [libadb-android](https://github.com/MuntashirAkon/libadb-android), [Conscrypt](https://github.com/google/conscrypt)
 - Fonts: Roboto Flex and JetBrains Mono (SIL Open Font License)
 

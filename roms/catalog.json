@@ -1,5 +1,5 @@
 {
-  "about": "Every system NestBox can download, with sizes and SHA-256. The app's copy is app/src/main/java/app/nestbox/vm/Catalog.kt. scripts/rom/mirror_roms.py copies the files to this repository's 'roms' release, which the app tries first (GitHub is faster than SourceForge).",
+  "about": "Every system NestBox can download, with sizes and SHA-256. The app's copy is app/src/main/java/app/nestbox/vm/Catalog.kt. \"nestbox\" is NestBox's smaller copy in this repository's 'roms' release and \"mirror\" an unchanged copy there; the app tries those first and the original address after them.",
   "roms": [
     {
       "id": "a13gapps",
@@ -10,7 +10,12 @@
       "system": {
         "url": "https://github.com/yoro1836/wayondroid/releases/download/rom-GAPPS/waydroid-lineage20-gapps.vrom",
         "bytes": 1157079790,
-        "sha256": "2c5fed8e18a9c8b5857c12bc4f0b564a7501df1ba02163c7cd052bbe6a48cc57"
+        "sha256": "2c5fed8e18a9c8b5857c12bc4f0b564a7501df1ba02163c7cd052bbe6a48cc57",
+        "nestbox": {
+          "file": "nestbox-13-google.vrom",
+          "bytes": 886688796,
+          "sha256": "35e9a62d6a404f15260b9ebcf7af1ba747acf3d46689ca71d69555599b4dc618"
+        }
       }
     },
     {
@@ -24,7 +29,11 @@
         "url": "https://sourceforge.net/projects/waydroid/files/images/system/lineage/waydroid_arm64_only/lineage-20.0-20260927-VANILLA-waydroid_arm64_only-system.zip/download",
         "bytes": 733009660,
         "sha256": "a7806741ea8ca5be917d0c66b031d97a60abb7a95031ca5b35c40620b6273ccd",
-        "mirror": "a13lite-system.zip"
+        "nestbox": {
+          "file": "nestbox-13-lite-system.zip",
+          "bytes": 656302046,
+          "sha256": "b49d1200fe8aa5da650b4dd73f9a3015e913f837ee35bf0d70d4e41ef75e6bcb"
+        }
       },
       "vendor": {
         "url": "https://sourceforge.net/projects/waydroid/files/images/vendor/waydroid_arm64_only/lineage-20.0-20260927-MAINLINE-waydroid_arm64_only-vendor.zip/download",
@@ -44,7 +53,11 @@
         "url": "https://sourceforge.net/projects/waydroid/files/images/system/lineage/waydroid_arm64/lineage-17.1-20220723-GAPPS-waydroid_arm64-system.zip/download",
         "bytes": 908680142,
         "sha256": "c8f01418cd6c7bfa3fd0f55a72a2da1225626e79b331f11dad2f0c86e63355f3",
-        "mirror": "a10gapps-system.zip"
+        "nestbox": {
+          "file": "nestbox-10-google-system.zip",
+          "bytes": 705560178,
+          "sha256": "42873dee84ce9271a329b89a834cf80f084d40b5da2cfea09245c70f080bfc27"
+        }
       },
       "vendor": {
         "url": "https://sourceforge.net/projects/waydroid/files/images/vendor/waydroid_arm64/lineage-17.1-20220723-MAINLINE-waydroid_arm64-vendor.zip/download",
@@ -59,7 +72,7 @@
       "name": "Android 16 + Google",
       "sdk": 36,
       "kind": "waydroid-zips",
-      "note": "WayDroid-ATV build (github.com/WayDroid-ATV/waydroid-builds). The author asks not to mirror it, so there is no NestBox copy.",
+      "note": "WayDroid-ATV build (github.com/WayDroid-ATV/waydroid-builds). Not offered in the app yet.",
       "system": {
         "url": "https://sourceforge.net/projects/waydroid-atv/files/images/system/waydroid_arm64/lineage-23.2-20260313-GAPPS-waydroid_arm64-system.zip/download",
         "bytes": 1236307076,
@@ -77,16 +90,22 @@
       "name": "Android 16 Lite",
       "sdk": 36,
       "kind": "waydroid-zips",
-      "note": "WayDroid-ATV VANILLA build, no Google. Not mirrored, at the author's request.",
+      "note": "WayDroid-ATV VANILLA build (github.com/WayDroid-ATV/waydroid-builds), no Google. Copied with the author's permission.",
       "system": {
         "url": "https://sourceforge.net/projects/waydroid-atv/files/images/system/waydroid_arm64/lineage-23.2-20260313-VANILLA-waydroid_arm64-system.zip/download",
         "bytes": 927771924,
-        "sha256": "7f6e0c1143f5360251992bf97521b0fdb7381f7cc2d1b326bd93f30ae7f3ddd5"
+        "sha256": "7f6e0c1143f5360251992bf97521b0fdb7381f7cc2d1b326bd93f30ae7f3ddd5",
+        "nestbox": {
+          "file": "nestbox-16-lite-system.zip",
+          "bytes": 890790595,
+          "sha256": "f59a61667a5ed578579411ce37e98f5bcd2d530cea042e337d6bc64885c1c19a"
+        }
       },
       "vendor": {
         "url": "https://sourceforge.net/projects/waydroid-atv/files/images/vendor/waydroid_arm64/lineage-23.2-20260313-MAINLINE-waydroid_arm64-vendor.zip/download",
         "bytes": 154046093,
-        "sha256": "8b942dffd8531ccdeccedd64b5dafa6e11074ac44b428b5afcf0aa02d9d11822"
+        "sha256": "8b942dffd8531ccdeccedd64b5dafa6e11074ac44b428b5afcf0aa02d9d11822",
+        "mirror": "a16-vendor.zip"
       }
     }
   ]

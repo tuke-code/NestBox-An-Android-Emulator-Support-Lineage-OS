@@ -103,6 +103,7 @@ abstract class VmService : Service() {
                         e.applySpoof(id, p).getOrThrow()
                         ""
                     }
+                op == VmProtocol.OP_SCREENSHOT -> e.screenshot(id).map { it.path }
                 op == VmProtocol.OP_SYNC -> e.syncShared(id).map { "" }
                 else -> Result.failure(IllegalArgumentException("Unknown request $op"))
             }

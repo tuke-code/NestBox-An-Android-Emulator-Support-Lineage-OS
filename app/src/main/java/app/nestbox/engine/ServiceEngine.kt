@@ -251,6 +251,9 @@ class ServiceEngine(private val context: Context, private val settings: () -> Ap
     override suspend fun installApk(vmId: String, apks: List<File>): Result<String> =
         request(vmId, VmProtocol.OP_INSTALL, 300_000) { putStringArrayList("files", ArrayList(apks.map { it.path })) }
 
+    override suspend fun screenshot(vmId: String): Result<java.io.File> =
+        request(vmId, VmProtocol.OP_SCREENSHOT, 15_000) { }.map { java.io.File(it) }
+
     override suspend fun applySpoof(vmId: String, spoof: app.nestbox.vm.SpoofProfile): Result<Unit> =
         request(vmId, VmProtocol.OP_SPOOF, 60_000) { putString("spoof", json.encodeToString(app.nestbox.vm.SpoofProfile.serializer(), spoof)) }.map { }
 

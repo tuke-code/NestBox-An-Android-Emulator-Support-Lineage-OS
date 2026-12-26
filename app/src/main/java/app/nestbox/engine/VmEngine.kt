@@ -41,6 +41,8 @@ interface VmEngine {
     suspend fun installApk(vmId: String, apks: List<File>): Result<String>
     /** Applies a spoof profile to the running guest; the rest applies from the next start. */
     suspend fun applySpoof(vmId: String, spoof: SpoofProfile): Result<Unit> = Result.success(Unit)
+    /** Saves the running guest's screen as a PNG the app can read, and returns it. The caller deletes it. */
+    suspend fun screenshot(vmId: String): Result<File> = Result.failure(UnsupportedOperationException())
     /** Brings the shared folder up to date (the engine shares it live, so nothing to copy). */
     suspend fun syncShared(vmId: String): Result<Unit> = Result.success(Unit)
     /**

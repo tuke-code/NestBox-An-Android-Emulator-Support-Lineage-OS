@@ -193,7 +193,46 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
     fun attachSurface(id: String, surface: android.view.Surface?, w: Int, h: Int) = engine.attachSurface(id, surface, w, h)
     fun sendInput(id: String, ev: android.view.MotionEvent) = engine.sendInput(id, ev)
     fun sendKey(id: String, keycode: Int) = engine.sendKey(id, keycode)
-    fun setVisible(id: String, visible: Boolean) = engine.setVisible(id, visible)
+    fun setVisible(id: String, visible: Boolean) {
+        if (visible) hideJob?.cancel()
+        engine.setVisible(id, visible)
+    }
+
+    private var hideJob: Job? = null
+
+    /**
+     * The machine's screen is going away: keeps its picture for the card, then hides the machine.
+     * [copy] is what the phone could copy from the display. With GPU acceleration the frames are on
+     * a layer the phone does not copy, so it is missing or black and the guest takes the picture.
+     */
+    fun minimized(id: String, copy: Bitmap?) {
+        if (copy != null && !isBlack(copy)) {
+            saveLastFrame(id, copy)
+            engine.setVisible(id, false)
+            return
+        }
+        copy?.recycle()
+        hideJob?.cancel()
+        hideJob = viewModelScope.launch {
+            if (states.value[id] == VmState.Running) withContext(Dispatchers.IO) {
+                engine.screenshot(id).onSuccess { f ->
+                    val opts = android.graphics.BitmapFactory.Options().apply { inSampleSize = 2 }
+                    android.graphics.BitmapFactory.decodeFile(f.path, opts)?.let { saveLastFrame(id, it) }
+                    f.delete()
+                }.onFailure { android.util.Log.w("NestBox", "No card picture: ${it.message}") }
+            }
+            // Last: the Battery preset pauses the guest here. Opening the machine again cancels this.
+            engine.setVisible(id, false)
+        }
+    }
+
+    private fun isBlack(bmp: Bitmap): Boolean {
+        for (y in 0 until 24) for (x in 0 until 24) {
+            val p = bmp.getPixel(x * (bmp.width - 1) / 23, y * (bmp.height - 1) / 23)
+            if ((p and 0xF8F8F8) != 0) return false
+        }
+        return true
+    }
 
     /** When each machine's last frame was saved; the machine card reloads its picture on change. */
     private val _frames = MutableStateFlow<Map<String, Long>>(emptyMap())
@@ -202,7 +241,7 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
     fun lastFrameFile(id: String) = File(app.filesDir, "vms/$id/last.jpg")
 
     /** Keeps the guest's screen at minimize time for the machine card (VMOS-style). */
-    fun saveLastFrame(id: String, bmp: Bitmap) {
+    private fun saveLastFrame(id: String, bmp: Bitmap) {
         viewModelScope.launch(Dispatchers.IO) {
             runCatching {
                 val f = lastFrameFile(id)

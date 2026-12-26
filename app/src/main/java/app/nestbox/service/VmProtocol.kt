@@ -25,6 +25,7 @@ object VmProtocol {
 
     const val OP_INSTALL = "install"
     const val OP_SPOOF = "spoof"
+    const val OP_SCREENSHOT = "screenshot"
     const val OP_SYNC = "sync"
 
     // Intents

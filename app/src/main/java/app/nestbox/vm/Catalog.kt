@@ -138,7 +138,7 @@ object Catalog {
         Rom(
             "a16gapps", MODERN, "Android 16 + Google", "STABLE", "16 GApps",
             "Pixel 10a · Play Store · 1.4 GB download", "1.4 GB",
-            // github.com/WayDroid-ATV/waydroid-builds: the author asks not to mirror, so no NestBox copy.
+            // github.com/WayDroid-ATV/waydroid-builds: Lite is on the NestBox mirror with the author's permission.
             Source.Waydroid(
                 Source.File("$A16/system/waydroid_arm64/lineage-23.2-20260313-GAPPS-waydroid_arm64-system.zip/download", "d1a408e13f90b4d7c1ca952c542144ee89180c8e2e3ad0fad4a5dc6e2fd19b17", 1_236_307_076,
                     repack = Repack("nestbox-16-google-system.zip", "82c3e3749da904f141aee9c4553aabac38a4a49676aa5dc89cb3eaab02d245bb", 1_033_437_292, hosted = false)),
@@ -151,7 +151,7 @@ object Catalog {
             "Pixel 10a · newest · no Google · 1.1 GB download", "1.1 GB",
             Source.Waydroid(
                 Source.File("$A16/system/waydroid_arm64/lineage-23.2-20260313-VANILLA-waydroid_arm64-system.zip/download", "7f6e0c1143f5360251992bf97521b0fdb7381f7cc2d1b326bd93f30ae7f3ddd5", 927_771_924,
-                    repack = Repack("nestbox-16-lite-system.zip", "f59a61667a5ed578579411ce37e98f5bcd2d530cea042e337d6bc64885c1c19a", 890_790_595, hosted = false)),
+                    repack = Repack("nestbox-16-lite-system.zip", "f59a61667a5ed578579411ce37e98f5bcd2d530cea042e337d6bc64885c1c19a", 890_790_595, hosted = true)),
                 Source.File("$A16/vendor/waydroid_arm64/lineage-23.2-20260313-MAINLINE-waydroid_arm64-vendor.zip/download", "8b942dffd8531ccdeccedd64b5dafa6e11074ac44b428b5afcf0aa02d9d11822", 154_046_093),
             ),
             sdk = 36, remove = A16_SLIM, afterBoot = A16_AFTER_BOOT,
@@ -240,11 +240,12 @@ object Catalog {
 
     /**
      * Copies of the official Waydroid downloads on NestBox's GitHub (release "roms"), tried first
-     * because GitHub is much faster than SourceForge; same SHA-256 checks. Systems: see [Repack]. WayDroid-ATV builds
-     * are never copied (their author asks not to mirror).
+     * because GitHub is much faster than SourceForge; same SHA-256 checks. Systems: see [Repack]. The Android 16 Lite
+     * files are WayDroid-ATV builds, copied with their author's permission.
      */
     private const val MIRROR = "$REPO/releases/download/roms/"
     private val MIRRORS = mapOf(
+        "$A16/vendor/waydroid_arm64/lineage-23.2-20260313-MAINLINE-waydroid_arm64-vendor.zip/download" to "a16-vendor.zip",
         "$WAYDROID/vendor/waydroid_arm64_only/lineage-20.0-20260927-MAINLINE-waydroid_arm64_only-vendor.zip/download" to "a13lite-vendor.zip",
         "$WAYDROID/vendor/waydroid_arm64/lineage-17.1-20220723-MAINLINE-waydroid_arm64-vendor.zip/download" to "a10gapps-vendor.zip",
     )
