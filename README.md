@@ -29,7 +29,6 @@ Xiaomi's HyperOS, which closes background apps aggressively.
 ## 📑 Contents
 
 - [Features](#-features)
-- [Screenshots](#-screenshots)
 - [Engine](#-engine)
 - [Device compatibility](#-device-compatibility)
 - [Download and install](#-download-and-install)
@@ -38,6 +37,7 @@ Xiaomi's HyperOS, which closes background apps aggressively.
 - [FAQ and troubleshooting](#-faq-and-troubleshooting)
 - [Roadmap](#-roadmap)
 - [Community](#-community)
+- [Screenshots](#-screenshots)
 - [Credits and license](#-credits-and-license)
 
 ## ✨ Features
@@ -45,7 +45,7 @@ Xiaomi's HyperOS, which closes background apps aggressively.
 - **No root needed** — machines run as normal app processes on the phone's own kernel
 - **Android 13 with Google Play**, **Android 13 Lite** (no Google, 64-bit apps only) and **Android 10** (experimental, software rendering)
   when you create a machine
-- **GPU acceleration** through gfxstream on the phone's Vulkan driver (Adreno tested); where the driver fails (Mali so far), the machine restarts with software rendering by itself
+- **GPU acceleration** on the phone's own Vulkan driver (Adreno tested); where the driver fails (Mali so far), the machine restarts with software rendering by itself
 - **Full-screen machines, VMOS-style** — no controls on top; tap with **three fingers** to minimize
 - **Machine cards** keep the last screen with **Enter** and **Power off**
 - **Several machines at once**, each in its own process with a Stop notification
@@ -61,27 +61,20 @@ Xiaomi's HyperOS, which closes background apps aggressively.
   shared folder: phone `/sdcard/Nestbox` ↔ guest `/sdcard/Host`
 - **Spoof** — region (time zone, language, carrier), device model, and location (Android 12+)
 
-## 📸 Screenshots
-
-<p align="center">
-  <img src="docs/screenshots/home.png" width="23%" alt="Machines" />
-  <img src="docs/screenshots/new-machine.png" width="23%" alt="New machine" />
-  <img src="docs/screenshots/machine.png" width="23%" alt="Minimized machine with Enter and Power off" />
-  <img src="docs/screenshots/setup.png" width="23%" alt="Xiaomi setup" />
-</p>
-<p align="center">
-  <img src="docs/screenshots/boot.png" width="23%" alt="Boot console" />
-  <img src="docs/screenshots/settings.png" width="23%" alt="Settings" />
-</p>
-
-<p align="center"><sub>Machines · New machine · Minimized machine · Xiaomi setup · Boot console · Settings (UI shown on an emulator)</sub></p>
-
 ## 🧩 Engine
+
+Machines run on the **NestBox engine**: a complete Android, with no root and no PC, inside a normal app.
+What we have built and tuned in it:
+
+- **More than one Android version:** 13 with or without Google Play, and 10 (experimental)
+- **Boots on more phones:** falls back to software drawing by itself where the GPU driver fails, and copes with phones that limit socket buffers
+- **Faster machines:** a shorter path for the messages Android's own parts send each other, no freeze after boot, and downloads in several parts at once
+- **Made for HyperOS:** guided Xiaomi setup, the 32-process limit lifted on the phone itself, and Resume after a kill
+- **Machine tools:** root switch, app and file transfer, spoofing, presets and low memory mode
 
 | | |
 |---|---|
-| Engine | [Wayondroid](https://github.com/yoro1836/wayondroid): tawcroot rootless runtime, userspace binder, gfxstream GPU |
-| Guest | LineageOS 20 · Android 13 (+ Google apps, or Lite); LineageOS 17.1 · Android 10 (experimental); or your own `.vrom` file |
+| Android versions | Android 13 + Google · Android 13 Lite · Android 10 + Google (experimental) · or your own `.vrom` file |
 | Download | 1.2 GB (Android 13) · 0.8 GB (Android 13 Lite) · 1 GB (Android 10) |
 | Storage per machine | ~6 GB |
 | Machines at once | several |
@@ -153,7 +146,7 @@ Allow notifications and storage when asked; storage is only used for boot logs.
   The folder is shared live.
 
 **Root:** turn on **Root** on the machine card, then restart the machine. Apps get root with
-`su`, inside the machine only (NestBox's own `su`, set-uid inside the rootless runtime).
+`su`, inside the machine only, through NestBox's own `su`.
 
 **Spoof** (machine card › Spoof › Apply to machine): region and location apply right away on a
 running machine; the device model and the language apply from its next start. Location needs
@@ -221,12 +214,27 @@ Apps that check Play Integrity or detect virtual environments will not run in an
 - **Bugs:** [open an issue](https://github.com/rifatrajbd/NestBox-An-Android-Emulator-Support-Lineage-OS/issues) and attach the logs from `/sdcard/Nestbox/logs`
 - **Made by** [rifatrajbd](https://github.com/rifatrajbd) · [rifathossan.com](https://rifathossan.com)
 
+## 📸 Screenshots
+
+<p align="center">
+  <img src="docs/screenshots/home.png" width="23%" alt="Machines" />
+  <img src="docs/screenshots/new-machine.png" width="23%" alt="New machine" />
+  <img src="docs/screenshots/machine.png" width="23%" alt="Minimized machine with Enter and Power off" />
+  <img src="docs/screenshots/setup.png" width="23%" alt="Xiaomi setup" />
+</p>
+<p align="center">
+  <img src="docs/screenshots/boot.png" width="23%" alt="Boot console" />
+  <img src="docs/screenshots/settings.png" width="23%" alt="Settings" />
+</p>
+
+<p align="center"><sub>Machines · New machine · Minimized machine · Xiaomi setup · Boot console · Settings (UI shown on an emulator)</sub></p>
+
 ## 🙏 Credits and license
 
-NestBox is licensed under the **[GNU GPL v3.0](LICENSE)** because it builds on Wayondroid;
-the source is in this repository.
+NestBox is made by [rifatrajbd](https://github.com/rifatrajbd) and licensed under the
+**[GNU GPL v3.0](LICENSE)**; the source is in this repository. It uses these open-source projects:
 
-- [Wayondroid](https://github.com/yoro1836/wayondroid) — GPL-3.0; its tawcroot runtime is MIT
+- [Wayondroid](https://github.com/yoro1836/wayondroid) — the base the engine was developed from (GPL-3.0; its tawcroot runtime is MIT)
 - [Waydroid](https://waydro.id) and [LineageOS](https://lineageos.org) — the Android 10 and 13 system images
 - [libadb-android](https://github.com/MuntashirAkon/libadb-android), [Conscrypt](https://github.com/google/conscrypt)
 - Fonts: Roboto Flex and JetBrains Mono (SIL Open Font License)
