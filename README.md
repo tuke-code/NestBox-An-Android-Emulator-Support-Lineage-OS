@@ -9,6 +9,7 @@
 [![Latest release](https://img.shields.io/github/v/release/rifatrajbd/NestBox-An-Android-Emulator-Support-Lineage-OS?label=release&color=4C8DFF)](https://github.com/rifatrajbd/NestBox-An-Android-Emulator-Support-Lineage-OS/releases)
 [![Downloads](https://img.shields.io/github/downloads/rifatrajbd/NestBox-An-Android-Emulator-Support-Lineage-OS/total?color=4C8DFF)](https://github.com/rifatrajbd/NestBox-An-Android-Emulator-Support-Lineage-OS/releases)
 [![Telegram](https://img.shields.io/badge/Telegram-nestboxos-26A5E4?logo=telegram&logoColor=white)](https://t.me/nestboxos)
+[![Buy Me a Coffee](https://img.shields.io/badge/Buy%20Me%20a%20Coffee-rhneon-FFDD00?logo=buymeacoffee&logoColor=black)](https://buymeacoffee.com/rhneon)
 [![Android](https://img.shields.io/badge/Android-10%2B-3DDC84?logo=android&logoColor=white)](#-device-compatibility)
 [![Guest](https://img.shields.io/badge/machines-Android%2010%20%C2%B7%2013%20%C2%B7%2016-1f2f4d)](#-engine)
 [![License: GPL v3](https://img.shields.io/badge/License-GPL_v3-blue.svg)](LICENSE)
@@ -23,7 +24,7 @@ Xiaomi's HyperOS, which closes background apps aggressively.
 > [!NOTE]
 > **New in 0.8.7: Android 16 Lite**, with GPU, browser, video, sound and camera.
 
-**News, help and feedback: [t.me/nestboxos](https://t.me/nestboxos)**
+**News, help and feedback: [t.me/nestboxos](https://t.me/nestboxos)** · **Support NestBox: [buymeacoffee.com/rhneon](https://buymeacoffee.com/rhneon)** ☕
 
 > [!WARNING]
 > Tested mainly on one phone (Redmi Note 14 Pro+, HyperOS 3). Expect bugs on others, and do not
@@ -218,6 +219,7 @@ Apps that check Play Integrity or detect virtual environments will not run in an
 ## 💬 Community
 
 - **Telegram:** [t.me/nestboxos](https://t.me/nestboxos) — news, help and feedback
+- **Buy Me a Coffee:** [buymeacoffee.com/rhneon](https://buymeacoffee.com/rhneon) — support NestBox's development
 - **Bugs:** [open an issue](https://github.com/rifatrajbd/NestBox-An-Android-Emulator-Support-Lineage-OS/issues) and attach the logs from `/sdcard/Nestbox/logs`
 - **Made by** [rifatrajbd](https://github.com/rifatrajbd) · [rifathossan.com](https://rifathossan.com)
 
