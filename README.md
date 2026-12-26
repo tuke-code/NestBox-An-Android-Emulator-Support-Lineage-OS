@@ -10,19 +10,18 @@
 [![Downloads](https://img.shields.io/github/downloads/rifatrajbd/NestBox-An-Android-Emulator-Support-Lineage-OS/total?color=4C8DFF)](https://github.com/rifatrajbd/NestBox-An-Android-Emulator-Support-Lineage-OS/releases)
 [![Telegram](https://img.shields.io/badge/Telegram-nestboxos-26A5E4?logo=telegram&logoColor=white)](https://t.me/nestboxos)
 [![Android](https://img.shields.io/badge/Android-10%2B-3DDC84?logo=android&logoColor=white)](#-device-compatibility)
-[![Guest](https://img.shields.io/badge/machines-Android%2010%20%C2%B7%2013-1f2f4d)](#-engine)
+[![Guest](https://img.shields.io/badge/machines-Android%2010%20%C2%B7%2013%20%C2%B7%2016-1f2f4d)](#-engine)
 [![License: GPL v3](https://img.shields.io/badge/License-GPL_v3-blue.svg)](LICENSE)
 [![Stars](https://img.shields.io/github/stars/rifatrajbd/NestBox-An-Android-Emulator-Support-Lineage-OS?style=flat&logo=github&color=ffb300)](https://github.com/rifatrajbd/NestBox-An-Android-Emulator-Support-Lineage-OS/stargazers)
 
 </div>
 
 NestBox runs full Android machines inside a normal app, in the style of VMOS. It boots
-**Android 13, with or without Google Play**, on the phone's own GPU, and is tuned to survive
+**Android 16, 13 and 10** on the phone's own hardware, and is tuned to survive
 Xiaomi's HyperOS, which closes background apps aggressively.
 
 > [!NOTE]
-> **Coming in 0.8.7: Android 16.** Android 16 Lite already runs on our test phone, with GPU, browser,
-> video and camera. The current download (0.8.6) has Android 13 and 10.
+> **New in 0.8.7: Android 16 Lite**, with GPU, browser, video, sound and camera.
 
 **News, help and feedback: [t.me/nestboxos](https://t.me/nestboxos)**
 
@@ -47,8 +46,9 @@ Xiaomi's HyperOS, which closes background apps aggressively.
 ## ✨ Features
 
 - **No root needed** — machines run as normal app processes on the phone's own kernel
-- **Android 13 with Google Play**, **Android 13 Lite** (no Google, 64-bit apps only) and **Android 10** (experimental, software rendering)
-  when you create a machine
+- **Android 16 Lite** and **Android 13 Lite** (no Google), **Android 13 with Google Play**, and **Android 10 with Google Play** (for older apps, software rendering)
+- **Camera** in Android 13 and 16 machines
+- **540×1200 screen size** for low-end phones, up to 1080×2400
 - **GPU acceleration** on the phone's own Vulkan driver (Adreno tested); where the driver fails (Mali so far), the machine restarts with software rendering by itself
 - **Full-screen machines, VMOS-style** — no controls on top; tap with **three fingers** to minimize
 - **Machine cards** keep the last screen with **Enter** and **Power off**
@@ -60,7 +60,7 @@ Xiaomi's HyperOS, which closes background apps aggressively.
   change a machine's preset and display any time from its screen
 - **Boot logs saved automatically** to `/sdcard/Nestbox/logs` when a machine fails to start
 - **Download or import** systems, and delete machines to free their storage
-- **Root inside the machine** (the phone stays unrooted): `su` for apps and shells
+- **Root inside the machine** (the phone stays unrooted): apps ask first, and root stays hidden from the others
 - **Transfer** — copy installed phone apps (split APKs too) or any APK into a machine, and a
   shared folder: phone `/sdcard/Nestbox` ↔ guest `/sdcard/Host`
 - **Spoof** — region (time zone, language, carrier), device model, and location (Android 12+)
@@ -70,7 +70,7 @@ Xiaomi's HyperOS, which closes background apps aggressively.
 Machines run on the **NestBox engine**: a complete Android, with no root and no PC, inside a normal app.
 What we have built and tuned in it:
 
-- **More than one Android version:** 13 with or without Google Play, 10 (experimental), and **16 Lite in the next version**
+- **More than one Android version:** 16 Lite, 13 with or without Google Play, and 10 with Google Play
 - **Boots on more phones:** falls back to software drawing by itself where the GPU driver fails, and copes with phones that limit socket buffers
 - **Faster machines:** a shorter path for the messages Android's own parts send each other, no freeze after boot, and downloads in several parts at once
 - **Made for HyperOS:** guided Xiaomi setup, the 32-process limit lifted on the phone itself, and Resume after a kill
@@ -78,8 +78,8 @@ What we have built and tuned in it:
 
 | | |
 |---|---|
-| Android versions | Android 13 + Google · Android 13 Lite · Android 10 + Google (experimental) · or your own `.vrom` file |
-| Download | 1.2 GB (Android 13) · 0.8 GB (Android 13 Lite) · 1 GB (Android 10) |
+| Android versions | Android 16 Lite · Android 13 + Google · Android 13 Lite · Android 10 + Google · or your own `.vrom` file |
+| Download | 1.1 GB (Android 16 Lite) · 0.9 GB (Android 13) · 0.7 GB (Android 13 Lite) · 0.8 GB (Android 10) |
 | Storage per machine | ~6 GB |
 | Machines at once | several |
 
@@ -87,7 +87,7 @@ What we have built and tuned in it:
 
 | Phone | Status |
 |---|---|
-| Redmi Note 14 Pro+ · Snapdragon 7s Gen 3 · Adreno 810 · HyperOS 3 (Android 16) | ✅ Android 13 boots and runs |
+| Redmi Note 14 Pro+ · Snapdragon 7s Gen 3 · Adreno 810 · HyperOS 3 (Android 16) | ✅ Android 16, 13 and 10 boot and run |
 | Other Snapdragon (Adreno) phones | ❔ untested, expected to work |
 | MediaTek / Exynos (Mali) phones | ❔ untested; GPU path not tried |
 | x86_64 emulators | 🧪 demo engine only (UI testing) |
@@ -101,12 +101,12 @@ What we have built and tuned in it:
 
 ## ⬇️ Download and install
 
-1. Download `NestBox-<version>-debug.apk` from [Releases](https://github.com/rifatrajbd/NestBox-An-Android-Emulator-Support-Lineage-OS/releases).
+1. Download `NestBox-<version>.apk` from [Releases](https://github.com/rifatrajbd/NestBox-An-Android-Emulator-Support-Lineage-OS/releases).
 2. Open it on the phone and allow installing from your browser or file manager.
    On HyperOS, accept the security scan prompt.
 3. Open NestBox and follow the Xiaomi setup below.
 
-The app id is `app.nbox`. Debug builds are signed with a debug key, so updates install over each other.
+From 0.8.7 on, NestBox is signed with its own release key. It installs over older versions and keeps your machines.
 
 ## 🛠 First-time setup
 
@@ -194,7 +194,7 @@ Recents, and keep the phone cool: it throttles when hot.
 Apps that check Play Integrity or detect virtual environments will not run in any rootless VM.
 </details>
 
-**Known gaps:** no camera, no 32-bit guest apps.
+**Known gaps:** no camera or GPU in Android 10, no 32-bit guest apps on phones without a 32-bit mode.
 
 ## 🗺 Roadmap
 
@@ -210,8 +210,8 @@ Apps that check Play Integrity or detect virtual environments will not run in an
 - [ ] Location joystick
 - [ ] Snapshots, `.nbx` export and import, repair and factory reset
 - [ ] Health monitor and thermal throttling
-- [ ] **Android 16 Lite** — working, coming in 0.8.7
-- [ ] Camera inside Android 13 and 16 — working, coming in 0.8.7
+- [x] Android 16 Lite
+- [x] Camera inside Android 13 and 16
 - [ ] Android 16 with Google Play
 - [ ] Android 11, 12, 14 and 15
 
@@ -239,10 +239,12 @@ Apps that check Play Integrity or detect virtual environments will not run in an
 ## 🙏 Credits and license
 
 NestBox is made by [rifatrajbd](https://github.com/rifatrajbd) and licensed under the
-**[GNU GPL v3.0](LICENSE)**; the source is in this repository. It uses these open-source projects:
+**[GNU GPL v3.0](LICENSE)**. This repository has the app's source and all changes to GPL code. NestBox's changes to
+the MIT-licensed tawcroot for some Android versions, and a few separate add-on programs, are not included, so a
+build from this source is meant for Android 13. NestBox uses these open-source projects:
 
 - [Wayondroid](https://github.com/yoro1836/wayondroid) — the base the engine was developed from (GPL-3.0; its tawcroot runtime is MIT)
-- [Waydroid](https://waydro.id) and [LineageOS](https://lineageos.org) — the Android 10 and 13 system images
+- [Waydroid](https://waydro.id) and [LineageOS](https://lineageos.org) — the Android 10, 13 and 16 system images (16 by [WayDroid-ATV](https://github.com/WayDroid-ATV))
 - [libadb-android](https://github.com/MuntashirAkon/libadb-android), [Conscrypt](https://github.com/google/conscrypt)
 - Fonts: Roboto Flex and JetBrains Mono (SIL Open Font License)
 

@@ -7,7 +7,11 @@
 #   patch:  scripts/patch_tawcroot.py is applied to tawcroot/src/syscalls_fd.c first,
 #           scripts/patch_tawcroot_uevent.py to tawcroot/src/syscalls_socket.c
 #           scripts/patch_tawcroot_binder.py to tawcroot/src/fastpath.c
-#           and scripts/patch_tawcroot_rcvbuf.py to tawcroot/src/netemu.c
+#           scripts/patch_tawcroot_rcvbuf.py to tawcroot/src/netemu.c
+#           scripts/patch_tawcroot_groups.py (the guest's groups in /proc/<pid>/status)
+#           scripts/patch_tawcroot_net.py (a machine's own MAC address)
+#           scripts/patch_tawcroot_hide.py (root hidden from chosen apps)
+#           and scripts/patch_tawcroot_fda.py (closes binder's file arrays with their message)
 set -euo pipefail
 
 SRC="$1/tawcroot"
@@ -25,13 +29,20 @@ grep -q nb_drop_dead_fds "$SRC/src/syscalls_fd.c" || "$PY" -I "$HERE/patch_tawcr
 grep -q nb_stub "$SRC/src/syscalls_socket.c" || "$PY" -I "$HERE/patch_tawcroot_uevent.py" "$SRC/src/syscalls_socket.c"
 grep -q nb_binder_fast "$SRC/src/fastpath.c" || "$PY" -I "$HERE/patch_tawcroot_binder.py" "$SRC/src/fastpath.c"
 grep -q nb_rcvbuf "$SRC/src/netemu.c" || "$PY" -I "$HERE/patch_tawcroot_rcvbuf.py" "$SRC/src/netemu.c"
+# Changes that are not part of the public source (tawcroot is MIT), where present
+EXTRA_SOURCES=()
+if [ -f "$HERE/tawcroot_local.sh" ]; then . "$HERE/tawcroot_local.sh"; fi
+grep -q nb_put_groups "$SRC/src/namespace.c" || "$PY" -I "$HERE/patch_tawcroot_groups.py" "$SRC"
+grep -q nb_own_mac "$SRC/src/netemu.c" || "$PY" -I "$HERE/patch_tawcroot_net.py" "$SRC"
+grep -q nb_hide "$SRC/src/path.c" || "$PY" -I "$HERE/patch_tawcroot_hide.py" "$SRC"
+grep -q nb_fda "$SRC/src/binder.c" || "$PY" -I "$HERE/patch_tawcroot_fda.py" "$SRC"
 
 SOURCES=(sysv_sem sysv_shm proc_tcp namespace cgroup mounts uts netemu blocking ports main io strings
   filter filter_build handler dispatch rescue path path_scratch path_fold path_orchestrate path_resolve
   pathcache fdpath linkobjs fastpath stats proc_rewrite proc_shadow identity syscalls_fs syscalls_fd
   gamepad binder owners linkstore dirent_filter syscalls_control chroot shm signal_shadow syscalls_socket
   usercopy loader_elf loader_map loader_stack loader_io_prod loader_exec proctitle exec_state
-  exec_handler syscalls_exec supervisor)
+  exec_handler syscalls_exec supervisor "${EXTRA_SOURCES[@]}")
 ASM=(aarch64_stub aarch64_loader_jump aarch64_fastpath)
 
 # EXTRA_CFLAGS="-DTAWCROOT_STATS -DTAWCROOT_FASTPATH=1": NestBox's measurement build (scripts/read_stats.py)

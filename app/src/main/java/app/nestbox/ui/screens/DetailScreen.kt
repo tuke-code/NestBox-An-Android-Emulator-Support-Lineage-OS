@@ -126,11 +126,21 @@ fun DetailScreen(vm: AppViewModel, nav: NavHostController, id: String) {
                 nav.navigate(Routes.spoof(v.id))
             }
             Tile(NbIcons.Transfer, "Transfer", "Apps · files", Modifier.weight(1f)) { nav.navigate(Routes.transfer(v.id)) }
-            Tile(NbIcons.Terminal, "ADB", "port 5556", Modifier.weight(1f)) { vm.copyAdb() }
+            Tile(NbIcons.Terminal, "ADB", "port 5555", Modifier.weight(1f)) { vm.copyAdb() }
         }
         Section("System") {
-            CardRows(sysToggles) { t ->
+            // Only a system with Google has something to switch off
+            val hasGoogle = Catalog.rom(v.romId).let { it.gms || it.source == Catalog.Source.Import }
+            CardRows(sysToggles.filter { it.key != "gms" || hasGoogle }) { t ->
                 InfoRow(t.icon, t.label, t.sub, onClick = { vm.toggle(v.id, t.key) }) { NbToggle(t.on(v)) }
+            }
+        }
+        if (Catalog.rom(v.romId).gms && v.gms) Section("Google") {
+            CardRows(listOf(Unit)) {
+                InfoRow(
+                    NbIcons.Shop, "Register with Google", "Fixes \"device is not certified\" · copies this machine's ID and opens Google's page",
+                    onClick = { vm.registerWithGoogle(v.id) },
+                )
             }
         }
         Section("Performance") {
@@ -189,7 +199,7 @@ fun DetailScreen(vm: AppViewModel, nav: NavHostController, id: String) {
 
     picking?.let { what ->
         val options = if (what == "preset") Catalog.presets.map { Triple(it.id, it.name, it.sub) }
-        else Catalog.resolutions.map { Triple(it, it, if (it == "720×1600") "Fastest" else "") }
+        else Catalog.resolutions.map { Triple(it, it, Catalog.resolutionNote(it)) }
         val current = if (what == "preset") v.preset else v.res
         Dialog(onDismissRequest = { picking = null }) {
             Column(

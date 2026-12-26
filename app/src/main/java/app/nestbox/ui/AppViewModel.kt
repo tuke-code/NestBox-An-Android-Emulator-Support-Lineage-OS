@@ -19,7 +19,6 @@ import kotlinx.coroutines.flow.asSharedFlow
 import android.content.ClipData
 import android.content.ClipboardManager
 import android.content.Intent
-import android.content.pm.ApplicationInfo
 import android.graphics.Bitmap
 import android.net.Uri
 import android.provider.OpenableColumns
@@ -45,6 +44,7 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import java.io.File
+import app.nestbox.bridge.HostApps
 import app.nestbox.bridge.SharedFolder
 import java.text.SimpleDateFormat
 import java.util.Date
@@ -374,8 +374,44 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
 
     fun copyAdb() {
         val cm = app.getSystemService(ClipboardManager::class.java)
-        cm.setPrimaryClip(ClipData.newPlainText("adb", "adb connect 127.0.0.1:5556"))
-        showToast("adb connect 127.0.0.1:5556 copied")
+        cm.setPrimaryClip(ClipData.newPlainText("adb", "adb connect 127.0.0.1:5555"))
+        showToast("adb connect 127.0.0.1:5555 copied")
+    }
+
+    fun openWeb(url: String) {
+        runCatching { app.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(url)).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) }
+            .onFailure { showToast("No browser to open $url") }
+    }
+
+    /**
+     * Google's own way to use the Play Store on a device it did not certify: its owner registers the
+     * Google services ID on google.com/android/uncertified. The ID is in the machine's gservices.db.
+     */
+    fun registerWithGoogle(id: String) {
+        viewModelScope.launch {
+            val gsf = withContext(Dispatchers.IO) { runCatching { googleId(id) }.getOrNull() }
+            if (gsf == null) return@launch showToast("Start the machine and give Google services a minute first")
+            app.getSystemService(ClipboardManager::class.java).setPrimaryClip(ClipData.newPlainText("Google services ID", gsf))
+            showToast("ID $gsf copied: paste it on Google's page")
+            delay(1500)
+            openWeb("https://www.google.com/android/uncertified")
+        }
+    }
+
+    private fun googleId(id: String): String? {
+        val db = File(app.filesDir, "vms/$id/guest/rootless/data/data/com.google.android.gsf/databases/gservices.db")
+        if (!db.isFile) return null
+        // A copy: the machine may be writing to it
+        val copy = File(app.cacheDir, "gservices.db")
+        val parts = listOf("", "-wal")
+        try {
+            for (p in parts) File(db.path + p).takeIf { it.isFile }?.copyTo(File(copy.path + p), overwrite = true)
+            return android.database.sqlite.SQLiteDatabase.openDatabase(copy.path, null, android.database.sqlite.SQLiteDatabase.OPEN_READWRITE).use { d ->
+                d.rawQuery("SELECT value FROM main WHERE name='android_id'", null).use { c -> if (c.moveToFirst()) c.getString(0) else null }
+            }?.takeIf { it.isNotBlank() && it != "0" }
+        } finally {
+            android.database.sqlite.SQLiteDatabase.deleteDatabase(copy)
+        }
     }
 
     // ---- Wizard
@@ -424,12 +460,12 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
         repo.update(id) { it.copy(spoof = profile) }
         // A running machine takes the region and location now; device identity at its next start.
         val vm = repo.get(id) ?: return
-        val restart = before?.device != profile.device
+        val restart = before == null || before.device != profile.device || before.androidId != profile.androidId || before.mac != profile.mac || before.ip != profile.ip
         if (status(vm) != VmStatus.Running) return showToast("Profile saved · applies when the machine starts")
         viewModelScope.launch {
             engine.applySpoof(id, profile)
                 .onSuccess {
-                    showToast(if (restart) "Region and location applied · restart the machine for the new device" else "Profile applied · reopen apps to refresh")
+                    showToast(if (restart) "Region and location applied · restart the machine for its new identity" else "Profile applied · reopen apps to refresh")
                 }
                 .onFailure { showToast("Could not apply the profile" + reason(it)) }
         }
@@ -470,15 +506,12 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
         viewModelScope.launch {
             _hostApps.value = withContext(Dispatchers.IO) {
                 val pm = app.packageManager
-                val launcher = Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_LAUNCHER)
-                pm.queryIntentActivities(launcher, 0).map { it.activityInfo.applicationInfo }
-                    .distinctBy { it.packageName }
-                    .filter { it.packageName != app.packageName && it.flags and ApplicationInfo.FLAG_SYSTEM == 0 }
+                HostApps.list(app)
                     .map { ai ->
-                        val files = listOf(ai.sourceDir) + ai.splitSourceDirs.orEmpty()
+                        val files = HostApps.files(ai)
                         HostApp(
-                            ai.packageName, pm.getApplicationLabel(ai).toString(), files.sumOf { File(it).length() },
-                            files.map { File(it) }, runCatching { pm.getApplicationIcon(ai).toBitmap(96, 96) }.getOrNull(),
+                            ai.packageName, pm.getApplicationLabel(ai).toString(), files.sumOf { it.length() },
+                            files, runCatching { pm.getApplicationIcon(ai).toBitmap(96, 96) }.getOrNull(),
                         )
                     }
                     .sortedBy { it.name.lowercase() }

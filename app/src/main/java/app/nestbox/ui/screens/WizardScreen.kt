@@ -75,6 +75,7 @@ fun WizardScreen(vm: AppViewModel, nav: NavHostController) {
     val importPicker = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
         if (uri != null) vm.setDraftImport(uri)
     }
+    val hasGoogle = Catalog.rom(d.rom).let { it.gms || it.source == Catalog.Source.Import }
     val needsFile = Catalog.rom(d.rom).source == Catalog.Source.Import && d.importUri == null
     BackHandler(enabled = step > 0) { vm.wizardStep.value = step - 1 }
 
@@ -148,6 +149,7 @@ fun WizardScreen(vm: AppViewModel, nav: NavHostController) {
                                 ChoiceChip(r, r == d.res, isMono = true) { vm.editDraft { it.copy(res = r) } }
                             }
                         }
+                        Catalog.resolutionNote(d.res).takeIf { it.isNotEmpty() }?.let { Text(it, style = ui(Nb.T12, 400, Nb.Text3)) }
                     }
                     Text(
                         "Limits are caps, not reservations. The machine shares the phone's kernel and only uses what it needs.",
@@ -156,7 +158,8 @@ fun WizardScreen(vm: AppViewModel, nav: NavHostController) {
                     )
                 }
 
-                2 -> CardRows(wizToggles) { t ->
+                // Only a system with Google has something to switch off
+                2 -> CardRows(wizToggles.filter { it.label != "Google services" || hasGoogle }) { t ->
                     InfoRow(null, t.label, t.sub, titleSize = Nb.T15, padV = 14.dp, onClick = { vm.editDraft(t.flip) }) {
                         NbToggle(t.on(d))
                     }
@@ -165,7 +168,7 @@ fun WizardScreen(vm: AppViewModel, nav: NavHostController) {
                 else -> {
                     val rom = Catalog.rom(d.rom)
                     val p = Catalog.preset(d.preset)
-                    val extras = listOfNotNull("Root".takeIf { d.root }, "GMS".takeIf { d.gms }, "Share".takeIf { d.shared })
+                    val extras = listOfNotNull("Root".takeIf { d.root }, "GMS".takeIf { d.gms && hasGoogle }, "Share".takeIf { d.shared })
                     CardRows(
                         listOf(
                             "Name" to d.name, "System" to rom.name, "Preset" to p.name,
@@ -174,7 +177,8 @@ fun WizardScreen(vm: AppViewModel, nav: NavHostController) {
                         )
                     ) { (k, v) -> KeyValueRow(k, v) }
                     Text(
-                        "The system extracts once (${rom.size}). First boot takes about a minute, later boots a few seconds.",
+                        (if (rom.source == Catalog.Source.Import) "" else "The system is downloaded once (${rom.size}). ") +
+                            "The first start sets it up and takes about a minute, later ones are faster.",
                         style = ui(Nb.T12, 400, Nb.Text3).copy(lineHeight = Nb.T12 * 1.5),
                         modifier = Modifier.padding(horizontal = 4.dp, vertical = 4.dp),
                     )

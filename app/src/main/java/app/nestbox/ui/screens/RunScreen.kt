@@ -11,11 +11,11 @@ import android.view.PixelCopy
 import android.view.SurfaceHolder
 import android.view.SurfaceView
 import androidx.activity.compose.BackHandler
-import androidx.compose.animation.core.RepeatMode
-import androidx.compose.animation.core.animateFloat
-import androidx.compose.animation.core.infiniteRepeatable
-import androidx.compose.animation.core.keyframes
-import androidx.compose.animation.core.rememberInfiniteTransition
+import androidx.compose.animation.Crossfade
+import androidx.compose.animation.core.LinearEasing
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.tween
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -25,6 +25,8 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.systemBarsPadding
@@ -34,18 +36,22 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableFloatStateOf
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.alpha
+import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalView
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.viewinterop.AndroidView
 import androidx.core.view.WindowCompat
@@ -55,9 +61,11 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleEventEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavHostController
+import app.nestbox.R
 import app.nestbox.engine.VmState
 import app.nestbox.settings.NavButtons
 import app.nestbox.ui.AppViewModel
+import app.nestbox.ui.PickActivity
 import app.nestbox.ui.components.Bar
 import app.nestbox.ui.components.NbIcon
 import app.nestbox.ui.components.NbIcons
@@ -66,6 +74,7 @@ import app.nestbox.ui.theme.mono
 import app.nestbox.ui.theme.ui
 import app.nestbox.ui.toDetail
 import kotlinx.coroutines.delay
+import kotlin.math.exp
 
 /**
  * The machine in full screen, like VMOS: the guest fills the phone, with no Nestbox controls on top.
@@ -80,6 +89,15 @@ fun RunScreen(vm: AppViewModel, nav: NavHostController, id: String) {
     val v = vms.firstOrNull { it.id == id } ?: return
     val state = states[id] ?: VmState.Stopped
     val running = state == VmState.Running
+    // Stopped or killed after it had started: say so, instead of showing a start that never moves.
+    var started by remember { mutableStateOf(false) }
+    LaunchedEffect(state) { if (running || state is VmState.Booting) started = true }
+    val ended = when {
+        !started -> null
+        state is VmState.Killed -> "The machine was closed unexpectedly. Go back and start it again."
+        state is VmState.Stopped -> "The machine is off."
+        else -> null
+    }
     var surfaceView by remember { mutableStateOf<SurfaceView?>(null) }
     var leaving by remember { mutableStateOf(false) }
 
@@ -103,7 +121,9 @@ fun RunScreen(vm: AppViewModel, nav: NavHostController, id: String) {
     }
     LifecycleEventEffect(Lifecycle.Event.ON_RESUME) { vm.setVisible(id, true) }
     // Leaving the app (home, recents) minimizes too, so coming back shows the card.
-    LifecycleEventEffect(Lifecycle.Event.ON_PAUSE) { if (running) minimize() }
+    // except for the file picker a machine asked for.
+    val context = LocalContext.current
+    LifecycleEventEffect(Lifecycle.Event.ON_PAUSE) { if (running && !PickActivity.isExpected(context)) minimize() }
     BackHandler {
         if (running) vm.sendKey(id, KeyEvent.KEYCODE_BACK) else minimize()
     }
@@ -115,7 +135,7 @@ fun RunScreen(vm: AppViewModel, nav: NavHostController, id: String) {
         if (vm.hasGuestDisplay) {
             GuestSurface(vm, id, running, onView = { surfaceView = it }, onThreeFingerTap = minimize)
         }
-        if (!running) BootConsole(state, v.res, vm.hasGuestDisplay, onMinimize = minimize)
+        if (!running) BootScreen(state, ended, v.res, onMinimize = minimize)
         if (running && !vm.hasGuestDisplay) DemoScreen(v.res)
         if (running && settings.navButtons != NavButtons.Hidden) {
             Box(Modifier.align(Alignment.BottomCenter).systemBarsPadding()) {
@@ -201,40 +221,129 @@ private class ThreeFingerTap(private val onTap: () -> Unit) {
     }
 }
 
+private class Promo(val icon: ImageVector, val title: String, val text: String)
+
+/** What the splash shows while a machine starts: things NestBox does today. */
+private val PROMOS = listOf(
+    Promo(NbIcons.Phone, "A second Android in your pocket", "A whole Android system in an app. Your phone needs no root and stays as it is."),
+    Promo(NbIcons.Widgets, "Several machines", "Each one keeps its own apps, accounts and files, apart from your phone."),
+    Promo(NbIcons.Root, "Root with one switch", "Turn root on or off per machine. It never reaches your phone."),
+    Promo(NbIcons.Speed, "Drawn by your GPU", "Games and apps use the phone's own graphics chip where its driver allows it."),
+    Promo(NbIcons.Transfer, "One shared folder", "Files in Nestbox on your phone show up under Host in the machine."),
+    Promo(NbIcons.Spoof, "Be anywhere", "Choose the device, place, region and time zone apps get to see."),
+    Promo(NbIcons.Touch, "Three fingers to minimize", "Tap with three fingers and the machine waits in the background."),
+)
+
+/** Until the machine can be used: NestBox's splash. The log is one tap away, and shown when a start fails. */
 @Composable
-private fun BootConsole(state: VmState, res: String, overSurface: Boolean, onMinimize: () -> Unit) {
+private fun BootScreen(state: VmState, ended: String?, res: String, onMinimize: () -> Unit) {
     val failed = state as? VmState.Failed
-    val pct = (state as? VmState.Booting)?.pct ?: if (failed != null) 1f else 0f
-    val lines = (state as? VmState.Booting)?.log ?: failed?.log.orEmpty()
-    val blink by rememberInfiniteTransition(label = "cursor").animateFloat(
-        1f, 0.25f, infiniteRepeatable(keyframes { durationMillis = 1000; 1f at 0; 0.25f at 500 }, RepeatMode.Restart),
-        label = "blink",
-    )
-    Column(
-        Modifier.fillMaxSize().background(if (overSurface) Nb.Console else Nb.Console).systemBarsPadding().padding(16.dp),
-        verticalArrangement = Arrangement.spacedBy(4.dp),
-    ) {
+    var showLog by remember { mutableStateOf(false) }
+    Column(Modifier.fillMaxSize().background(Nb.BgDeep).systemBarsPadding().padding(16.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Box(Modifier.size(Nb.Touch).clip(RoundedCornerShape(Nb.RPill)).clickable(onClick = onMinimize), contentAlignment = Alignment.Center) {
                 NbIcon(NbIcons.Back, 22.dp, Nb.Text2)
             }
-            Text(if (failed != null) "Could not start" else "Starting · $res", style = mono(Nb.T12, 400, Nb.Text3))
-        }
-        val style = mono(Nb.T11, 400, Nb.ConsoleText).copy(lineHeight = Nb.T11 * 1.5)
-        Column(Modifier.weight(1f).fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(4.dp, Alignment.Bottom)) {
-            lines.takeLast(34).forEach { Text(it, style = style) }
-            if (failed == null) Text("▌", style = style, modifier = Modifier.alpha(if (blink > 0.6f) 1f else 0.25f))
-        }
-        if (failed != null) {
-            Text(failed.message, style = ui(Nb.T13, 500, Nb.Red))
-            failed.logsDir?.let { Text("Logs saved to $it", style = mono(Nb.T11, 400, Nb.Text3)) }
-        } else {
-            Row {
-                Text("Starting container", style = mono(Nb.T11, 400, Nb.Text3), modifier = Modifier.weight(1f))
-                Text("${(pct * 100).toInt()}%", style = mono(Nb.T11, 400, Nb.Text3))
+            Text(
+                if (failed != null) "Could not start" else if (ended != null) "Stopped" else "",
+                style = ui(Nb.T14, 500, Nb.Text2), modifier = Modifier.weight(1f),
+            )
+            if (failed == null && ended == null) {
+                Box(Modifier.heightIn(min = Nb.Touch).clip(RoundedCornerShape(Nb.RPill)).clickable { showLog = !showLog }.padding(horizontal = 12.dp), contentAlignment = Alignment.Center) {
+                    Text(if (showLog) "Hide log" else "Show log", style = ui(Nb.T13, 400, Nb.Text3))
+                }
             }
-            Bar(pct, Nb.ConsoleTrack, Nb.Accent, 4.dp, 2.dp)
         }
+        when {
+            failed != null -> {
+                BootLog(failed.log, Modifier.weight(1f))
+                Text(failed.message, style = ui(Nb.T13, 500, Nb.Red))
+                failed.logsDir?.let { Text("Logs saved to $it", style = mono(Nb.T11, 400, Nb.Text3)) }
+            }
+            ended != null -> Box(Modifier.weight(1f).fillMaxWidth(), contentAlignment = Alignment.Center) {
+                Text(ended, style = ui(Nb.T15, 500, Nb.Text2), textAlign = TextAlign.Center)
+            }
+            else -> {
+                val booting = state as? VmState.Booting
+                if (showLog) BootLog(booting?.log.orEmpty(), Modifier.weight(1f)) else Splash(Modifier.weight(1f))
+                BootProgress(booting, res)
+            }
+        }
+    }
+}
+
+@Composable
+private fun BootLog(lines: List<String>, modifier: Modifier) {
+    val style = mono(Nb.T11, 400, Nb.ConsoleText).copy(lineHeight = Nb.T11 * 1.5)
+    Column(modifier.fillMaxWidth().clipToBounds().padding(vertical = 8.dp), verticalArrangement = Arrangement.spacedBy(4.dp, Alignment.Bottom)) {
+        lines.takeLast(34).forEach { Text(it, style = style) }
+    }
+}
+
+@Composable
+private fun Splash(modifier: Modifier) {
+    var at by remember { mutableIntStateOf(0) }
+    LaunchedEffect(Unit) {
+        while (true) {
+            delay(4500)
+            at = (at + 1) % PROMOS.size
+        }
+    }
+    Column(modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center) {
+        Image(painterResource(R.drawable.ic_launcher_fg), null, Modifier.size(168.dp))
+        Text("NestBox", style = ui(Nb.T28, 600))
+        Text("Android inside your Android", style = ui(Nb.T14, 400, Nb.Text3), modifier = Modifier.padding(top = 4.dp))
+        Crossfade(at, Modifier.padding(top = 40.dp), animationSpec = tween(500), label = "promo") { i ->
+            val p = PROMOS[i]
+            Column(
+                Modifier.widthIn(max = 420.dp).fillMaxWidth().heightIn(min = 148.dp).clip(RoundedCornerShape(Nb.R24)).background(Nb.Surface).padding(20.dp),
+                verticalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
+                NbIcon(p.icon, 26.dp, Nb.Accent)
+                Text(p.title, style = ui(Nb.T16, 600))
+                Text(p.text, style = ui(Nb.T13, 400, Nb.Text2).copy(lineHeight = Nb.T13 * 1.45))
+            }
+        }
+        Row(Modifier.padding(top = 14.dp), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+            PROMOS.indices.forEach { i ->
+                Box(Modifier.size(if (i == at) 18.dp else 6.dp, 6.dp).clip(RoundedCornerShape(Nb.RPill)).background(if (i == at) Nb.Accent else Nb.Surface3))
+            }
+        }
+    }
+}
+
+/** Downloading and unpacking report real progress; Android's own start does not, so that part follows the clock. */
+@Composable
+private fun BootProgress(state: VmState.Booting?, res: String) {
+    val pct = state?.pct ?: 0f
+    val starting = pct >= 0.45f
+    var since by remember { mutableFloatStateOf(0f) }
+    LaunchedEffect(starting) {
+        since = 0f
+        while (starting) {
+            delay(500)
+            since += 0.5f
+        }
+    }
+    val target = when {
+        pct >= 0.97f -> 0.98f
+        starting -> 0.45f + 0.5f * (1f - exp(-since / 22f))
+        else -> pct
+    }
+    val shown by animateFloatAsState(target, tween(600, easing = LinearEasing), label = "progress")
+    val status = when {
+        pct >= 0.97f -> "Opening the home screen"
+        starting && since > 75f -> "Still starting. The first start takes longer"
+        starting -> "Starting Android · $res"
+        state == null || state.logLine.startsWith("[") -> "Preparing the machine"
+        else -> state.logLine
+    }
+    Column(Modifier.padding(bottom = 8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        Row {
+            Text(status, style = ui(Nb.T12, 400, Nb.Text3), modifier = Modifier.weight(1f))
+            Text("${(shown * 100).toInt()}%", style = mono(Nb.T12, 400, Nb.Text3))
+        }
+        Bar(shown, Nb.ConsoleTrack, Nb.Accent, 4.dp, 2.dp)
     }
 }
 

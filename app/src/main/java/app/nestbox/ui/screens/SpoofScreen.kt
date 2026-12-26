@@ -41,6 +41,7 @@ import app.nestbox.ui.components.SectionLabel
 import app.nestbox.vm.Catalog
 import app.nestbox.ui.theme.Nb
 import app.nestbox.ui.theme.mono
+import app.nestbox.ui.theme.ui
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
@@ -82,7 +83,8 @@ fun SpoofScreen(vm: AppViewModel, nav: NavHostController, id: String) {
         }
         Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
             SectionLabel("Location")
-            FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            if (Catalog.rom(v.romId).sdk < 31) Text("Needs a machine with Android 12 or later", style = ui(Nb.T12, 400, Nb.Text3))
+            else FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 Catalog.places.forEach { p -> ChoiceChip(p.name, p.name == sp.place) { edit { it.copy(place = p.name) } } }
             }
         }
@@ -100,7 +102,7 @@ fun SpoofScreen(vm: AppViewModel, nav: NavHostController, id: String) {
         Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
             SectionLabel("Device identity")
             FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                Catalog.devices.forEach { d -> ChoiceChip(d, d == sp.device) { edit { it.copy(device = d) } } }
+                Catalog.devices.forEach { d -> ChoiceChip(Catalog.deviceLabel(d, Catalog.rom(v.romId).sdk), d == sp.device) { edit { it.copy(device = d) } } }
             }
         }
         ListCard {
@@ -108,6 +110,24 @@ fun SpoofScreen(vm: AppViewModel, nav: NavHostController, id: String) {
                 NbIcons.Gamepad, "Joystick in floating ball", "Walk the pin while apps are open", iconTint = Nb.Text3,
                 padV = 14.dp, onClick = { edit { it.copy(joystick = !it.joystick) } },
             ) { NbToggle(sp.joystick) }
+        }
+        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            SectionLabel("Device IDs")
+            CardRows(
+                listOf(
+                    "Android ID" to (sp.androidId ?: "Own"),
+                    "MAC address" to (sp.mac ?: "Default"),
+                    "Local IP address" to (sp.ip ?: "Default"),
+                )
+            ) { (k, value) -> KeyValueRow(k, value, kSize = Nb.T13, vSize = Nb.T12_5) }
+            FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                ChoiceChip("New random device", false) { edit { app.nestbox.bridge.Spoof.randomIdentity(it) } }
+                ChoiceChip("Defaults", false) { edit { it.copy(androidId = null, mac = null, ip = null, device = Catalog.devices[0]) } }
+            }
+            Text(
+                "A new device also gives every app in the machine a new ID. Websites still see the phone's own internet address; only a VPN in the machine changes that.",
+                style = ui(Nb.T12, 400, Nb.Text3).copy(lineHeight = Nb.T12 * 1.4), modifier = Modifier.padding(horizontal = 4.dp),
+            )
         }
         PrimaryButton("Apply to machine") {
             vm.applySpoof(v.id)

@@ -107,10 +107,13 @@ fun SettingsScreen(vm: AppViewModel, nav: NavHostController) {
             Item.Info(NbIcons.Memory, vm.host.deviceName, "${vm.host.socName} · ${vm.host.gpu} · ${vm.host.ramGb} GB · ${vm.host.osVersion}"),
         ),
         "About" to listOf(
-            Item.Info(NbIcons.Info, "Nestbox", "${BuildConfig.VERSION_NAME} (${BuildConfig.VERSION_CODE})"),
+            Item.Info(NbIcons.Info, "NestBox", "${BuildConfig.VERSION_NAME} (${BuildConfig.VERSION_CODE})"),
+            Item.Info(NbIcons.Home, "Owner", "NestBox"),
+            Item.Link(NbIcons.DeveloperMode, "Contributor", "rifatrajbd on GitHub") { vm.openWeb("https://github.com/rifatrajbd") },
+            Item.Link(NbIcons.Share, "Source code", "NestBox on GitHub · GPL-3.0") { vm.openWeb(Catalog.REPO) },
             Item.Info(
-                NbIcons.Memory, "Engines",
-                if (HostInfo.realEngines) "Wayondroid (GPL-3.0) · tawcroot (MIT)" else "Demo engine (this device is not arm64)",
+                NbIcons.Text, "Open-source licences",
+                if (HostInfo.realEngines) "NestBox engine · based on Wayondroid (GPL-3.0) and tawcroot (MIT)" else "Demo engine (this device is not arm64)",
             ),
         ),
     )

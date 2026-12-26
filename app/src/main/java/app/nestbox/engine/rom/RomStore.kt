@@ -34,6 +34,7 @@ class RomStore(private val context: Context) {
             if (out.isFile && out.length() > 0) return@withContext out
             when (val src = rom.source) {
                 is Catalog.Source.File -> {
+                    repacked(src, "Downloading system", progress)?.let { return@withContext it }
                     // Copied to the phone by USB: read it where it is instead of downloading
                     findLocal(src.bytes, src.sha256, progress)?.let { return@withContext it }
                     download(src, out, "Downloading system", progress)
@@ -81,9 +82,24 @@ class RomStore(private val context: Context) {
     private fun zipName(url: String) = url.removeSuffix("/download").substringAfterLast('/')
 
     private suspend fun ensureFile(src: Catalog.Source.File, out: File, label: String, progress: (Float, String) -> Unit): File {
+        src.repack?.let { r -> File(dir, r.name).takeIf { it.isFile && it.length() == r.bytes }?.let { return it } }
         if (out.isFile && out.length() == src.bytes) return out
+        repacked(src, label, progress)?.let { return it }
         findLocal(src.bytes, src.sha256, progress)?.let { return it }
         download(src, out, label, progress)
+        return out
+    }
+
+    /** The smaller copy of [src], if it is on the phone or can be downloaded; null: use the original. */
+    private suspend fun repacked(src: Catalog.Source.File, label: String, progress: (Float, String) -> Unit): File? {
+        val r = src.repack ?: return null
+        val out = File(dir, r.name)
+        if (out.isFile && out.length() == r.bytes) return out
+        findLocal(r.bytes, r.sha256, progress)?.let { return it }
+        if (!r.hosted) return null
+        // Not there (any more): the original. A download that breaks off later is resumed, not replaced
+        runCatching { connect(r.url, 0, 0).disconnect() }.getOrElse { return null }
+        download(Catalog.Source.File(r.url, r.sha256, r.bytes), out, label, progress)
         return out
     }
 
