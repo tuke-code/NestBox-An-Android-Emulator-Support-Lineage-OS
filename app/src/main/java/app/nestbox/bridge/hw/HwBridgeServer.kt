@@ -173,8 +173,18 @@ class HwBridgeServer(
         acceptJob = null
         gnssPushJob = null
         wifiSyncJob = null
-        runCatching { serverSocket?.close() }
+        val srv = serverSocket
         serverSocket = null
+        // A thread blocked in accept() is not woken by close() on Linux and would keep the
+        // abstract socket bound, so the next start failed with "Address already in use".
+        // One throwaway connection makes accept() return, then the loop sees the cancelled job.
+        runCatching {
+            LocalSocket().apply {
+                connect(android.net.LocalSocketAddress(socketName(), android.net.LocalSocketAddress.Namespace.ABSTRACT))
+                close()
+            }
+        }
+        runCatching { srv?.close() }
         for (c in clients) runCatching { c.socket.close() }
         clients.clear()
         for ((k, d) in pendingRpc) {

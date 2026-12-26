@@ -172,8 +172,8 @@ bool nb_q_finish(const Layout& l, const PrepOptions& o, bool audio, std::string*
 
 patch("rootless/rootless_prep.cpp", [
     ("std::string waydroid_prop(int dpi, bool gpu) {\n", "std::string waydroid_prop(int dpi, bool gpu, bool nb_q_angle) {\n"),
-    ('           "ro.hardware.egl=angle\\n" +\n',
-     '           (nb_q_angle ? "ro.hardware.egl=angle\\n" : "ro.hardware.egl=swiftshader\\ndebug.hwui.renderer=skiagl\\n") +\n'),
+    ('           (gpu ? "ro.hardware.egl=angle\\n" : "ro.hardware.egl=mesa\\n") +\n',
+     '           (nb_q_angle ? (gpu ? "ro.hardware.egl=angle\\n" : "ro.hardware.egl=mesa\\n") : "ro.hardware.egl=swiftshader\\ndebug.hwui.renderer=skiagl\\n") +\n'),
     ('           "ro.opengles.version=196610\\n"\n',
      '           + (nb_q_angle ? "ro.opengles.version=196610\\n" : "ro.opengles.version=196608\\n") +\n'),
     ("waydroid_prop(o.dpi, o.gpu), 0644", 'waydroid_prop(o.dpi, o.gpu, !is_regular_file(R + "/vendor/lib64/egl/libEGL_swiftshader.so")), 0644'),
