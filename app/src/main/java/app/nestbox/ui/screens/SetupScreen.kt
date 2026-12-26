@@ -68,12 +68,17 @@ fun SetupScreen(vm: AppViewModel, nav: NavHostController) {
         Check("popup", NbIcons.Pip, stringResource(R.string.setup_popup), stringResource(R.string.setup_popup_sub)),
         // Approved addition: HyperOS kills guest processes past 32 unless this limit is off.
         Check("processes", NbIcons.DeveloperMode, stringResource(R.string.setup_processes), stringResource(R.string.setup_processes_sub)),
+        Check("gameturbo", NbIcons.Speed, stringResource(R.string.setup_gameturbo), stringResource(R.string.setup_gameturbo_sub)),
     )
     val isDone = { c: Check -> if (c.key == null) engineOk else done[c.key] == true }
     val allDone = checks.all(isDone)
     val fix = { key: String ->
         when (key) {
             "recents", "processes" -> dialog = key
+            "gameturbo" -> {
+                vm.openFix(key)
+                dialog = key
+            }
             else -> vm.openFix(key)
         }
     }
@@ -131,6 +136,13 @@ fun SetupScreen(vm: AppViewModel, nav: NavHostController) {
             onDismiss = { dialog = null },
         )
         "processes" -> PairingDialog(vm) { dialog = null }
+        "gameturbo" -> SetupDialog(
+            title = stringResource(R.string.setup_gameturbo_dialog_title),
+            body = stringResource(R.string.setup_gameturbo_dialog_body),
+            confirm = stringResource(R.string.action_done),
+            onConfirm = { vm.confirmFix("gameturbo"); dialog = null },
+            onDismiss = { dialog = null },
+        )
     }
 }
 

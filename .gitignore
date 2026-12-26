@@ -14,3 +14,10 @@ design/START_HERE.md
 # Engine binaries are not redistributed: scripts/fetch_engines.py downloads them
 # and scripts/build_tawcroot.sh builds libtawcroot.so (see README).
 app/src/main/jniLibs/
+
+# Signing keys, logs and local notes stay private
+*.jks
+*.keystore
+/*.zip
+.vscode/
+docs/ANDROID12.md

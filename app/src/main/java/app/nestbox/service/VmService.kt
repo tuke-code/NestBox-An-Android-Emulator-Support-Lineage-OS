@@ -112,6 +112,7 @@ abstract class VmService : Service() {
                     e.applyHardware(id, hw).getOrThrow()
                     ""
                 }
+                op == VmProtocol.OP_SCREENSHOT -> e.screenshot(id).map { it.path }
                 op == VmProtocol.OP_SYNC -> e.syncShared(id).map { "" }
                 op == VmProtocol.OP_EXEC -> e.exec(id, data.getString("cmd").orEmpty())
                 else -> Result.failure(IllegalArgumentException("Unknown request $op"))

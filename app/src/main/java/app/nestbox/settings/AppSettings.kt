@@ -3,6 +3,7 @@ package app.nestbox.settings
 import android.content.Context
 import androidx.annotation.StringRes
 import app.nestbox.R
+import app.nestbox.host.HostInfo
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -45,7 +46,9 @@ data class AppSettings(
     /** Copies guest logs and crash reports to /sdcard/Nestbox/logs when a boot fails. */
     val saveBootLogs: Boolean = true,
     /** Android Go settings, smaller app heaps and fewer cached apps in Modern guests. */
-    val lowMemory: Boolean = true,
+    val lowMemory: Boolean = false,
+    /** Low memory mode follows the phone's RAM (on below 8 GB) until the user switches it. */
+    val lowMemoryAuto: Boolean = true,
     /** Edge-docked floating sidebar with system info, app install and shared files while a machine runs. */
     val hoverSidebar: Boolean = true,
     /** True once the floating sidebar default was applied or the user flipped the switch. */
@@ -55,13 +58,17 @@ data class AppSettings(
 class SettingsStore(context: Context) {
     private val prefs = context.getSharedPreferences("settings", Context.MODE_PRIVATE)
     private val json = Json { ignoreUnknownKeys = true; encodeDefaults = true }
+    /** Phones below 8 GB get low memory mode while it is on auto. */
+    val lowRamPhone: Boolean = HostInfo(context).ramGb < 8
+
     private val _settings = MutableStateFlow(load())
     val settings: StateFlow<AppSettings> = _settings.asStateFlow()
 
     private fun load(): AppSettings {
         val stored = prefs.getString("app", null)
             ?.let { runCatching { json.decodeFromString(AppSettings.serializer(), it) }.getOrNull() }
-        val s = stored ?: AppSettings()
+        var s = stored ?: AppSettings()
+        if (s.lowMemoryAuto) s = s.copy(lowMemory = lowRamPhone)
         if (s.sidebarConfigured) return s
         // The floating sidebar used to be off by default. Turn it on once for existing installs so
         // every phone gets the same sidebar (and the same FPS HUD) instead of the old in-viewport one.
@@ -109,6 +116,6 @@ class SetupStore(context: Context) {
     }
 
     companion object {
-        val KEYS = listOf("autostart", "battery", "recents", "popup", "processes")
+        val KEYS = listOf("autostart", "battery", "recents", "popup", "processes", "gameturbo")
     }
 }

@@ -1,0 +1,56 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- NestBox inside a machine: import from the phone, the default icon layout for Launcher3 and two web links. -->
+<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="app.nestbox.home"
+    android:versionCode="5" android:versionName="1.4">
+    <uses-sdk android:minSdkVersion="26" android:targetSdkVersion="35" />
+    <!-- To show which of the phone's apps are already here -->
+    <uses-permission android:name="android.permission.QUERY_ALL_PACKAGES" />
+    <!-- Setup: the machine's language. NestBox grants both. -->
+    <uses-permission android:name="android.permission.CHANGE_CONFIGURATION" />
+    <uses-permission android:name="android.permission.WRITE_SETTINGS" />
+    <application android:label="NestBox" android:icon="@drawable/ic_github" android:hasCode="true">
+        <activity android:name=".Import" android:label="@string/import_label" android:icon="@drawable/ic_import"
+            android:exported="true" android:launchMode="singleTask" android:windowSoftInputMode="stateHidden|adjustResize"
+            android:configChanges="orientation|screenSize|screenLayout|keyboardHidden|uiMode"
+            android:theme="@android:style/Theme.DeviceDefault.NoActionBar">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity>
+        <!-- A new machine's first screens; NestBox starts it -->
+        <activity android:name=".Setup" android:label="Setup" android:exported="false" android:launchMode="singleTask"
+            android:excludeFromRecents="true" android:windowSoftInputMode="stateHidden|adjustResize"
+            android:theme="@android:style/Theme.DeviceDefault.NoActionBar" />
+        <activity android:name=".GitHub" android:label="@string/github" android:icon="@drawable/ic_github"
+            android:exported="true" android:theme="@android:style/Theme.NoDisplay" android:excludeFromRecents="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity>
+        <activity android:name=".Website" android:label="@string/website" android:icon="@drawable/ic_web"
+            android:exported="true" android:theme="@android:style/Theme.NoDisplay" android:excludeFromRecents="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity>
+        <!-- Settings > About phone > Contributors, in place of LineageOS's (GuestProps switches that one off) -->
+        <activity android:name=".Contributors" android:label="@string/contributors" android:exported="true"
+            android:theme="@android:style/Theme.NoDisplay" android:excludeFromRecents="true">
+            <intent-filter>
+                <action android:name="com.android.settings.action.IA_SETTINGS" />
+                <category android:name="android.intent.category.DEFAULT" />
+            </intent-filter>
+            <meta-data android:name="com.android.settings.category" android:value="com.android.settings.category.ia.my_device_info" />
+            <meta-data android:name="com.android.settings.group_key" android:value="legal_category" />
+            <meta-data android:name="com.android.settings.order" android:value="18" />
+            <meta-data android:name="com.android.settings.summary" android:resource="@string/contributors_summary" />
+        </activity>
+        <!-- Launcher3 looks for a system app with this receiver and reads its partner_default_layout -->
+        <receiver android:name=".Partner" android:exported="true">
+            <intent-filter><action android:name="com.android.launcher3.action.PARTNER_CUSTOMIZATION" /></intent-filter>
+        </receiver>
+    </application>
+</manifest>

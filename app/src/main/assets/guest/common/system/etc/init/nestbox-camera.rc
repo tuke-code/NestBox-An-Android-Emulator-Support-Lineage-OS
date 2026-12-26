@@ -1,0 +1,4 @@
+service nestbox-camera /system/bin/nestbox-camera
+    class main
+    user root
+    group root

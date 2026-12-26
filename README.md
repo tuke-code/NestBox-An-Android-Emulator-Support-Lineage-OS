@@ -4,80 +4,85 @@
 
 # NestBox
 
-### A second Android inside your phone — no root, no PC
+### Run a second Android inside your phone — no root, no PC
 
-[![Latest release](https://img.shields.io/github/v/release/rifatrajbd/NestBox-An-Android-Emulator-Support-Lineage-OS?include_prereleases&label=release&color=4C8DFF)](https://github.com/rifatrajbd/NestBox-An-Android-Emulator-Support-Lineage-OS/releases)
+[![Latest release](https://img.shields.io/github/v/release/rifatrajbd/NestBox-An-Android-Emulator-Support-Lineage-OS?label=release&color=4C8DFF)](https://github.com/rifatrajbd/NestBox-An-Android-Emulator-Support-Lineage-OS/releases)
 [![Downloads](https://img.shields.io/github/downloads/rifatrajbd/NestBox-An-Android-Emulator-Support-Lineage-OS/total?color=4C8DFF)](https://github.com/rifatrajbd/NestBox-An-Android-Emulator-Support-Lineage-OS/releases)
+[![Telegram](https://img.shields.io/badge/Telegram-nestboxos-26A5E4?logo=telegram&logoColor=white)](https://t.me/nestboxos)
+[![Buy Me a Coffee](https://img.shields.io/badge/Buy%20Me%20a%20Coffee-rhneon-FFDD00?logo=buymeacoffee&logoColor=black)](https://buymeacoffee.com/rhneon)
 [![Android](https://img.shields.io/badge/Android-10%2B-3DDC84?logo=android&logoColor=white)](#-device-compatibility)
-[![Guest](https://img.shields.io/badge/guest-LineageOS%2020%20%C2%B7%20Android%2013-1f2f4d)](#-engine)
+[![Guest](https://img.shields.io/badge/machines-Android%2010%20%C2%B7%2013%20%C2%B7%2016-1f2f4d)](#-engine)
 [![License: GPL v3](https://img.shields.io/badge/License-GPL_v3-blue.svg)](LICENSE)
 [![Stars](https://img.shields.io/github/stars/rifatrajbd/NestBox-An-Android-Emulator-Support-Lineage-OS?style=flat&logo=github&color=ffb300)](https://github.com/rifatrajbd/NestBox-An-Android-Emulator-Support-Lineage-OS/stargazers)
 
 </div>
 
-NestBox runs full virtual Android machines inside a normal app, in the style of VMOS. It boots
-**LineageOS 20 (Android 13) with Google apps** on the phone's own GPU, and is tuned to survive Xiaomi's HyperOS, which closes background apps aggressively.
+NestBox runs full Android machines inside a normal app, in the style of VMOS. It boots
+**Android 16, 13 and 10** on the phone's own hardware, and is tuned to survive
+Xiaomi's HyperOS, which closes background apps aggressively.
+
+> [!NOTE]
+> **New in 0.8.8: Android 16 Lite downloads much faster**, from NestBox's own GitHub. Machine cards show
+> the machine's last screen with GPU acceleration too.
+
+**News, help and feedback: [t.me/nestboxos](https://t.me/nestboxos)** · **Support NestBox: [buymeacoffee.com/rhneon](https://buymeacoffee.com/rhneon)** ☕
 
 > [!WARNING]
-> **Early alpha.** Tested on one phone so far (Redmi Note 14 Pro+, HyperOS 3). Expect bugs, and
-> do not keep anything important only inside a machine yet.
+> Tested mainly on one phone (Redmi Note 14 Pro+, HyperOS 3). Expect bugs on others, and do not
+> keep anything important only inside a machine.
 
 ## 📑 Contents
 
 - [Features](#-features)
-- [Screenshots](#-screenshots)
 - [Engine](#-engine)
 - [Device compatibility](#-device-compatibility)
 - [Download and install](#-download-and-install)
 - [First-time setup](#-first-time-setup)
 - [Using NestBox](#-using-nestbox)
-- [Build from source](#-build-from-source)
 - [FAQ and troubleshooting](#-faq-and-troubleshooting)
 - [Roadmap](#-roadmap)
+- [Community](#-community)
+- [Screenshots](#-screenshots)
 - [Credits and license](#-credits-and-license)
 
 ## ✨ Features
 
 - **No root needed** — machines run as normal app processes on the phone's own kernel
-- **Android 13 with Google Play** (an Android 12 engine is in progress, see the roadmap)
-- **GPU acceleration** through gfxstream on the phone's Vulkan driver (Adreno tested)
+- **Android 16 Lite** and **Android 13 Lite** (no Google), **Android 13 with Google Play**, and **Android 10 with Google Play** (for older apps, software rendering)
+- **Camera** in Android 13 and 16 machines
+- **540×1200 screen size** for low-end phones, up to 1080×2400
+- **GPU acceleration** on the phone's own Vulkan driver (Adreno tested); where the driver fails (Mali so far), the machine restarts with software rendering by itself
 - **App language** — follow the system, 简体中文, or English in Settings › App; defaults to follow the system
 - **Full-screen machines, VMOS-style** — no controls on top; tap with **three fingers** to minimize
 - **Machine cards** keep the last screen with **Enter** and **Power off**
 - **Several machines at once**, each in its own process with a Stop notification
 - **Survives HyperOS** — kill detection with **Resume**, plus a guided Xiaomi setup
 - **Lifts Android's 32-process limit by itself** through in-app Wireless debugging pairing, no PC
-- **Low memory mode** — Android Go settings, smaller app heaps and fewer cached apps
-- **Presets** instead of sliders: Battery (pauses when minimized), Balanced, Performance
+- **Low memory mode** — Android Go settings, smaller app heaps and fewer cached apps; automatic (on below 8 GB of RAM)
+- **Presets** instead of sliders: Battery (pauses when minimized), Balanced, Performance, Max (12 GB+ phones);
+  change a machine's preset and display any time from its screen
 - **Boot logs saved automatically** to `/sdcard/Nestbox/logs` when a machine fails to start
 - **Download or import** systems, and delete machines to free their storage
-- **Root inside the machine** (the phone stays unrooted): `su` for apps and shells
+- **Root inside the machine** (the phone stays unrooted): apps ask first, and root stays hidden from the others
 - **Transfer** — copy installed phone apps (split APKs too) or any APK into a machine, and a
   shared folder: phone `/sdcard/Nestbox` ↔ guest `/sdcard/Host`
 - **Spoof** — region (time zone, language, carrier), device model, and location (Android 12+)
 
-## 📸 Screenshots
-
-<p align="center">
-  <img src="docs/screenshots/home.png" width="23%" alt="Machines" />
-  <img src="docs/screenshots/new-machine.png" width="23%" alt="New machine" />
-  <img src="docs/screenshots/machine.png" width="23%" alt="Minimized machine with Enter and Power off" />
-  <img src="docs/screenshots/setup.png" width="23%" alt="Xiaomi setup" />
-</p>
-<p align="center">
-  <img src="docs/screenshots/boot.png" width="23%" alt="Boot console" />
-  <img src="docs/screenshots/settings.png" width="23%" alt="Settings" />
-</p>
-
-<p align="center"><sub>Machines · New machine · Minimized machine · Xiaomi setup · Boot console · Settings (UI shown on an emulator)</sub></p>
-
 ## 🧩 Engine
+
+Machines run on the **NestBox engine**: a complete Android, with no root and no PC, inside a normal app.
+What we have built and tuned in it:
+
+- **More than one Android version:** 16 Lite, 13 with or without Google Play, and 10 with Google Play
+- **Boots on more phones:** falls back to software drawing by itself where the GPU driver fails, and copes with phones that limit socket buffers
+- **Faster machines:** a shorter path for the messages Android's own parts send each other, no freeze after boot, and downloads in several parts at once
+- **Made for HyperOS:** guided Xiaomi setup, the 32-process limit lifted on the phone itself, and Resume after a kill
+- **Machine tools:** root switch, app and file transfer, spoofing, presets and low memory mode
 
 | | |
 |---|---|
-| Engine | [Wayondroid](https://github.com/yoro1836/wayondroid): tawcroot rootless runtime, userspace binder, gfxstream GPU |
-| Guest | LineageOS 20 · Android 13 (+ Google apps), or your own Wayondroid `.vrom` |
-| Download | 1.2 GB |
+| Android versions | Android 16 Lite · Android 13 + Google · Android 13 Lite · Android 10 + Google · or your own `.vrom` file |
+| Download | 1.1 GB (Android 16 Lite) · 0.9 GB (Android 13) · 0.7 GB (Android 13 Lite) · 0.8 GB (Android 10) |
 | Storage per machine | ~6 GB |
 | Machines at once | several |
 
@@ -85,7 +90,7 @@ NestBox runs full virtual Android machines inside a normal app, in the style of 
 
 | Phone | Status |
 |---|---|
-| Redmi Note 14 Pro+ · Snapdragon 7s Gen 3 · Adreno 810 · HyperOS 3 (Android 16) | ✅ Android 13 boots and runs |
+| Redmi Note 14 Pro+ · Snapdragon 7s Gen 3 · Adreno 810 · HyperOS 3 (Android 16) | ✅ Android 16, 13 and 10 boot and run |
 | Other Snapdragon (Adreno) phones | ❔ untested, expected to work |
 | MediaTek / Exynos (Mali) phones | ❔ untested; GPU path not tried |
 | x86_64 emulators | 🧪 demo engine only (UI testing) |
@@ -99,12 +104,12 @@ NestBox runs full virtual Android machines inside a normal app, in the style of 
 
 ## ⬇️ Download and install
 
-1. Download `NestBox-<version>-debug.apk` from [Releases](https://github.com/rifatrajbd/NestBox-An-Android-Emulator-Support-Lineage-OS/releases).
+1. Download `NestBox-<version>.apk` from [Releases](https://github.com/rifatrajbd/NestBox-An-Android-Emulator-Support-Lineage-OS/releases).
 2. Open it on the phone and allow installing from your browser or file manager.
    On HyperOS, accept the security scan prompt.
 3. Open NestBox and follow the Xiaomi setup below.
 
-The app id is `app.nbox`. Debug builds are signed with a debug key, so updates install over each other.
+From 0.8.7 on, NestBox is signed with its own release key. It installs over older versions and keeps your machines.
 
 ## 🛠 First-time setup
 
@@ -148,64 +153,14 @@ Allow notifications and storage when asked; storage is only used for boot logs.
   The folder is shared live.
 
 **Root:** turn on **Root** on the machine card, then restart the machine. Apps get root with
-`su`, inside the machine only (NestBox's own `su`, set-uid inside the rootless runtime).
+`su`, inside the machine only, through NestBox's own `su`.
 
 **Spoof** (machine card › Spoof › Apply to machine): region and location apply right away on a
 running machine; the device model and the language apply from its next start. Location needs
 Android 12 or later in the guest.
 
-**Using less memory:** choose the **Balanced** preset and **720×1600**, and keep **Low memory mode**
-on (Settings › Engine; applies from the machine's second start). The RAM shown is real memory use (PSS).
-
-## 🏗 Build from source
-
-### Requirements
-
-- JDK 17
-- Android SDK: platform 35, build-tools 35.0.0
-- Android NDK **28.2.13676358** (r28c) and CMake 3.22.1 (SDK packages)
-- Python 3 and Bash (Git Bash on Windows)
-
-### Steps
-
-```sh
-git clone https://github.com/rifatrajbd/NestBox-An-Android-Emulator-Support-Lineage-OS.git nestbox
-cd nestbox
-echo "sdk.dir=/path/to/Android/Sdk" > local.properties
-
-# Engine libraries from the Wayondroid release (SHA-256 checked)
-python3 scripts/fetch_engines.py
-
-# libtawcroot.so from Wayondroid's source, with NestBox's HyperOS fix
-mkdir -p build/src
-curl -L -o build/wayondroid.tar.gz https://codeload.github.com/yoro1836/wayondroid/tar.gz/a45f80b
-tar -xzf build/wayondroid.tar.gz -C build/src
-bash scripts/build_tawcroot.sh build/src/wayondroid-a45f80b /path/to/Android/Sdk/ndk/28.2.13676358
-# libvine_helper.so with NestBox's overlay and shared-folder patch
-# (also builds NestBox's guest su, scripts/nbsu.c, as libnbsu.so)
-bash scripts/build_helper.sh build/src/wayondroid-a45f80b /path/to/Android/Sdk
-
-./gradlew assembleDebug
-adb install -r app/build/outputs/apk/debug/app-debug.apk
-```
-
-On Windows, write `sdk.dir=C\:/Users/you/AppData/Local/Android/Sdk` and run the commands in Git Bash.
-Engine binaries are not stored in the repository; the scripts place them in
-`app/src/main/jniLibs/arm64-v8a/`.
-
-<details>
-<summary><b>How it works</b></summary>
-
-- `engine/ServiceEngine` — starts one `VmService` process per machine (`:vm1`…`:vm4`) and talks to it over a `Messenger`; a heartbeat file detects HyperOS kills
-- `engine/modern` — drives Wayondroid's rootless helper (`libvine_helper.so --rootless`) over its line protocol; the display comes from `libvine_runtime.so`
-- `adb/` — Wireless debugging pairing with [libadb-android](https://github.com/MuntashirAkon/libadb-android) to lift the process limit
-- `scripts/patch_helper.py` — the per-boot overlay (`nestbox.prop`, `nestbox.remove`, `nestbox.files/`) and the shared folder mount
-- `bridge/` — app installs, spoofing and the shared folder
-- `scripts/rom/` — copies the system downloads to this repository's `roms` release; see [roms/catalog.json](roms/catalog.json)
-- `scripts/patch_tawcroot.py` — the HyperOS fix: entries a process cannot `fstat` are hidden from its own `/proc/self/fd` listing (zygote aborted with "Unable to stat 4"); unpatched, the build is byte-identical to upstream
-- `design/` — the original UI design and spec (open the `.dc.html` in a browser)
-
-</details>
+**Using less memory:** choose the **Balanced** preset and **720×1600**, and turn **Low memory mode**
+on (Settings › Engine; automatic by default, on below 8 GB of RAM; applies from the machine's next start). The RAM shown is real memory use (PSS).
 
 ## ❓ FAQ and troubleshooting
 
@@ -214,7 +169,8 @@ Engine binaries are not stored in the repository; the scripts place them in
 
 NestBox saves a folder to `/sdcard/Nestbox/logs/<machine>-<time>/` (or
 `Android/data/app.nbox/files/logs` without storage permission) with the guest's logcat, crash
-reports, kernel log and engine logs. Open an issue and attach it.
+reports, kernel log and engine logs. Open an issue and attach it, or ask on
+[Telegram](https://t.me/nestboxos).
 </details>
 
 <details>
@@ -227,8 +183,12 @@ Finish every row of the Xiaomi setup, especially *Battery: No restrictions*, *Lo
 <details>
 <summary><b>It uses a lot of memory or feels slow</b></summary>
 
-Use **Balanced** and **720×1600**, keep **Low memory mode** and **GPU acceleration** on, and give the
-first boot time to finish compiling apps.
+Use **720×1600** (the default) and keep **GPU acceleration** on. On a 12 GB phone choose **Performance**
+or **Max** and leave **Low memory mode** off; on 6–8 GB use **Balanced** with it on. After the first
+boot NestBox halves animation times, disables apps a machine has no use for (Settings › Apps can enable
+them again) and compiles apps in the background for a few minutes, so the second start is faster.
+On the phone, add NestBox to HyperOS **Game Turbo** (or turn on performance mode), lock it in
+Recents, and keep the phone cool: it throttles when hot.
 </details>
 
 <details>
@@ -237,7 +197,7 @@ first boot time to finish compiling apps.
 Apps that check Play Integrity or detect virtual environments will not run in any rootless VM.
 </details>
 
-**Known gaps:** no camera, no 32-bit guest apps.
+**Known gaps:** no camera or GPU in Android 10, no 32-bit guest apps on phones without a 32-bit mode.
 
 ## 🗺 Roadmap
 
@@ -253,14 +213,39 @@ Apps that check Play Integrity or detect virtual environments will not run in an
 - [ ] Location joystick
 - [ ] Snapshots, `.nbx` export and import, repair and factory reset
 - [ ] Health monitor and thermal throttling
-- [ ] Own Android 12 engine: a container-built LineageOS 19.1 ROM with GPU and lower overhead, VM Master style — see [docs/ANDROID12.md](docs/ANDROID12.md)
+- [x] Android 16 Lite
+- [x] Camera inside Android 13 and 16
+- [ ] Android 16 with Google Play
+- [ ] Android 11, 12, 14 and 15
+
+## 💬 Community
+
+- **Telegram:** [t.me/nestboxos](https://t.me/nestboxos) — news, help and feedback
+- **Buy Me a Coffee:** [buymeacoffee.com/rhneon](https://buymeacoffee.com/rhneon) — support NestBox's development
+- **Bugs:** [open an issue](https://github.com/rifatrajbd/NestBox-An-Android-Emulator-Support-Lineage-OS/issues) and attach the logs from `/sdcard/Nestbox/logs`
+- **Made by** [rifatrajbd](https://github.com/rifatrajbd) · [rifathossan.com](https://rifathossan.com)
+
+## 📸 Screenshots
+
+NestBox 0.8.7 on a Redmi Note 14 Pro+.
+
+| Android 16 | Android 10 + Google | Root app | Choose a system |
+|:---:|:---:|:---:|:---:|
+| <img src="docs/screenshots/android16.png" width="200" alt="Android 16" /> | <img src="docs/screenshots/android10.png" width="200" alt="Android 10 + Google" /> | <img src="docs/screenshots/root.png" width="200" alt="Root app" /> | <img src="docs/screenshots/new-machine.png" width="200" alt="Choose a system" /> |
+
+| Performance and screen size | Starting | Xiaomi setup | Settings |
+|:---:|:---:|:---:|:---:|
+| <img src="docs/screenshots/screen-size.png" width="200" alt="Performance and screen size" /> | <img src="docs/screenshots/boot.png" width="200" alt="Starting" /> | <img src="docs/screenshots/setup.png" width="200" alt="Xiaomi setup" /> | <img src="docs/screenshots/settings.png" width="200" alt="Settings" /> |
 
 ## 🙏 Credits and license
 
-NestBox is licensed under the **[GNU GPL v3.0](LICENSE)** because it builds on Wayondroid.
+NestBox is made by [rifatrajbd](https://github.com/rifatrajbd) and licensed under the
+**[GNU GPL v3.0](LICENSE)**. This repository has the app's source and all changes to GPL code. NestBox's changes to
+the MIT-licensed tawcroot for some Android versions, and a few separate add-on programs, are not included, so a
+build from this source is meant for Android 13. NestBox uses these open-source projects:
 
-- [Wayondroid](https://github.com/yoro1836/wayondroid) — GPL-3.0; its tawcroot runtime is MIT
-- [Waydroid](https://waydro.id) and [LineageOS](https://lineageos.org) — the Android 13 system images
+- [Wayondroid](https://github.com/yoro1836/wayondroid) — the base the engine was developed from (GPL-3.0; its tawcroot runtime is MIT)
+- [Waydroid](https://waydro.id) and [LineageOS](https://lineageos.org) — the Android 10, 13 and 16 system images (16 by [WayDroid-ATV](https://github.com/WayDroid-ATV), shared here with the author's permission)
 - [libadb-android](https://github.com/MuntashirAkon/libadb-android), [Conscrypt](https://github.com/google/conscrypt)
 - Fonts: Roboto Flex and JetBrains Mono (SIL Open Font License)
 

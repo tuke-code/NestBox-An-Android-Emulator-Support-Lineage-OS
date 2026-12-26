@@ -155,9 +155,10 @@ fun SettingsScreen(vm: AppViewModel, nav: NavHostController) {
                 ) { it.copy(guestInternet = !it.guestInternet) },
                 Item.Switch(
                     NbIcons.Memory, stringResource(R.string.settings_low_memory),
-                    stringResource(R.string.settings_low_memory_sub),
+                    stringResource(R.string.settings_low_memory_sub) + " " +
+                        (if (s.lowMemoryAuto) stringResource(R.string.settings_low_memory_auto, stringResource(if (s.lowMemory) R.string.settings_on else R.string.settings_off), vm.host.ramGb) else ""),
                     { it.lowMemory },
-                ) { it.copy(lowMemory = !it.lowMemory) },
+                ) { it.copy(lowMemory = !it.lowMemory, lowMemoryAuto = false) },
                 Item.Switch(
                     NbIcons.Bug, stringResource(R.string.settings_save_logs),
                     stringResource(R.string.settings_save_logs_sub), { it.saveBootLogs },
@@ -183,9 +184,12 @@ fun SettingsScreen(vm: AppViewModel, nav: NavHostController) {
         SettingsSection(
             "about", stringResource(R.string.section_about), listOf(
                 Item.Info(NbIcons.Info, "Nestbox", "${BuildConfig.VERSION_NAME} (${BuildConfig.VERSION_CODE})"),
+                Item.Info(NbIcons.Home, stringResource(R.string.settings_owner), "NestBox"),
+                Item.Link(NbIcons.DeveloperMode, stringResource(R.string.settings_contributor), "rifatrajbd on GitHub") { vm.openWeb("https://github.com/rifatrajbd") },
+                Item.Link(NbIcons.Share, stringResource(R.string.settings_source_code), "NestBox on GitHub · GPL-3.0") { vm.openWeb(Catalog.REPO) },
                 Item.Info(
-                    NbIcons.Memory, stringResource(R.string.settings_engines),
-                    if (HostInfo.realEngines) "Wayondroid (GPL-3.0) · tawcroot (MIT)"
+                    NbIcons.Text, stringResource(R.string.settings_licences),
+                    if (HostInfo.realEngines) "NestBox engine · based on Wayondroid (GPL-3.0) and tawcroot (MIT)"
                     else stringResource(R.string.settings_engines_demo),
                 ),
             ),

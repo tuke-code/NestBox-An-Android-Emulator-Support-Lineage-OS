@@ -83,7 +83,6 @@ fun agoText(ms: Long?): String {
 @Composable
 fun chipsFor(v: VmConfig) = listOfNotNull(
     "ROOT".takeIf { v.root },
-    "LSPOSED".takeIf { v.xposed },
     "GMS".takeIf { v.gms },
     v.spoof.region.takeIf { it != "Off" },
     stringResource(Catalog.preset(v.preset).nameRes).uppercase(),
