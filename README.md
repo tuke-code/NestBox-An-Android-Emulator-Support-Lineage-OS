@@ -223,18 +223,15 @@ Apps that check Play Integrity or detect virtual environments will not run in an
 
 ## 📸 Screenshots
 
-<p align="center">
-  <img src="docs/screenshots/home.png" width="23%" alt="Machines" />
-  <img src="docs/screenshots/new-machine.png" width="23%" alt="New machine" />
-  <img src="docs/screenshots/machine.png" width="23%" alt="Minimized machine with Enter and Power off" />
-  <img src="docs/screenshots/setup.png" width="23%" alt="Xiaomi setup" />
-</p>
-<p align="center">
-  <img src="docs/screenshots/boot.png" width="23%" alt="Boot console" />
-  <img src="docs/screenshots/settings.png" width="23%" alt="Settings" />
-</p>
+NestBox 0.8.7 on a Redmi Note 14 Pro+.
 
-<p align="center"><sub>Machines · New machine · Minimized machine · Xiaomi setup · Boot console · Settings (UI shown on an emulator)</sub></p>
+| Android 16 | Android 10 + Google | Root app | Choose a system |
+|:---:|:---:|:---:|:---:|
+| <img src="docs/screenshots/android16.png" width="200" alt="Android 16" /> | <img src="docs/screenshots/android10.png" width="200" alt="Android 10 + Google" /> | <img src="docs/screenshots/root.png" width="200" alt="Root app" /> | <img src="docs/screenshots/new-machine.png" width="200" alt="Choose a system" /> |
+
+| Performance and screen size | Starting | Xiaomi setup | Settings |
+|:---:|:---:|:---:|:---:|
+| <img src="docs/screenshots/screen-size.png" width="200" alt="Performance and screen size" /> | <img src="docs/screenshots/boot.png" width="200" alt="Starting" /> | <img src="docs/screenshots/setup.png" width="200" alt="Xiaomi setup" /> | <img src="docs/screenshots/settings.png" width="200" alt="Settings" /> |
 
 ## 🙏 Credits and license
 
