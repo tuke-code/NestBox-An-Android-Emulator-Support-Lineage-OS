@@ -158,15 +158,15 @@
 
     <!-- Catalog labels -->
     <string name="mode_modern">Modern</string>
-    <string name="mode_modern_sub">Wayondroid engine · Android 13 · several machines at once</string>
+    <string name="mode_modern_sub">NestBox engine · Android 10 to 16 · several machines at once</string>
     <string name="rom_android13_name">Android 13 + Google</string>
-    <string name="rom_android13_sub">LineageOS 20 · Play Store · 1.2 GB download</string>
+    <string name="rom_android13_sub">Pixel 7a · Play Store · 0.9 GB download</string>
     <string name="rom_android13_short">13 GApps</string>
     <string name="rom_import_name">Import ROM</string>
-    <string name="rom_import_sub">.vrom file for Wayondroid</string>
+    <string name="rom_import_sub">your own .vrom file</string>
     <string name="rom_import_short">13 Custom</string>
     <string name="rom_size_local">local file</string>
-    <string name="rom_android13_size">1.2 GB</string>
+    <string name="rom_android13_size">0.9 GB</string>
     <string name="preset_battery_name">Battery</string>
     <string name="preset_battery_sub">2 cores · 2 GB cap · 30 fps · pauses when hidden</string>
     <string name="preset_balanced_name">Balanced</string>
