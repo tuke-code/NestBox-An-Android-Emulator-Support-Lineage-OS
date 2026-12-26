@@ -21,3 +21,4 @@ app/src/main/jniLibs/
 /*.zip
 .vscode/
 docs/ANDROID12.md
+scripts/vkshim/libvulkan.so
