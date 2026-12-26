@@ -20,6 +20,10 @@ NestBox runs full Android machines inside a normal app, in the style of VMOS. It
 **Android 13, with or without Google Play**, on the phone's own GPU, and is tuned to survive
 Xiaomi's HyperOS, which closes background apps aggressively.
 
+> [!NOTE]
+> **Coming in 0.8.7: Android 16.** Android 16 Lite already runs on our test phone, with GPU, browser,
+> video and camera. The current download (0.8.6) has Android 13 and 10.
+
 **News, help and feedback: [t.me/nestboxos](https://t.me/nestboxos)**
 
 > [!WARNING]
@@ -66,7 +70,7 @@ Xiaomi's HyperOS, which closes background apps aggressively.
 Machines run on the **NestBox engine**: a complete Android, with no root and no PC, inside a normal app.
 What we have built and tuned in it:
 
-- **More than one Android version:** 13 with or without Google Play, and 10 (experimental)
+- **More than one Android version:** 13 with or without Google Play, 10 (experimental), and **16 Lite in the next version**
 - **Boots on more phones:** falls back to software drawing by itself where the GPU driver fails, and copes with phones that limit socket buffers
 - **Faster machines:** a shorter path for the messages Android's own parts send each other, no freeze after boot, and downloads in several parts at once
 - **Made for HyperOS:** guided Xiaomi setup, the 32-process limit lifted on the phone itself, and Resume after a kill
@@ -206,7 +210,10 @@ Apps that check Play Integrity or detect virtual environments will not run in an
 - [ ] Location joystick
 - [ ] Snapshots, `.nbx` export and import, repair and factory reset
 - [ ] Health monitor and thermal throttling
-- [ ] More Android versions
+- [ ] **Android 16 Lite** — working, coming in 0.8.7
+- [ ] Camera inside Android 13 and 16 — working, coming in 0.8.7
+- [ ] Android 16 with Google Play
+- [ ] Android 11, 12, 14 and 15
 
 ## 💬 Community
 
