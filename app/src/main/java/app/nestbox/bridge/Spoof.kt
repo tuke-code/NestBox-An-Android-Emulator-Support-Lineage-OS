@@ -1,5 +1,7 @@
 package app.nestbox.bridge
 
+import app.nestbox.BuildConfig
+import app.nestbox.engine.modern.GuestProps
 import app.nestbox.vm.Catalog
 import app.nestbox.vm.SpoofProfile
 import java.util.Locale
@@ -12,7 +14,9 @@ import java.util.TimeZone
  * language at start, the time zone is also changed live.
  */
 object Spoof {
-    private val PARTITIONS = listOf("", "product.", "system.", "vendor.", "odm.", "system_ext.")
+    private val PARTITIONS = listOf(
+        "", "product.", "system.", "vendor.", "odm.", "system_ext.", "system_dlkm.", "vendor_dlkm.", "odm_dlkm.",
+    )
 
     data class SimInfo(val carrier: String, val mcc: String, val mnc: String, val country: String)
 
@@ -34,27 +38,79 @@ object Spoof {
         )
     }
 
-    /** Properties set before boot. */
-    fun bootProps(p: SpoofProfile): List<String> {
-        val out = ArrayList<String>()
-        Catalog.identity(p.device)?.let { id ->
-            for (part in PARTITIONS) {
-                out += "ro.product.${part}brand=${id.brand}"
-                out += "ro.product.${part}manufacturer=${id.manufacturer}"
-                out += "ro.product.${part}model=${id.model}"
-                out += "ro.product.${part}device=${id.device}"
-                out += "ro.product.${part}name=${id.product}"
-            }
-        }
+    /** Properties set before boot, for a guest of Android API level [sdk]. */
+    fun bootProps(p: SpoofProfile, sdk: Int): List<String> {
+        val out = ArrayList<String>(identityProps(Catalog.identity(p.device) ?: Catalog.stockIdentity(sdk), sdk))
+        // For the first start; later the machine's own saved value wins, and follows in liveCommands
+        out += "persist.sys.timezone=${timeZone(p)}"
         val r = Catalog.region(p.region)
         if (r.code != "Off") {
-            out += "persist.sys.timezone=${r.tz}"
             out += "persist.sys.locale=${r.locale}"
             out += "ro.product.locale=${r.locale}"
             out += carrierProps(r)
         }
         return out
     }
+
+    /**
+     * The device a machine presents itself as, the same in every place Android and its apps look
+     * (Android warns when the partitions disagree). The security patch level stays the ROM's real one.
+     */
+    private fun identityProps(id: Catalog.Identity, sdk: Int): List<String> {
+        val release = GuestProps.release(sdk)
+        val build = id.buildId ?: Catalog.stockIdentity(sdk).buildId
+        val number = id.buildNumber ?: "1"
+        val out = ArrayList<String>()
+        for (part in PARTITIONS) {
+            out += "ro.product.${part}brand=${id.brand}"
+            out += "ro.product.${part}manufacturer=${id.manufacturer}"
+            out += "ro.product.${part}model=${id.model}"
+            out += "ro.product.${part}device=${id.device}"
+            out += "ro.product.${part}name=${id.product}"
+            // ro.build.type itself stays: on "user" Android checks the vendor interface at every
+            // start, which no Waydroid image passes ("There's an internal problem with your device")
+            if (part.isNotEmpty()) out += "ro.${part}build.type=user"
+            out += "ro.${part}build.tags=release-keys"
+            if (build == null) continue
+            out += "ro.${part}build.id=$build"
+            out += "ro.${part}build.version.incremental=$number"
+            out += "ro.${part}build.fingerprint=${id.brand}/${id.product}/${id.device}:$release/$build/$number:user/release-keys"
+        }
+        if (build != null) {
+            out += "ro.build.display.id=$build"
+            out += "ro.bootimage.build.fingerprint=${id.brand}/${id.product}/${id.device}:$release/$build/$number:user/release-keys"
+            out += "ro.build.description=${id.product}-user $release $build $number release-keys"
+        }
+        out += "ro.build.product=${id.device}"
+        out += "ro.build.flavor=${id.product}-user"
+        out += "ro.build.user=nestbox"
+        out += "ro.build.host=nestbox"
+        out += "ro.product.board=${id.device}"
+        // Needs the <kind>.nestbox.so links of scripts/patch_helper_names.py
+        out += "ro.board.platform=nestbox"
+        out += "ro.lineage.device=${id.device}"
+        val name = "NestBox-${BuildConfig.VERSION_NAME}"
+        for (k in listOf("ro.lineage.version", "ro.lineage.display.version", "ro.modversion")) out += "$k=$name"
+        out += "ro.lineage.releasetype=NESTBOX"
+        return out
+    }
+
+    /** Values that look like a phone at home; only what apps inside the machine see. */
+    fun randomIdentity(p: SpoofProfile): SpoofProfile {
+        val r = java.security.SecureRandom()
+        val mac = ByteArray(6).also { r.nextBytes(it) }
+        // Locally administered, unicast: the kind Android makes up for every Wi-Fi network
+        mac[0] = (mac[0].toInt() and 0xfc or 0x02).toByte()
+        return p.copy(
+            device = Catalog.devices.filter { it != p.device }.random(),
+            androidId = ByteArray(8).also { r.nextBytes(it) }.joinToString("") { "%02x".format(it) },
+            mac = mac.joinToString(":") { "%02x".format(it) },
+            ip = "192.168.${listOf(0, 1, 1, 10, 31, 50, 68, 100).random()}.${20 + r.nextInt(220)}",
+        )
+    }
+
+    /** The machine's own addresses, for scripts/patch_helper_net.py. */
+    fun netConfig(p: SpoofProfile): String = listOfNotNull(p.mac?.let { "mac=$it\n" }, p.ip?.let { "ip=$it\n" }).joinToString("")
 
     fun carrierProps(r: Catalog.Region): List<String> = listOf(
         "gsm.sim.operator.numeric=${Catalog.numeric(r)}",
@@ -71,15 +127,17 @@ object Spoof {
     fun locale(p: SpoofProfile): String = Catalog.region(p.region).let { if (it.code == "Off") Locale.getDefault().toLanguageTag() else it.locale }
 
     /**
-     * Shell commands that apply the region to a running guest (run as root). The time zone goes
-     * through AlarmManager's setTimeZone (transaction 3 from Android 8.1 to 13).
+     * Shell commands that give a running guest its time zone (run as root), through AlarmManager's
+     * own shell command: its binder call numbers differ between Android versions. That goes first:
+     * with the property already changed it sees nothing to do and the clock is never told.
      */
+    fun timeZoneCommands(p: SpoofProfile): List<String> =
+        timeZone(p).let { listOf("cmd alarm set-timezone $it", "setprop persist.sys.timezone $it") }
+
+    /** Shell commands that apply the region to a running guest (run as root). */
     fun liveCommands(p: SpoofProfile): List<String> {
         val r = Catalog.region(p.region)
-        val tz = timeZone(p)
-        val cmds = ArrayList<String>()
-        cmds += "setprop persist.sys.timezone $tz"
-        cmds += "service call alarm 3 s16 $tz"
+        val cmds = ArrayList<String>(timeZoneCommands(p))
         cmds += "setprop persist.sys.locale ${locale(p)}"
         if (r.code != "Off") carrierProps(r).forEach { kv ->
             val (k, v) = kv.split('=', limit = 2)
@@ -88,5 +146,5 @@ object Spoof {
         return cmds
     }
 
-    fun quote(s: String) = "'" + s.replace("'", "'\''") + "'"
+    fun quote(s: String) = "'" + s.replace("'", "'\\''") + "'"
 }

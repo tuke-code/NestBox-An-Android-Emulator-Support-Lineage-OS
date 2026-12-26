@@ -2,6 +2,7 @@ package app.nestbox.ui
 
 import android.Manifest
 import android.app.Application
+import android.content.pm.ApplicationInfo
 import android.content.pm.PackageManager
 import android.os.Build
 import androidx.core.content.ContextCompat
@@ -19,7 +20,6 @@ import kotlinx.coroutines.flow.asSharedFlow
 import android.content.ClipData
 import android.content.ClipboardManager
 import android.content.Intent
-import android.content.pm.ApplicationInfo
 import android.graphics.Bitmap
 import android.net.Uri
 import android.provider.OpenableColumns
@@ -50,6 +50,7 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import java.io.File
+import app.nestbox.bridge.HostApps
 import app.nestbox.bridge.SharedFolder
 import java.text.SimpleDateFormat
 import java.util.Date
@@ -63,10 +64,11 @@ data class WizardDraft(
     val importName: String? = null,
     val name: String,
     val preset: String,
-    val res: String = "1080×2400",
+    val res: String = "720×1600",
     val root: Boolean = true,
-    val xposed: Boolean = true,
-    val gms: Boolean = false,
+    val xposed: Boolean = false,
+    /** The Android 13 system has Google built in; off disables it in the guest after boot. */
+    val gms: Boolean = true,
     val keepAlive: Boolean = true,
     val shared: Boolean = true,
 )
@@ -226,7 +228,46 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
     fun attachSurface(id: String, surface: android.view.Surface?, w: Int, h: Int) = engine.attachSurface(id, surface, w, h)
     fun sendInput(id: String, ev: android.view.MotionEvent) = engine.sendInput(id, ev)
     fun sendKey(id: String, keycode: Int) = engine.sendKey(id, keycode)
-    fun setVisible(id: String, visible: Boolean) = engine.setVisible(id, visible)
+    fun setVisible(id: String, visible: Boolean) {
+        if (visible) hideJob?.cancel()
+        engine.setVisible(id, visible)
+    }
+
+    private var hideJob: Job? = null
+
+    /**
+     * The machine's screen is going away: keeps its picture for the card, then hides the machine.
+     * [copy] is what the phone could copy from the display. With GPU acceleration the frames are on
+     * a layer the phone does not copy, so it is missing or black and the guest takes the picture.
+     */
+    fun minimized(id: String, copy: Bitmap?) {
+        if (copy != null && !isBlack(copy)) {
+            saveLastFrame(id, copy)
+            engine.setVisible(id, false)
+            return
+        }
+        copy?.recycle()
+        hideJob?.cancel()
+        hideJob = viewModelScope.launch {
+            if (states.value[id] == VmState.Running) withContext(Dispatchers.IO) {
+                engine.screenshot(id).onSuccess { f ->
+                    val opts = android.graphics.BitmapFactory.Options().apply { inSampleSize = 2 }
+                    android.graphics.BitmapFactory.decodeFile(f.path, opts)?.let { saveLastFrame(id, it) }
+                    f.delete()
+                }.onFailure { android.util.Log.w("NestBox", "No card picture: ${it.message}") }
+            }
+            // Last: the Battery preset pauses the guest here. Opening the machine again cancels this.
+            engine.setVisible(id, false)
+        }
+    }
+
+    private fun isBlack(bmp: Bitmap): Boolean {
+        for (y in 0 until 24) for (x in 0 until 24) {
+            val p = bmp.getPixel(x * (bmp.width - 1) / 23, y * (bmp.height - 1) / 23)
+            if ((p and 0xF8F8F8) != 0) return false
+        }
+        return true
+    }
 
     /** When each machine's last frame was saved; the machine card reloads its picture on change. */
     private val _frames = MutableStateFlow<Map<String, Long>>(emptyMap())
@@ -235,7 +276,7 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
     fun lastFrameFile(id: String) = File(app.filesDir, "vms/$id/last.jpg")
 
     /** Keeps the guest's screen at minimize time for the machine card (VMOS-style). */
-    fun saveLastFrame(id: String, bmp: Bitmap) {
+    private fun saveLastFrame(id: String, bmp: Bitmap) {
         viewModelScope.launch(Dispatchers.IO) {
             runCatching {
                 val f = lastFrameFile(id)
@@ -280,6 +321,7 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
             "recents" to (flags["recents"] == true),
             "popup" to c.popup(),
             "processes" to (flags["processes"] == true),
+            "gameturbo" to (flags["gameturbo"] == true),
         )
     }
 
@@ -292,6 +334,7 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
             }
             "battery" -> XiaomiIntents.battery(app)
             "popup" -> XiaomiIntents.popup(app)
+            "gameturbo" -> XiaomiIntents.gameTurbo(app)
         }
     }
 
@@ -391,6 +434,20 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
         if (status(vm) == VmStatus.Running && key != "keepAlive") showToast(tr(R.string.toast_restart_required))
     }
 
+    /** Preset (cores, memory cap, fps) and resolution are read when the machine starts. */
+    fun setPreset(id: String, preset: String) = changeHardware(id) { it.copy(preset = preset) }
+
+    fun setResolution(id: String, res: String) = changeHardware(id) { it.copy(res = res) }
+
+    private fun changeHardware(id: String, change: (VmConfig) -> VmConfig) {
+        val vm = repo.get(id) ?: return
+        val next = change(vm)
+        if (next == vm) return
+        repo.update(id) { change(it) }
+        val st = status(vm)
+        if (st == VmStatus.Running || st == VmStatus.Booting) showToast(tr(R.string.toast_applies_next_restart))
+    }
+
     fun takeSnapshot(id: String) {
         val vm = repo.get(id) ?: return
         val time = SimpleDateFormat("HH:mm", Locale.US).format(Date())
@@ -401,8 +458,44 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
 
     fun copyAdb() {
         val cm = app.getSystemService(ClipboardManager::class.java)
-        cm.setPrimaryClip(ClipData.newPlainText("adb", "adb connect 127.0.0.1:5556"))
+        cm.setPrimaryClip(ClipData.newPlainText("adb", "adb connect 127.0.0.1:5555"))
         showToast(tr(R.string.toast_adb_copied))
+    }
+
+    fun openWeb(url: String) {
+        runCatching { app.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(url)).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) }
+            .onFailure { showToast(tr(R.string.toast_no_browser, url)) }
+    }
+
+    /**
+     * Google's own way to use the Play Store on a device it did not certify: its owner registers the
+     * Google services ID on google.com/android/uncertified. The ID is in the machine's gservices.db.
+     */
+    fun registerWithGoogle(id: String) {
+        viewModelScope.launch {
+            val gsf = withContext(Dispatchers.IO) { runCatching { googleId(id) }.getOrNull() }
+            if (gsf == null) return@launch showToast(tr(R.string.toast_google_start_first))
+            app.getSystemService(ClipboardManager::class.java).setPrimaryClip(ClipData.newPlainText(tr(R.string.toast_google_id_label), gsf))
+            showToast(tr(R.string.toast_google_id_copied, gsf))
+            delay(1500)
+            openWeb("https://www.google.com/android/uncertified")
+        }
+    }
+
+    private fun googleId(id: String): String? {
+        val db = File(app.filesDir, "vms/$id/guest/rootless/data/data/com.google.android.gsf/databases/gservices.db")
+        if (!db.isFile) return null
+        // A copy: the machine may be writing to it
+        val copy = File(app.cacheDir, "gservices.db")
+        val parts = listOf("", "-wal")
+        try {
+            for (p in parts) File(db.path + p).takeIf { it.isFile }?.copyTo(File(copy.path + p), overwrite = true)
+            return android.database.sqlite.SQLiteDatabase.openDatabase(copy.path, null, android.database.sqlite.SQLiteDatabase.OPEN_READWRITE).use { d ->
+                d.rawQuery("SELECT value FROM main WHERE name='android_id'", null).use { c -> if (c.moveToFirst()) c.getString(0) else null }
+            }?.takeIf { it.isNotBlank() && it != "0" }
+        } finally {
+            android.database.sqlite.SQLiteDatabase.deleteDatabase(copy)
+        }
     }
 
     // ---- Wizard
@@ -432,7 +525,9 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
         val vm = VmConfig(
             id = repo.newId(), name = d.name.ifBlank { tr(R.string.wiz_name_fallback) }, engine = d.engine, romId = d.rom,
             importUri = d.importUri, preset = d.preset, res = d.res,
-            root = d.root, xposed = d.xposed, gms = d.gms || Catalog.rom(d.rom).gms, keepAlive = d.keepAlive, shared = d.shared,
+            root = d.root, xposed = d.xposed,
+            // A system without Google (Android 16 Lite) has nothing to switch.
+            gms = d.gms && (Catalog.rom(d.rom).gms || Catalog.rom(d.rom).source == Catalog.Source.Import), keepAlive = d.keepAlive, shared = d.shared,
         )
         repo.add(vm)
         start(vm.id)
@@ -448,11 +543,20 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
         val p = spoofDraft.value
         val place = Catalog.place(p.place)
         val profile = p.copy(lat = place.lat, lng = place.lng)
+        val before = repo.get(id)?.spoof
         repo.update(id) { it.copy(spoof = profile) }
         showToast(tr(R.string.toast_profile_applied))
         // A running machine takes the region and location now; device identity at its next start.
         val vm = repo.get(id) ?: return
-        if (status(vm) == VmStatus.Running) viewModelScope.launch { engine.applySpoof(id, profile) }
+        val restart = before == null || before.device != profile.device || before.androidId != profile.androidId || before.mac != profile.mac || before.ip != profile.ip
+        if (status(vm) != VmStatus.Running) return showToast(tr(R.string.toast_profile_saved))
+        viewModelScope.launch {
+            engine.applySpoof(id, profile)
+                .onSuccess {
+                    showToast(tr(if (restart) R.string.toast_spoof_restart_needed else R.string.toast_spoof_applied))
+                }
+                .onFailure { showToast(tr(R.string.toast_spoof_failed) + reason(it)) }
+        }
     }
 
     fun openHardware(id: String) {
@@ -559,15 +663,12 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
         viewModelScope.launch {
             _hostApps.value = withContext(Dispatchers.IO) {
                 val pm = app.packageManager
-                val launcher = Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_LAUNCHER)
-                pm.queryIntentActivities(launcher, 0).map { it.activityInfo.applicationInfo }
-                    .distinctBy { it.packageName }
-                    .filter { it.packageName != app.packageName && it.flags and ApplicationInfo.FLAG_SYSTEM == 0 }
+                HostApps.list(app)
                     .map { ai ->
-                        val files = listOf(ai.sourceDir) + ai.splitSourceDirs.orEmpty()
+                        val files = HostApps.files(ai)
                         HostApp(
-                            ai.packageName, pm.getApplicationLabel(ai).toString(), files.sumOf { File(it).length() },
-                            files.map { File(it) }, runCatching { pm.getApplicationIcon(ai).toBitmap(96, 96) }.getOrNull(),
+                            ai.packageName, pm.getApplicationLabel(ai).toString(), files.sumOf { it.length() },
+                            files, runCatching { pm.getApplicationIcon(ai).toBitmap(96, 96) }.getOrNull(),
                         )
                     }
                     .sortedBy { it.name.lowercase() }

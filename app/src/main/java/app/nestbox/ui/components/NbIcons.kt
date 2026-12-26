@@ -140,7 +140,7 @@ object NbIcons {
     val Bug = Icons.Rounded.BugReport
 
     fun rom(id: String) = when (id) {
-        "a13gapps" -> Shop
+        "a13gapps", "a10gapps", "a16gapps" -> Shop
         "a13imp", "imp" -> UploadFile
         else -> Android
     }
@@ -157,7 +157,7 @@ object NbIcons {
 
     fun preset(id: String) = when (id) {
         "battery" -> Battery
-        "perf" -> Speed
+        "perf", "max" -> Speed
         else -> Balance
     }
 }

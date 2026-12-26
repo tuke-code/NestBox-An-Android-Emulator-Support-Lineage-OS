@@ -63,7 +63,6 @@ private data class WizToggle(
 
 private val wizToggles = listOf(
     WizToggle(R.string.wiz_feature_root, R.string.wiz_feature_root_sub, { it.root }, { it.copy(root = !it.root) }),
-    WizToggle(R.string.wiz_feature_lsposed, R.string.wiz_feature_lsposed_sub, { it.xposed }, { it.copy(xposed = !it.xposed) }),
     WizToggle(R.string.wiz_feature_google, R.string.wiz_feature_google_sub, { it.gms }, { it.copy(gms = !it.gms) }),
     WizToggle(R.string.wiz_feature_shared, R.string.wiz_feature_shared_sub, { it.shared }, { it.copy(shared = !it.shared) }),
     WizToggle(R.string.wiz_feature_afk, R.string.wiz_feature_afk_sub, { it.keepAlive }, { it.copy(keepAlive = !it.keepAlive) }),
@@ -84,6 +83,7 @@ fun WizardScreen(vm: AppViewModel, nav: NavHostController) {
     val importPicker = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
         if (uri != null) vm.setDraftImport(uri)
     }
+    val hasGoogle = Catalog.rom(d.rom).let { it.gms || it.source == Catalog.Source.Import }
     val needsFile = Catalog.rom(d.rom).source == Catalog.Source.Import && d.importUri == null
     BackHandler(enabled = step > 0) { vm.wizardStep.value = step - 1 }
 
@@ -160,6 +160,7 @@ fun WizardScreen(vm: AppViewModel, nav: NavHostController) {
                                 ChoiceChip(r, r == d.res, isMono = true) { vm.editDraft { it.copy(res = r) } }
                             }
                         }
+                        Catalog.resolutionNoteRes(d.res).takeIf { it != 0 }?.let { Text(stringResource(it), style = ui(Nb.T12, 400, Nb.Text3)) }
                     }
                     Text(
                         stringResource(R.string.wiz_limits_note),
@@ -168,7 +169,8 @@ fun WizardScreen(vm: AppViewModel, nav: NavHostController) {
                     )
                 }
 
-                2 -> CardRows(wizToggles) { t ->
+                // Only a system with Google has something to switch off
+                2 -> CardRows(wizToggles.filter { it.labelRes != R.string.wiz_feature_google || hasGoogle }) { t ->
                     InfoRow(
                         null, stringResource(t.labelRes), stringResource(t.subRes), titleSize = Nb.T15, padV = 14.dp,
                         onClick = { vm.editDraft(t.flip) },
@@ -181,9 +183,8 @@ fun WizardScreen(vm: AppViewModel, nav: NavHostController) {
                     val rom = Catalog.rom(d.rom)
                     val p = Catalog.preset(d.preset)
                     val extras = listOfNotNull(
-                        "Root".takeIf { d.root },
-                        "LSPosed".takeIf { d.xposed },
-                        "GMS".takeIf { d.gms },
+                        stringResource(R.string.wiz_feature_root).takeIf { d.root },
+                        stringResource(R.string.wiz_feature_google).takeIf { d.gms && hasGoogle },
                         stringResource(R.string.wiz_share_short).takeIf { d.shared },
                     )
                     CardRows(
@@ -198,7 +199,8 @@ fun WizardScreen(vm: AppViewModel, nav: NavHostController) {
                         )
                     ) { (k, v) -> KeyValueRow(k, v) }
                     Text(
-                        stringResource(R.string.wiz_review_note, stringResource(rom.sizeRes)),
+                        stringResource(R.string.wiz_review_note, stringResource(rom.sizeRes)) +
+                            if (rom.source == Catalog.Source.Import) "" else stringResource(R.string.wiz_review_note_extra, rom.size),
                         style = ui(Nb.T12, 400, Nb.Text3).copy(lineHeight = Nb.T12 * 1.5),
                         modifier = Modifier.padding(horizontal = 4.dp, vertical = 4.dp),
                     )

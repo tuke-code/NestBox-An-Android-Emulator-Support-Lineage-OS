@@ -4,6 +4,7 @@ import android.content.Context
 import android.view.KeyEvent
 import android.view.MotionEvent
 import android.view.Surface
+import app.nestbox.bridge.HostApps
 import app.nestbox.bridge.Spoof
 import app.nestbox.bridge.hw.HwBridgeServer
 import app.nestbox.engine.BootLogs
@@ -70,6 +71,8 @@ class ModernEngine(
     private var batteryJob: Job? = null
     private var wifiSyncJob: Job? = null
     private var vibrateJob: Job? = null
+    /** When the running machine was started (measurement builds report its run time). */
+    private var startedAt = 0L
 
     private fun guestDir(id: String) = File(base, "$id/guest")
 
@@ -92,11 +95,85 @@ class ModernEngine(
 
     override suspend fun prepare(vm: VmConfig, onProgress: (Float, String) -> Unit) = withContext(Dispatchers.IO) {
         val dir = guestDir(vm.id)
+        // Unpacked for good: the images are gone (dropImages)
+        if (File(dir, UNPACKED).isFile) {
+            // Never unpack over it: that starts with erasing the machine's data
+            if (!File(dir, "rootless/rootfs/system/bin/init").exists()) throw IOException("This machine's system files are damaged")
+            return@withContext
+        }
         if (File(dir, "system.img").isFile) return@withContext
         val rom = Catalog.rom(vm.romId)
+        if (rom.source is Catalog.Source.Waydroid) {
+            val (system, vendor) = roms.ensureWaydroid(rom) { p, t -> onProgress(p * 0.7f, t) }
+            unpackWaydroid(rom, system, vendor, dir) { p, t -> onProgress(0.7f + p * 0.3f, t) }
+            return@withContext
+        }
         val vrom = roms.ensure(rom, vm.id, vm.importUri) { p, t -> onProgress(p * 0.7f, t) }
         unpackVrom(vrom, dir) { p, t -> onProgress(0.7f + p * 0.3f, t) }
         roms.delete(rom, vm.id) // imported copies are not kept twice
+    }
+
+    /** Waydroid's release zips: the .img inside each becomes system.img / vendor.img. */
+    private fun unpackWaydroid(rom: Catalog.Rom, system: File, vendor: File, dir: File, progress: (Float, String) -> Unit) {
+        dir.mkdirs()
+        ZipFile(system).use { sz ->
+            ZipFile(vendor).use { vz ->
+                val wanted = listOf("system.img" to sz, "vendor.img" to vz).map { (name, zip) ->
+                    val e = zip.entries().asSequence().firstOrNull { !it.isDirectory && it.name.endsWith(".img") }
+                        ?: throw IOException("${if (zip === sz) system.name else vendor.name} has no image inside")
+                    Triple(name, zip, e)
+                }
+                val need = wanted.sumOf { it.third.size }
+                checkSpace(dir, need)
+                var done = 0L
+                for ((name, zip, entry) in wanted) {
+                    extractEntry(zip, entry, File(dir, name), null) { n ->
+                        done += n
+                        progress(done.toFloat() / need, "Unpacking $name · ${RomStore.mb(done)} / ${RomStore.mb(need)}")
+                    }
+                }
+            }
+        }
+        File(dir, "manifest.json").writeText(
+            """{"kind":"waydroid","name":"${rom.name}","androidVersion":"${GuestProps.release(rom.sdk)}","apiLevel":${rom.sdk}}""" + "\n"
+        )
+    }
+
+    private fun checkSpace(dir: File, need: Long) {
+        val free = dir.usableSpace
+        if (free < need + 1_000_000_000L) {
+            throw IOException("Not enough free storage: needs ${RomStore.mb(need + 1_000_000_000L)}, ${RomStore.mb(free)} free")
+        }
+    }
+
+    /** Copies one zip entry to [out] (through a .part file), checking its SHA-256 when [expected] is given. */
+    private fun extractEntry(zip: ZipFile, entry: java.util.zip.ZipEntry, out: File, expected: String?, onBytes: (Long) -> Unit) {
+        val part = File(out.path + ".part")
+        val md = MessageDigest.getInstance("SHA-256")
+        var pending = 0L
+        zip.getInputStream(entry).use { input ->
+            part.outputStream().buffered(1 shl 18).use { os ->
+                val buf = ByteArray(1 shl 18)
+                while (true) {
+                    val n = input.read(buf)
+                    if (n < 0) break
+                    md.update(buf, 0, n)
+                    os.write(buf, 0, n)
+                    pending += n
+                    if (pending > 20_000_000) {
+                        onBytes(pending)
+                        pending = 0
+                    }
+                }
+            }
+        }
+        if (pending > 0) onBytes(pending)
+        val sha = md.digest().joinToString("") { "%02x".format(it) }
+        if (expected != null && !sha.equals(expected, true)) {
+            part.delete()
+            throw IOException("${out.name} is damaged (checksum mismatch). Delete the machine and download again.")
+        }
+        if (!part.renameTo(out)) throw IOException("Could not save ${out.name}")
     }
 
     /** .vrom = zip with manifest.json (sha256 per image), system.img and optional vendor.img. */
@@ -111,40 +188,15 @@ class ModernEngine(
             }.getOrNull().orEmpty()
             val wanted = listOf("vendor.img", "system.img").mapNotNull { n -> zip.getEntry(n)?.let { n to it } }
             if (wanted.none { it.first == "system.img" }) throw IOException("This ROM file has no system.img")
-            val free = dir.usableSpace
             val need = wanted.sumOf { it.second.size }
-            if (free < need + 1_000_000_000L) {
-                throw IOException("Not enough free storage: needs ${RomStore.mb(need + 1_000_000_000L)}, ${RomStore.mb(free)} free")
-            }
+            checkSpace(dir, need)
             File(dir, "manifest.json").writeText(manifestText)
             var done = 0L
             for ((name, entry) in wanted) {
-                val part = File(dir, "$name.part")
-                val md = MessageDigest.getInstance("SHA-256")
-                zip.getInputStream(entry).use { input ->
-                    part.outputStream().buffered(1 shl 18).use { os ->
-                        val buf = ByteArray(1 shl 18)
-                        var last = 0L
-                        while (true) {
-                            val n = input.read(buf)
-                            if (n < 0) break
-                            md.update(buf, 0, n)
-                            os.write(buf, 0, n)
-                            done += n
-                            if (done - last > 20_000_000) {
-                                last = done
-                                progress(done.toFloat() / need, "Unpacking $name · ${RomStore.mb(done)} / ${RomStore.mb(need)}")
-                            }
-                        }
-                    }
+                extractEntry(zip, entry, File(dir, name), sums[name]) { n ->
+                    done += n
+                    progress(done.toFloat() / need, "Unpacking $name · ${RomStore.mb(done)} / ${RomStore.mb(need)}")
                 }
-                val sha = md.digest().joinToString("") { "%02x".format(it) }
-                val expected = sums[name]
-                if (expected != null && !sha.equals(expected, true)) {
-                    part.delete()
-                    throw IOException("$name is damaged (checksum mismatch). Delete the machine and download again.")
-                }
-                part.renameTo(File(dir, name))
             }
         }
     }
@@ -157,7 +209,7 @@ class ModernEngine(
         // unix sockets behind, and the next start failed with "Address already in use"
         // until they were removed. The engine recreates them.
         clearStaleSockets(vm.id)
-        line("[nestbox] Modern engine · Wayondroid · ${vm.name}", 0f)
+        line("[nestbox] NestBox engine · Android ${GuestProps.release(Catalog.rom(vm.romId).sdk)} · ${vm.name}", 0f)
         try {
             prepare(vm) { p, t -> line(t, p * 0.4f) }
             line("[nestbox] starting rootless engine", 0.42f)
@@ -165,7 +217,17 @@ class ModernEngine(
             helper = link
             scope.launch { link.events.collect(::onEvent) }
             link.connect()
-            val p = Catalog.preset(vm.preset)
+            val p = Catalog.preset(vm.preset).let { pr ->
+                // A preset never asks for more than the phone has.
+                val dm = context.getSystemService(android.hardware.display.DisplayManager::class.java)
+                val maxHz = dm?.getDisplay(android.view.Display.DEFAULT_DISPLAY)?.supportedModes
+                    ?.maxOfOrNull { it.refreshRate.toInt() } ?: 60
+                pr.copy(
+                    cores = pr.cores.coerceAtMost(Runtime.getRuntime().availableProcessors()),
+                    ramGb = pr.ramGb.coerceAtMost((host.ramGb / 2).coerceAtLeast(2)),
+                    fps = pr.fps.coerceAtMost(maxHz.coerceAtLeast(60)),
+                )
+            }
             val (w, h) = vm.res.split('×', 'x').map { it.trim().toInt() }.let { it[0] to it[1] }
             val dm = context.resources.displayMetrics
             val dpi = (dm.densityDpi * w / dm.widthPixels.coerceAtLeast(1)).coerceIn(160, 640)
@@ -173,6 +235,13 @@ class ModernEngine(
             // The rootfs only exists after the first boot extracts it, so this applies from the second boot.
             // NestBox's engine build applies these on every start, from the first boot.
             val rom = Catalog.rom(vm.romId)
+            if (app.nestbox.BuildConfig.TAWC_STATS) {
+                // Every run is measured on its own: tawcroot adds into this file from every guest process.
+                File(guestDir(vm.id), "rootless/tawcroot-stats").delete()
+                line("[nestbox] measurement build: trap statistics on, saved at Power off", 0.45f)
+            }
+            startedAt = android.os.SystemClock.elapsedRealtime()
+            forgetAppIds(vm)
             hwBridge?.stop()
             wifiSyncJob?.cancel()
             val tawcrootDir = File(guestDir(vm.id), "rootless/tawcroot")
@@ -190,16 +259,16 @@ class ModernEngine(
                     }
                 },
             ).also { it.start() }
-            GuestProps.writeOverlay(guestDir(vm.id), rom, settings.lowMemory, vm, context.applicationInfo.nativeLibraryDir, context.assets)
+            GuestProps.writeOverlay(guestDir(vm.id), rom, settings.lowMemory, vm, context.applicationInfo.nativeLibraryDir, context.assets, GuestCamera.describe(context))
             // The pulse server reads this when a record stream opens (host | simulated | off).
             runCatching { File(guestDir(vm.id), "rootless/run/pulse/mic.mode").apply { parentFile?.mkdirs() }.writeText(vm.hardware.micMode) }
             if (vm.root) line("[nestbox] root on (su)", 0.46f)
             if (vm.shared) line("[nestbox] shared folder: /sdcard/Nestbox ↔ /sdcard/Host", 0.46f)
             if (settings.lowMemory) line("[nestbox] low memory mode on", 0.46f)
-            val gpuFailed = gpuPrefs.getInt(GPU_FAILED, 0) == versionCode()
+            val gpuFailed = gpuPrefs.getInt(GPU_FAILED + vm.romId, 0) == versionCode()
             val gpu = settings.gpuAcceleration && rom.sdk >= 33 && !gpuFailed
             if (settings.gpuAcceleration && rom.sdk < 33) line("[nestbox] Android ${GuestProps.release(rom.sdk)} has no ANGLE: software rendering", 0.46f)
-            else if (settings.gpuAcceleration && gpuFailed) line("[nestbox] this phone's GPU driver failed with NestBox before: software rendering", 0.46f)
+            else if (settings.gpuAcceleration && gpuFailed) line("[nestbox] this phone's GPU driver failed with this Android before: software rendering", 0.46f)
             usedGpu = gpu
             suspend fun attemptStart(): HelperReply = link.request(
                 "start", vm.id, guestDir(vm.id).path,
@@ -235,9 +304,18 @@ class ModernEngine(
                 when (e.fields.getOrNull(1)) {
                     "running" -> {
                         watchdog?.cancel()
-                        state.value = VmState.Running
                         openDisplay()
-                        scope.launch { tuneRunningGuest() }
+                        if (state.value !is VmState.Booting || homeJob?.isActive == true) return
+                        homeJob = scope.launch {
+                            waitForHome()
+                            if (!isActive || state.value !is VmState.Booting) return@launch
+                            state.value = VmState.Running
+                            startBridge()
+                            startBatterySync()
+                            // Best effort: the machine may stop meanwhile, which must not take this process along
+                            runCatching { tuneRunningGuest() }
+                            runCatching { dropImages() }
+                        }
                     }
                     "error" -> scope.launch {
                         val msg = e.fields.getOrNull(2).orEmpty().ifBlank { "The machine stopped unexpectedly" }
@@ -255,17 +333,100 @@ class ModernEngine(
         }
     }
 
+    private var homeJob: Job? = null
+    private var compileJob: Job? = null
+
+    /**
+     * Android reports "booted" some seconds before its home screen is there to be touched. The
+     * splash stays until a window has the focus, 20 seconds at most.
+     */
+    private suspend fun waitForHome() {
+        line("[nestbox] waiting for the home screen", 0.97f)
+        val until = android.os.SystemClock.elapsedRealtime() + 20_000
+        while (android.os.SystemClock.elapsedRealtime() < until) {
+            val focus = runCatching { sh("dumpsys window | grep mCurrentFocus", 5_000) }.getOrDefault("")
+            if ("mCurrentFocus=Window{" in focus && "FallbackHome" !in focus) return
+            delay(400)
+        }
+    }
+
+    private var bridge: GuestBridge? = null
+    private var camera: GuestCamera? = null
+
+    private fun startBridge() {
+        val id = vm?.id ?: return
+        bridge?.stop()
+        bridge = GuestBridge(context, scope, id, File(guestDir(id), "rootless/data"), { installApk(id, it) }, ::sh, File(guestDir(id), GuestProps.SETUP_PENDING)).also { it.start() }
+        camera?.stop()
+        camera = null
+        if (Catalog.rom(vm!!.romId).sdk < 33) return // the driver's interface is Android 13's
+        camera = GuestCamera(context, File(guestDir(id), "rootless/data")).also { c ->
+            runCatching { c.start() }.onFailure { line("[nestbox] no camera: ${it.message}", 1f) }
+        }
+    }
+
+    /**
+     * A new Android ID was chosen: without this file Android gives every app a new one of its own
+     * at the next start (apps never see the system's). The system's follows in tuneRunningGuest.
+     */
+    private fun forgetAppIds(vm: VmConfig) {
+        val id = vm.spoof.androidId ?: return
+        if (runCatching { File(guestDir(vm.id), ID_APPLIED).readText() }.getOrNull() == id) return
+        val users = File(guestDir(vm.id), "rootless/data/system/users/0")
+        for (n in listOf("settings_ssaid.xml", "settings_ssaid.xml.fallback")) File(users, n).delete()
+    }
+
+    /**
+     * The system booted from its unpacked files, so the images they came from (about 2 GB) can go.
+     * The marker first: without it and without images the helper would not start the machine.
+     */
+    private fun dropImages() {
+        val dir = guestDir(vm?.id ?: return)
+        if (!File(dir, "rootless/rootfs/system/bin/init").exists()) return
+        File(dir, UNPACKED).writeText("1")
+        File(dir, "system.img").delete()
+        File(dir, "vendor.img").delete()
+    }
+
     /** Settings Android reads at runtime: keep fewer apps cached so the guest stays small. */
     private suspend fun tuneRunningGuest() {
         val h = helper ?: return
         val id = vm?.id ?: return
         val rom = vm?.let { Catalog.rom(it.romId) }
-        val cmds = (if (settings.lowMemory) GuestProps.RUNTIME_COMMANDS else emptyList()) + rom?.afterBoot.orEmpty()
-        for (cmd in cmds) {
-            runCatching { h.request("exec", id, "8000", *cmd.toTypedArray(), timeoutMs = 10_000) }
+        val cmds = (if (settings.lowMemory) GuestProps.RUNTIME_COMMANDS else GuestProps.RUNTIME_COMMANDS_FULL) + rom?.afterBoot.orEmpty()
+        // Google services off: Play Services, its framework and the Play Store are disabled, not removed.
+        val verb = if (vm?.gms != false) "enable" else "disable-user --user 0"
+        // device_config and pm keep their settings across boots, and each pm starts a Java
+        // process: run them only when something changed, not into every boot's first seconds.
+        val applied = File(guestDir(id), "nestbox.applied")
+        val key = (cmds.map { it.joinToString(" ") } + "gms=$verb").joinToString("\n")
+        if (runCatching { applied.readText() }.getOrNull() != key) {
+            var ok = true
+            for (cmd in cmds) {
+                ok = runCatching { h.request("exec", id, "8000", *cmd.toTypedArray(), timeoutMs = 10_000).ok }.getOrDefault(false) && ok
+            }
+            // A ROM without Google has none of these packages: pm fails, nothing to change.
+            ok = runCatching { sh(GMS_PACKAGES.joinToString("; ") { "pm $verb $it >/dev/null 2>&1" }, 30_000) }.isSuccess && ok
+            if (ok) applied.writeText(key)
         }
+        val tuned = File(guestDir(id), "nestbox.tuned")
+        if (runCatching { tuned.readText() }.getOrNull() != GuestProps.TUNED_VERSION) {
+            val shell = if (tuned.isFile) GuestProps.TUNE_SHELL else GuestProps.FIRST_BOOT_SHELL
+            if (exitOk(runCatching { sh(shell, 60_000) }.getOrDefault(""))) tuned.writeText(GuestProps.TUNED_VERSION)
+        }
+        val compiled = File(guestDir(id), "nestbox.compiled")
+        if (!compiled.isFile) compileJob = scope.launch {
+            delay(120_000)
+            if (exitOk(runCatching { sh(GuestProps.COMPILE, 30 * 60_000) }.getOrDefault(""))) compiled.writeText("1")
+        }
+        val newId = vm?.spoof?.androidId
+        val idApplied = File(guestDir(id), ID_APPLIED)
+        if (newId != null && runCatching { idApplied.readText() }.getOrNull() != newId &&
+            exitOk(runCatching { sh("settings put secure android_id ${Spoof.quote(newId)}", 10_000) }.getOrDefault(""))
+        ) idApplied.writeText(newId)
         vm?.spoof?.let { p ->
             if (p.region != "Off" || p.simulateSim) runCatching { sh(Spoof.liveCommands(p).joinToString("; "), 20_000) }
+            else runCatching { sh(Spoof.timeZoneCommands(p).joinToString("; "), 20_000) }
             startLocation(p)
         }
         vm?.let { applyNetworkTransport(it) }
@@ -471,6 +632,7 @@ class ModernEngine(
             if (state.value !is VmState.Running) throw IOException("Start the machine first")
             if (apks.isEmpty()) throw IOException("No APK was given")
             for (apk in apks) if (!apk.isFile) throw IOException("Missing APK: ${apk.name}")
+            HostApps.cpuMismatch(apks, guestAbis())?.let { throw IOException(it) }
             // The guest's /data is a folder of this app, so the APKs are staged there directly.
             val stage = File(guestDir(vmId), "rootless/data/local/tmp/nestbox-${System.currentTimeMillis()}")
             if (!stage.mkdirs()) throw IOException("Could not stage the APK in the machine")
@@ -483,13 +645,14 @@ class ModernEngine(
                     n
                 }
                 val g = "/data/local/tmp/${stage.name}"
-                val out = if (names.size == 1) pm("install -r -t -S ${apks.first().length()} < $g/base.apk", 240_000)
+                val size = names.associateWith { File(stage, it).length() }
+                val out = if (names.size == 1) pm("install -r -t -S ${size["base.apk"]} < $g/base.apk", 240_000)
                 else {
                     val created = pm("install-create -r -t", 30_000)
                     val session = Regex("""\[(\d+)]""").find(created)?.groupValues?.get(1)
                         ?: throw IOException(pmError(created))
                     for (n in names) {
-                        val w = pm("install-write -S ${apks[names.indexOf(n)].length()} $session $n - < $g/$n", 180_000)
+                        val w = pm("install-write -S ${size[n]} $session $n - < $g/$n", 180_000)
                         if ("Success" !in w) {
                             runCatching { pm("install-abandon $session", 15_000) }
                             throw IOException(pmError(w))
@@ -505,21 +668,33 @@ class ModernEngine(
         }
     }
 
+    private suspend fun guestAbis(): List<String> =
+        runCatching { sh("getprop ro.product.cpu.abilist", 10_000) }.getOrDefault("").lineSequence().drop(1).firstOrNull()
+            .orEmpty().trim().split(',').filter { it.isNotEmpty() }
+
+    /** The package manager's answer, in plain words where it is a common one. */
     private fun pmError(out: String): String {
-        val lines = out.lineSequence().map { it.trim() }.filter { it.isNotEmpty() && !it.startsWith("exit=") }.toList()
-        return lines.firstOrNull { it.startsWith("Failure") || it.startsWith("Error:") || it.contains("SecurityException") }
-            ?: lines.lastOrNull { !it.startsWith("at ") && !it.startsWith("java.") && !it.startsWith("Caused by") }
-            ?: "The package manager refused the app"
+        val last = out.lineSequence().drop(1).map { it.trim() }.lastOrNull { it.isNotEmpty() } ?: return "The package manager refused the app"
+        val release = vm?.let { GuestProps.release(Catalog.rom(it.romId).sdk) }
+        return when {
+            "NO_MATCHING_ABIS" in last -> "This app is for another processor type (32-bit or 64-bit) than this machine"
+            "OLDER_SDK" in last -> "This app needs a newer Android than this machine's ($release)"
+            "MISSING_SPLIT" in last -> "This APK is only one part of the app. Use its full bundle (.apks or .xapk)"
+            "UPDATE_INCOMPATIBLE" in last -> "The machine has this app from another source. Uninstall it there first"
+            "INSUFFICIENT_STORAGE" in last -> "Not enough free storage"
+            else -> last
+        }
     }
 
     override suspend fun applySpoof(vmId: String, spoof: SpoofProfile): Result<Unit> = runCatching {
         val v = vm ?: throw IOException("The machine is not running")
         vm = v.copy(spoof = spoof)
         // Device identity and the rest apply from the next start.
-        GuestProps.writeOverlay(guestDir(vmId), Catalog.rom(v.romId), settings.lowMemory, vm!!, context.applicationInfo.nativeLibraryDir, context.assets)
+        GuestProps.writeOverlay(guestDir(vmId), Catalog.rom(v.romId), settings.lowMemory, vm!!, context.applicationInfo.nativeLibraryDir, context.assets, GuestCamera.describe(context))
         hwBridge?.updateConfig(vm!!)
         if (state.value !is VmState.Running) return@runCatching
-        sh(Spoof.liveCommands(spoof).joinToString("; "), 20_000)
+        val out = sh(Spoof.liveCommands(spoof).joinToString(" && "), 20_000)
+        if (!exitOk(out)) throw IOException(out.lineSequence().drop(1).lastOrNull { it.isNotBlank() } ?: "The guest refused the region settings")
         startLocation(spoof)
     }
 
@@ -527,7 +702,7 @@ class ModernEngine(
         val v = vm ?: throw IOException("The machine is not running")
         val updated = v.copy(hardware = hardware)
         vm = updated
-        GuestProps.writeOverlay(guestDir(vmId), Catalog.rom(updated.romId), settings.lowMemory, updated, context.applicationInfo.nativeLibraryDir, context.assets)
+        GuestProps.writeOverlay(guestDir(vmId), Catalog.rom(updated.romId), settings.lowMemory, updated, context.applicationInfo.nativeLibraryDir, context.assets, GuestCamera.describe(context))
         hwBridge?.updateConfig(updated)
         if (state.value is VmState.Running) {
             startLocation(updated.spoof)
@@ -598,6 +773,22 @@ class ModernEngine(
     private var paused = false
 
     /** Battery preset: freeze the guest while its screen is minimized (CPU and battery, not RAM). */
+    override suspend fun screenshot(vmId: String): Result<File> = withContext(Dispatchers.IO) {
+        runCatching {
+            val name = "data/local/tmp/nestbox-frame.png"
+            val f = File(guestDir(vmId), "rootless/$name")
+            f.delete()
+            // Through init: a command from the helper runs outside the guest's session, where
+            // screencap finds neither its libraries nor the display.
+            val out = sh(
+                "setprop ctl.start nestbox-frame; i=0; while [ \$i -lt 60 ]; do sleep 0.1; i=\$((i+1)); " +
+                    "[ -s /$name ] && [ \"\$(getprop init.svc.nestbox-frame)\" = stopped ] && exit 0; done; exit 1", 10_000,
+            )
+            if (!exitOk(out)) throw IOException("No screenshot: ${out.take(200)}")
+            f
+        }
+    }
+
     override fun setVisible(vmId: String, visible: Boolean) {
         val v = vm ?: return
         if (v.preset != "battery" || state.value !is VmState.Running) return
@@ -607,7 +798,10 @@ class ModernEngine(
             scope.launch { h.request("pause", vmId) }
         } else if (visible && paused) {
             paused = false
-            scope.launch { h.request("resume", vmId) }
+            scope.launch {
+                h.request("resume", vmId)
+                startBatterySync()
+            }
         }
     }
 
@@ -653,13 +847,12 @@ class ModernEngine(
 
     /**
      * Some phones' Vulkan drivers can't run the GPU server (Galaxy A32, Mali-G52: vkCreateInstance
-     * not found), or share buffers the guest can't map (Mali-G615, issue #4). Instead of failing, boot
-     * again with software rendering, and keep doing so on this phone until the app is updated (a new
-     * version tries the GPU once more).
+     * not found), or share buffers the guest can't map (Mali-G615, issue #4). Instead of failing, boot again with software rendering, and keep doing so for
+     * this ROM until the app is updated (a new version tries the GPU once more).
      */
     private suspend fun gpuFallback(message: String) {
         val v = vm ?: return fail(message)
-        gpuPrefs.edit().putInt(GPU_FAILED, versionCode()).apply()
+        gpuPrefs.edit().putInt(GPU_FAILED + v.romId, versionCode()).apply()
         line("[nestbox] $message: retrying with software rendering", 0.44f)
         watchdog?.cancel()
         closeDisplay()
@@ -779,6 +972,10 @@ class ModernEngine(
 
     override suspend fun stop(vmId: String) {
         watchdog?.cancel()
+        homeJob?.cancel()
+        compileJob?.cancel()
+        bridge?.stop()
+        camera?.stop()
         locationJob?.cancel()
         batteryJob?.cancel()
         wifiSyncJob?.cancel()
@@ -797,6 +994,7 @@ class ModernEngine(
             it.destroy()
         }
         helper = null
+        if (app.nestbox.BuildConfig.TAWC_STATS) runCatching { saveStats(vmId) }
         if (state.value !is VmState.Failed) state.value = VmState.Stopped
     }
 
@@ -824,10 +1022,39 @@ class ModernEngine(
 
     override suspend fun reconnect(vm: VmConfig) = state.value is VmState.Running
 
+    /** Measurement builds: the run's tawcroot statistics to /sdcard/Nestbox/logs (read with scripts/read_stats.py). */
+    private fun saveStats(vmId: String) {
+        val src = File(guestDir(vmId), "rootless/tawcroot-stats")
+        if (!src.isFile || src.length() == 0L) return
+        val v = vm
+        val stamp = java.text.SimpleDateFormat("yyyyMMdd-HHmmss", Locale.US).format(java.util.Date())
+        @Suppress("DEPRECATION")
+        val dir = File(android.os.Environment.getExternalStorageDirectory(), "Nestbox/logs").apply { mkdirs() }
+        val base = "stats-$vmId-$stamp"
+        src.copyTo(File(dir, "$base.bin"), overwrite = true)
+        val secs = (android.os.SystemClock.elapsedRealtime() - startedAt) / 1000
+        File(dir, "$base.txt").writeText(
+            buildString {
+                appendLine("seconds=$secs")
+                appendLine("rom=${v?.romId}")
+                appendLine("preset=${v?.preset}")
+                appendLine("res=${v?.res}")
+                appendLine("gpu=${settings.gpuAcceleration}")
+                appendLine("lowMemory=${settings.lowMemory}")
+                appendLine("phone=${host.deviceName} · ${host.socName} · ${host.ramGb} GB · ${host.osVersion}")
+                appendLine("app=${app.nestbox.BuildConfig.VERSION_NAME}")
+            }
+        )
+    }
+
     private fun nativeLib(name: String) = File(context.applicationInfo.nativeLibraryDir, name).path
 
     companion object {
-        private const val GPU_FAILED = "gpu_failed_version"
+        /** In the machine's folder once its images are not needed any more (read by the helper too). */
+        private const val ID_APPLIED = "nestbox.android_id"
+        private const val UNPACKED = "nestbox.unpacked"
+        private const val GPU_FAILED = "gpu_failed_version_" // + ROM id: one ROM's failure must not slow the others
         val KEYS = intArrayOf(KeyEvent.KEYCODE_BACK, KeyEvent.KEYCODE_HOME, KeyEvent.KEYCODE_APP_SWITCH)
+        private val GMS_PACKAGES = listOf("com.google.android.gms", "com.google.android.gsf", "com.android.vending")
     }
 }

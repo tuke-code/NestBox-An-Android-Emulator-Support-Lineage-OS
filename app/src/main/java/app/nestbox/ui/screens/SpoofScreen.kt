@@ -43,6 +43,7 @@ import app.nestbox.ui.components.SectionLabel
 import app.nestbox.vm.Catalog
 import app.nestbox.ui.theme.Nb
 import app.nestbox.ui.theme.mono
+import app.nestbox.ui.theme.ui
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
@@ -84,7 +85,8 @@ fun SpoofScreen(vm: AppViewModel, nav: NavHostController, id: String) {
         }
         Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
             SectionLabel(stringResource(R.string.spoof_location))
-            FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            if (Catalog.rom(v.romId).sdk < 31) Text(stringResource(R.string.spoof_needs_android12), style = ui(Nb.T12, 400, Nb.Text3))
+            else FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 Catalog.places.forEach { p -> ChoiceChip(stringResource(p.labelRes), p.name == sp.place) { edit { it.copy(place = p.name) } } }
             }
         }
@@ -121,6 +123,24 @@ fun SpoofScreen(vm: AppViewModel, nav: NavHostController, id: String) {
                 NbIcons.Gamepad, stringResource(R.string.spoof_joystick), stringResource(R.string.spoof_joystick_sub),
                 iconTint = Nb.Text3, padV = 14.dp, onClick = { edit { it.copy(joystick = !it.joystick) } },
             ) { NbToggle(sp.joystick) }
+        }
+        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            SectionLabel(stringResource(R.string.spoof_device_ids))
+            CardRows(
+                listOf(
+                    stringResource(R.string.spoof_android_id) to (sp.androidId ?: stringResource(R.string.spoof_own)),
+                    stringResource(R.string.spoof_mac) to (sp.mac ?: stringResource(R.string.spoof_default)),
+                    stringResource(R.string.spoof_local_ip) to (sp.ip ?: stringResource(R.string.spoof_default)),
+                )
+            ) { (k, value) -> KeyValueRow(k, value, kSize = Nb.T13, vSize = Nb.T12_5) }
+            FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                ChoiceChip(stringResource(R.string.spoof_new_random), false) { edit { app.nestbox.bridge.Spoof.randomIdentity(it) } }
+                ChoiceChip(stringResource(R.string.spoof_defaults), false) { edit { it.copy(androidId = null, mac = null, ip = null, device = Catalog.devices[0]) } }
+            }
+            Text(
+                stringResource(R.string.spoof_ids_note),
+                style = ui(Nb.T12, 400, Nb.Text3).copy(lineHeight = Nb.T12 * 1.4), modifier = Modifier.padding(horizontal = 4.dp),
+            )
         }
         PrimaryButton(stringResource(R.string.spoof_apply)) {
             vm.applySpoof(v.id)

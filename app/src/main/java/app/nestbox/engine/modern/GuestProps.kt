@@ -35,7 +35,62 @@ object GuestProps {
         listOf("device_config", "put", "activity_manager", "max_phantom_processes", "2147483647"),
     )
 
-    fun release(sdk: Int) = when (sdk) { 29 -> "10"; 30 -> "11"; 31, 32 -> "12"; else -> "13" }
+    /** Low memory mode off: device_config keeps values across boots, so the cached-app cap is dropped. */
+    val RUNTIME_COMMANDS_FULL = listOf(
+        listOf("device_config", "delete", "activity_manager", "max_cached_processes"),
+        listOf("device_config", "put", "activity_manager", "max_phantom_processes", "2147483647"),
+    )
+
+    /**
+     * Run once per machine after its first boot, so later changes in the guest stick:
+     * animations at half speed, apps a container has no use for disabled (not deleted, so
+     * Settings > Apps can enable them again). A machine tuned by an older version only gets
+     * [TUNE_SHELL]: the user may have changed the rest since.
+     */
+    const val TUNED_VERSION = "9"
+    val TUNE_SHELL: String = (
+        // "NestBox 16", unless the user named the machine's phone already
+        listOf("case \"${"$"}(settings get global device_name)\" in null|*[Ww]ay[Dd]roid*|\"${"$"}(getprop ro.product.model)\") " +
+            "settings put global device_name \"NestBox ${"$"}(getprop ro.build.version.release)\";; esac") +
+            // 0.8.6 and older had no camera and switched its app off
+            "pm enable org.lineageos.aperture >/dev/null 2>&1" +
+            // LineageOS's contributors (the NestBox app has the entry now) and its first-start notice
+            "pm disable org.lineageos.lineageparts/org.lineageos.lineageparts.contributors.ContributorsCloudFragment >/dev/null 2>&1" +
+            "settings --lineage put system trust_interface_hinted 1 >/dev/null 2>&1" +
+            // The owner in Settings. 10 and 13 have no command for it: IUserManager.setUserName by number
+            ("case ${"$"}(getprop ro.build.version.sdk) in 29) service call user 12 i32 0 s16 NestBox;; " +
+                "33) service call user 13 i32 0 s16 NestBox;; *) pm rename-user 0 NestBox;; esac >/dev/null 2>&1") +
+            // Straight to the home screen until the user sets a lock
+            "locksettings set-disabled true >/dev/null 2>&1" +
+            // "Setup finished", which Google's setup screens did on Android 10
+            "settings put secure user_setup_complete 1" +
+            "settings put global device_provisioned 1" +
+            // Google offers a Pixel its next Android version, which a machine can't install; Play services
+            // tried it on Android 10 about 60 times a second. Its own override: no address, no update.
+            ("am broadcast -a com.google.gservices.intent.action.GSERVICES_OVERRIDE " +
+            "-n 'com.google.android.gsf/.gservices.GservicesProvider${"$"}OverrideReceiver' --es update_url '' >/dev/null 2>&1") +
+            // Each is a convenience: having run is what counts, not the last one's result
+            "exit 0"
+        ).joinToString("; ")
+    val FIRST_BOOT_SHELL: String get() = (
+        listOf("window_animation_scale", "transition_animation_scale", "animator_duration_scale")
+            .map { "settings put global $it 0.5" } +
+            listOf(
+                "org.lineageos.updater", "org.lineageos.recorder", "org.lineageos.etar", "org.lineageos.eleven",
+                "com.android.egg", "com.android.traceur", "com.android.dreams.basic",
+                "com.android.dreams.phototable", "com.android.wallpaper.livepicker", "com.android.bips",
+                "com.android.bookmarkprovider", "com.android.emergency",
+            ).map { "pm disable-user --user 0 $it >/dev/null 2>&1" } + TUNE_SHELL
+        ).joinToString("; ")
+
+    /**
+     * One compile pass per machine, so apps stop starting interpreted. It takes minutes, so it is
+     * its own command: started from the shell line above it held that one's output open, which
+     * then counted as failed and ran again, compile pass included, after every boot.
+     */
+    const val COMPILE = "cmd package bg-dexopt-job >/dev/null 2>&1"
+
+    fun release(sdk: Int) = when (sdk) { 29 -> "10"; 30 -> "11"; 31, 32 -> "12"; 33 -> "13"; 34 -> "14"; 35 -> "15"; 36 -> "16"; else -> "17" }
 
     /**
      * The machine's overlay, applied before every boot (the first one included) by NestBox's build
@@ -47,7 +102,7 @@ object GuestProps {
      */
     fun writeOverlay(
         guest: File, rom: app.nestbox.vm.Catalog.Rom, lowMemory: Boolean, vm: VmConfig, libDir: String,
-        assets: android.content.res.AssetManager,
+        assets: android.content.res.AssetManager, cameras: String,
     ) {
         guest.mkdirs()
         val hw = vm.hardware
@@ -64,19 +119,37 @@ object GuestProps {
             "persist.vos.location.mode=${hw.locationMode}",
             "persist.vos.sensors.mode=${hw.sensorMode}",
         )
-        val props = (if (lowMemory) LOW_MEMORY else emptyList()) + rom.props + Spoof.bootProps(vm.spoof) + hwProps
+        val props = (if (lowMemory) LOW_MEMORY else emptyList()) + rom.props + Spoof.bootProps(vm.spoof, rom.sdk) + hwProps +
+            // Recording video: the ROMs lack the old codec service it would use
+            "debug.stagefright.c2inputsurface=-1" +
+            "ro.debuggable=0" // as on a sold phone; apps take 1 for a rooted one
         File(guest, "nestbox.prop").writeText(props.joinToString(NL, postfix = NL))
-        val remove = rom.remove + (if (vm.root) emptyList() else listOf(SU))
+        // Not unpacked yet: a new machine, which gets the short app list for good
+        val slim = File(guest, "nestbox.slim")
+        if (!File(guest, "rootless/rootfs").exists()) {
+            slim.writeText("1")
+            File(guest, SETUP_PENDING).writeText("1")
+        }
+        // Its updater would replace system files the machine does not boot from
+        val remove = rom.remove + "/system/system_ext/priv-app/WaydroidUpdater" + (if (slim.isFile) app.nestbox.vm.Catalog.SLIM_NEW else emptyList()) +
+            (if (vm.root) emptyList() else listOf(SU, ROOT_APP)) +
+            BLUETOOTH + "/system/product/app/Magisk" // preloaded by a development build; it has no boot image to work with here
         File(guest, "nestbox.remove").writeText(remove.joinToString(NL, postfix = NL))
-        // Left by the removed Android 10 port
+        File(guest, "nestbox.net").writeText(Spoof.netConfig(vm.spoof))
+        // Left by older versions
         File(guest, "nestbox.compat-q").delete()
 
         val files = File(guest, "nestbox.files")
         files.deleteRecursively()
-        // assets/guest/common/ holds the shared hardware-bridge HALs; assets/guest/<rom id>/ overrides them
-        if (assets.list("guest/common").orEmpty().isNotEmpty()) copyAssetTree(assets, "guest/common", files)
-        // assets/guest/<rom id>/ mirrors the guest: files a ROM needs on top of its images
-        if (assets.list("guest/${rom.id}").orEmpty().isNotEmpty()) copyAssetTree(assets, "guest/${rom.id}", files)
+        // assets/guest/common/ mirrors the guest: the preloaded apps (scripts/build_guest_home.sh,
+        // fetch_preload.py). sdk<API level>/ and <rom id>/ hold what those ROMs need on top.
+        for (dir in listOf("guest/common", "guest/sdk${rom.sdk}", "guest/${rom.id}")) {
+            if (assets.list(dir).orEmpty().isNotEmpty()) copyAssetTree(assets, dir, files)
+        }
+        // For the camera driver (scripts/guest_camera): what this phone has. Its interface is Android 13's
+        if (rom.sdk >= 33) File(files, "system/etc/nestbox-cameras").apply { parentFile?.mkdirs() }.writeText(cameras)
+        else for (f in CAMERA_DRIVER) File(files, f).delete()
+        if (!vm.root) File(files, ROOT_APP.removePrefix("/")).deleteRecursively()
         ensureSimApn(File(files, "system/etc/apns-conf.xml"), Spoof.resolvedSim(vm.spoof))
         // Force TelephonyProvider.onCreate() to verify apns-conf.xml checksum against telephony.db on boot.
         File(guest, "rootless/data/user_de/0/com.android.providers.telephony/shared_prefs/build-id.xml").delete()
@@ -96,7 +169,24 @@ object GuestProps {
     }
 
     private const val SU = "/system/xbin/su"
+    /** The root manager (scripts/guest_root), only beside su. */
+    private const val ROOT_APP = "/system/product/app/NestBoxRoot"
+    private val CAMERA_DRIVER = listOf(
+        "system/bin/nestbox-camera", "system/etc/init/nestbox-camera.rc", "vendor/etc/vintf/manifest/nestbox-camera.xml",
+    )
     private const val NL = "\n"
+
+    /** In a new machine's folder until its setup screen (scripts/guest_home, Setup) is finished. */
+    const val SETUP_PENDING = "nestbox.setup"
+
+    /**
+     * A machine has no Bluetooth: the images only simulate it. The feature itself is
+     * switched off by assets/guest/common/system/etc/permissions/nestbox.xml.
+     */
+    private val BLUETOOTH = listOf(
+        "/vendor/bin/hw/android.hardware.bluetooth@1.1-service.sim",
+        "/vendor/etc/init/android.hardware.bluetooth@1.1-service.sim.rc",
+    )
 
     /** Copies an asset folder into [dst]; files under a bin/ folder get 0755, others 0644. */
     private fun copyAssetTree(assets: android.content.res.AssetManager, path: String, dst: File) {

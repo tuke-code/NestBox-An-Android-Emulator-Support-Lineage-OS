@@ -43,6 +43,8 @@ interface VmEngine {
     suspend fun applySpoof(vmId: String, spoof: SpoofProfile): Result<Unit> = Result.success(Unit)
     /** Applies a hardware mapping profile (camera, mic, location, sensors, vibration, battery, ...). */
     suspend fun applyHardware(vmId: String, hardware: app.nestbox.vm.HardwareProfile): Result<Unit> = Result.success(Unit)
+    /** Saves the running guest's screen as a PNG the app can read, and returns it. The caller deletes it. */
+    suspend fun screenshot(vmId: String): Result<File> = Result.failure(UnsupportedOperationException())
     /** Brings the shared folder up to date (the engine shares it live, so nothing to copy). */
     suspend fun syncShared(vmId: String): Result<Unit> = Result.success(Unit)
     /** Runs a shell command line in the running guest as root. Returns the command output. */

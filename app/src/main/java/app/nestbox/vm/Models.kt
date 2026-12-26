@@ -19,6 +19,10 @@ data class SpoofProfile(
     val customMcc: String = "405",
     val customMnc: String = "872",
     val customCountry: String = "in",
+    /** Null: what the machine made for itself, and the engine's network defaults. */
+    val androidId: String? = null,
+    val mac: String? = null,
+    val ip: String? = null,
 )
 
 @Serializable

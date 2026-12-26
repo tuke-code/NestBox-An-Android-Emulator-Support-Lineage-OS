@@ -64,7 +64,6 @@ private data class SysToggle(val key: String, val icon: ImageVector, @StringRes 
 
 private val sysToggles = listOf(
     SysToggle("root", NbIcons.Root, R.string.detail_root, R.string.detail_root_sub) { it.root },
-    SysToggle("xposed", NbIcons.Extension, R.string.detail_lsposed, R.string.detail_lsposed_sub) { it.xposed },
     SysToggle("gms", NbIcons.Shop, R.string.detail_google_services, R.string.detail_google_services_sub) { it.gms },
     SysToggle("keepAlive", NbIcons.ScreenOff, R.string.detail_run_screen_off, R.string.detail_run_screen_off_sub) { it.keepAlive },
 )
@@ -81,6 +80,8 @@ fun DetailScreen(vm: AppViewModel, nav: NavHostController, id: String) {
     val p = Catalog.preset(v.preset)
     val poweredOffToast = stringResource(R.string.toast_machine_powered_off)
     var confirmDelete by remember { mutableStateOf(false) }
+    /** "preset" or "display" while its picker is open. */
+    var picking by remember { mutableStateOf<String?>(null) }
     var deleting by remember { mutableStateOf(false) }
 
     Column(
@@ -139,8 +140,18 @@ fun DetailScreen(vm: AppViewModel, nav: NavHostController, id: String) {
             nav.navigate(Routes.hardware(v.id))
         }
         Section(stringResource(R.string.section_system)) {
-            CardRows(sysToggles) { t ->
+            // Only a system with Google has something to switch off
+            val hasGoogle = Catalog.rom(v.romId).let { it.gms || it.source == Catalog.Source.Import }
+            CardRows(sysToggles.filter { it.key != "gms" || hasGoogle }) { t ->
                 InfoRow(t.icon, stringResource(t.labelRes), stringResource(t.subRes), onClick = { vm.toggle(v.id, t.key) }) { NbToggle(t.on(v)) }
+            }
+        }
+        if (Catalog.rom(v.romId).gms && v.gms) Section(stringResource(R.string.section_google)) {
+            CardRows(listOf(Unit)) {
+                InfoRow(
+                    NbIcons.Shop, stringResource(R.string.detail_register_google), stringResource(R.string.detail_register_google_sub),
+                    onClick = { vm.registerWithGoogle(v.id) },
+                )
             }
         }
         Section(stringResource(R.string.section_performance)) {
@@ -152,7 +163,10 @@ fun DetailScreen(vm: AppViewModel, nav: NavHostController, id: String) {
                     Triple(NbIcons.Thermostat, stringResource(R.string.detail_thermal_guard), stringResource(R.string.detail_thermal_value)),
                 )
             ) { (icon, k, value) ->
-                InfoRow(icon, k, titleWeight = 400) { Text(value, style = mono(Nb.T12, 400, Nb.Text2)) }
+                val pick = when (k) { "Preset" -> "preset"; "Display" -> "display"; else -> null }
+                InfoRow(icon, k, titleWeight = 400, onClick = pick?.let { { picking = it } }) {
+                    Text(value, style = mono(Nb.T12, 400, if (pick != null) Nb.Accent else Nb.Text2))
+                }
             }
         }
         Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -198,6 +212,34 @@ fun DetailScreen(vm: AppViewModel, nav: NavHostController, id: String) {
                     titleWeight = 400, padV = 14.dp,
                     onClick = { if (m.key == "delete") confirmDelete = true else vm.showToast(toasts[m.key].orEmpty()) },
                 )
+            }
+        }
+    }
+
+    picking?.let { what ->
+        val options = if (what == "preset") Catalog.presets.map { Triple(it.id, stringResource(it.nameRes), stringResource(it.subRes)) }
+        else Catalog.resolutions.map { Triple(it, it, stringResource(Catalog.resolutionNoteRes(it).takeIf { r -> r != 0 } ?: R.string.empty_string)) }
+        val current = if (what == "preset") v.preset else v.res
+        Dialog(onDismissRequest = { picking = null }) {
+            Column(
+                Modifier.widthIn(max = 420.dp).fillMaxWidth().clip(RoundedCornerShape(Nb.R24)).background(Nb.Bg).padding(20.dp),
+                verticalArrangement = Arrangement.spacedBy(10.dp),
+            ) {
+                Text(stringResource(if (what == "preset") R.string.detail_preset else R.string.detail_display), style = ui(Nb.T16, 600))
+                if (st == VmStatus.Running || st == VmStatus.Booting) {
+                    Text(stringResource(R.string.detail_applies_next_start), style = ui(Nb.T13, 400, Nb.Text2))
+                }
+                CardRows(options) { (id, name, sub) ->
+                    InfoRow(
+                        if (what == "preset") NbIcons.preset(id) else NbIcons.AspectRatio, name, sub.ifBlank { null },
+                        titleWeight = if (id == current) 600 else 400,
+                        titleColor = if (id == current) Nb.Accent else Nb.Text,
+                        onClick = {
+                            if (what == "preset") vm.setPreset(v.id, id) else vm.setResolution(v.id, id)
+                            picking = null
+                        },
+                    )
+                }
             }
         }
     }

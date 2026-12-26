@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Launcher3 skips apps a ROM does not have; of a resolve it takes the first there is. Rows and
+     columns below 0 count from the end. The dock, right above the navigation bar, holds Import and Root. -->
+<favorites>
+    <favorite packageName="app.nestbox.home" className="app.nestbox.home.GitHub" screen="0" x="0" y="-1" />
+    <favorite packageName="app.nestbox.home" className="app.nestbox.home.Website" screen="0" x="1" y="-1" />
+    <favorite packageName="com.kgurgul.cpuinfo" className="com.kgurgul.cpuinfo.HostActivity" screen="0" x="2" y="-1" />
+    <favorite packageName="com.android.settings" className="com.android.settings.Settings" screen="0" x="3" y="-1" />
+    <resolve container="-101" screen="0" x="0" y="0">
+        <favorite packageName="com.android.vending" className="com.android.vending.AssetBrowserActivity" />
+        <favorite packageName="com.android.documentsui" className="com.android.documentsui.LauncherActivity" />
+    </resolve>
+    <favorite packageName="org.lineageos.jelly" className="org.lineageos.jelly.MainActivity" container="-101" screen="1" x="1" y="0" />
+    <favorite packageName="app.nestbox.home" className="app.nestbox.home.Import" container="-101" screen="2" x="2" y="0" />
+    <favorite packageName="app.nestbox.root" className="app.nestbox.root.Main" container="-101" screen="3" x="3" y="0" />
+</favorites>
