@@ -4,23 +4,27 @@
 
 # NestBox
 
-### A second Android inside your phone — no root, no PC
+### Run a second Android inside your phone — no root, no PC
 
-[![Latest release](https://img.shields.io/github/v/release/rifatrajbd/NestBox-An-Android-Emulator-Support-Lineage-OS?include_prereleases&label=release&color=4C8DFF)](https://github.com/rifatrajbd/NestBox-An-Android-Emulator-Support-Lineage-OS/releases)
+[![Latest release](https://img.shields.io/github/v/release/rifatrajbd/NestBox-An-Android-Emulator-Support-Lineage-OS?label=release&color=4C8DFF)](https://github.com/rifatrajbd/NestBox-An-Android-Emulator-Support-Lineage-OS/releases)
 [![Downloads](https://img.shields.io/github/downloads/rifatrajbd/NestBox-An-Android-Emulator-Support-Lineage-OS/total?color=4C8DFF)](https://github.com/rifatrajbd/NestBox-An-Android-Emulator-Support-Lineage-OS/releases)
+[![Telegram](https://img.shields.io/badge/Telegram-nestboxos-26A5E4?logo=telegram&logoColor=white)](https://t.me/nestboxos)
 [![Android](https://img.shields.io/badge/Android-10%2B-3DDC84?logo=android&logoColor=white)](#-device-compatibility)
-[![Guest](https://img.shields.io/badge/guest-LineageOS%2020%20%C2%B7%20Android%2013-1f2f4d)](#-engine)
+[![Guest](https://img.shields.io/badge/machines-Android%2010%20%C2%B7%2013-1f2f4d)](#-engine)
 [![License: GPL v3](https://img.shields.io/badge/License-GPL_v3-blue.svg)](LICENSE)
 [![Stars](https://img.shields.io/github/stars/rifatrajbd/NestBox-An-Android-Emulator-Support-Lineage-OS?style=flat&logo=github&color=ffb300)](https://github.com/rifatrajbd/NestBox-An-Android-Emulator-Support-Lineage-OS/stargazers)
 
 </div>
 
-NestBox runs full virtual Android machines inside a normal app, in the style of VMOS. It boots
-**LineageOS 20 (Android 13) with Google apps** on the phone's own GPU, and is tuned to survive Xiaomi's HyperOS, which closes background apps aggressively.
+NestBox runs full Android machines inside a normal app, in the style of VMOS. It boots
+**Android 13, with or without Google Play**, on the phone's own GPU, and is tuned to survive
+Xiaomi's HyperOS, which closes background apps aggressively.
+
+**News, help and feedback: [t.me/nestboxos](https://t.me/nestboxos)**
 
 > [!WARNING]
-> **Early alpha.** Tested on one phone so far (Redmi Note 14 Pro+, HyperOS 3). Expect bugs, and
-> do not keep anything important only inside a machine yet.
+> Tested mainly on one phone (Redmi Note 14 Pro+, HyperOS 3). Expect bugs on others, and do not
+> keep anything important only inside a machine.
 
 ## 📑 Contents
 
@@ -31,16 +35,16 @@ NestBox runs full virtual Android machines inside a normal app, in the style of 
 - [Download and install](#-download-and-install)
 - [First-time setup](#-first-time-setup)
 - [Using NestBox](#-using-nestbox)
-- [Build from source](#-build-from-source)
 - [FAQ and troubleshooting](#-faq-and-troubleshooting)
 - [Roadmap](#-roadmap)
+- [Community](#-community)
 - [Credits and license](#-credits-and-license)
 
 ## ✨ Features
 
 - **No root needed** — machines run as normal app processes on the phone's own kernel
 - **Android 13 with Google Play**, **Android 13 Lite** (no Google, 64-bit apps only) and **Android 10** (experimental, software rendering)
-  when you create a machine; Android 16 is slimmed on the phone (about 0.5 GB of background apps removed)
+  when you create a machine
 - **GPU acceleration** through gfxstream on the phone's Vulkan driver (Adreno tested); where the driver fails (Mali so far), the machine restarts with software rendering by itself
 - **Full-screen machines, VMOS-style** — no controls on top; tap with **three fingers** to minimize
 - **Machine cards** keep the last screen with **Enter** and **Power off**
@@ -77,7 +81,7 @@ NestBox runs full virtual Android machines inside a normal app, in the style of 
 | | |
 |---|---|
 | Engine | [Wayondroid](https://github.com/yoro1836/wayondroid): tawcroot rootless runtime, userspace binder, gfxstream GPU |
-| Guest | LineageOS 20 · Android 13 (+ Google apps, or Lite); LineageOS 17.1 · Android 10 (experimental); or your own Wayondroid `.vrom`. Android 14+ needs packed APEX support (not yet) |
+| Guest | LineageOS 20 · Android 13 (+ Google apps, or Lite); LineageOS 17.1 · Android 10 (experimental); or your own `.vrom` file |
 | Download | 1.2 GB (Android 13) · 0.8 GB (Android 13 Lite) · 1 GB (Android 10) |
 | Storage per machine | ~6 GB |
 | Machines at once | several |
@@ -158,60 +162,6 @@ Android 12 or later in the guest.
 **Using less memory:** choose the **Balanced** preset and **720×1600**, and turn **Low memory mode**
 on (Settings › Engine; automatic by default, on below 8 GB of RAM; applies from the machine's next start). The RAM shown is real memory use (PSS).
 
-## 🏗 Build from source
-
-### Requirements
-
-- JDK 17
-- Android SDK: platform 35, build-tools 35.0.0
-- Android NDK **28.2.13676358** (r28c) and CMake 3.22.1 (SDK packages)
-- Python 3 and Bash (Git Bash on Windows)
-
-### Steps
-
-```sh
-git clone https://github.com/rifatrajbd/NestBox-An-Android-Emulator-Support-Lineage-OS.git nestbox
-cd nestbox
-echo "sdk.dir=/path/to/Android/Sdk" > local.properties
-
-# Engine libraries from the Wayondroid release (SHA-256 checked)
-python3 scripts/fetch_engines.py
-
-# libtawcroot.so from Wayondroid's source, with NestBox's HyperOS fix
-mkdir -p build/src
-curl -L -o build/wayondroid.tar.gz https://codeload.github.com/yoro1836/wayondroid/tar.gz/a45f80b
-tar -xzf build/wayondroid.tar.gz -C build/src
-bash scripts/build_tawcroot.sh build/src/wayondroid-a45f80b /path/to/Android/Sdk/ndk/28.2.13676358
-# libvine_helper.so with NestBox's overlay and shared-folder patch
-# (also builds NestBox's guest su, scripts/nbsu.c, as libnbsu.so)
-bash scripts/build_helper.sh build/src/wayondroid-a45f80b /path/to/Android/Sdk
-
-./gradlew assembleDebug
-adb install -r app/build/outputs/apk/debug/app-debug.apk
-```
-
-On Windows, write `sdk.dir=C\:/Users/you/AppData/Local/Android/Sdk` and run the commands in Git Bash.
-Engine binaries are not stored in the repository; the scripts place them in
-`app/src/main/jniLibs/arm64-v8a/`.
-
-<details>
-<summary><b>How it works</b></summary>
-
-- `engine/ServiceEngine` — starts one `VmService` process per machine (`:vm1`…`:vm4`) and talks to it over a `Messenger`; a heartbeat file detects HyperOS kills
-- `engine/modern` — drives Wayondroid's rootless helper (`libvine_helper.so --rootless`) over its line protocol; the display comes from `libvine_runtime.so`
-- `adb/` — Wireless debugging pairing with [libadb-android](https://github.com/MuntashirAkon/libadb-android) to lift the process limit
-- `scripts/patch_helper.py` — the per-boot overlay (`nestbox.prop`, `nestbox.remove`, `nestbox.files/`) and the shared folder mount
-- `bridge/` — app installs, spoofing and the shared folder
-- `scripts/rom/` — copies the system downloads to this repository's `roms` release; see [roms/catalog.json](roms/catalog.json)
-- `scripts/patch_tawcroot.py` — the HyperOS fix: entries a process cannot `fstat` are hidden from its own `/proc/self/fd` listing (zygote aborted with "Unable to stat 4"); unpatched, the build is byte-identical to upstream
-- `scripts/patch_tawcroot_uevent.py` — the guest never hears the phone's device events (MediaTek boot crash 139)
-- `scripts/patch_tawcroot_binder.py` — binder `ioctl`, `sendmsg`, `sendto`, `prctl`, `dup`, `dup3` and `fcntl` take tawcroot's fast path instead of a SIGSYS trap each
-- `scripts/patch_tawcroot_rcvbuf.py` — a refused forced socket buffer (`SO_RCVBUFFORCE`) falls back to the largest ordinary one, so ueventd starts on phones with a small `rmem_max` (Redmi 12 boot crash 139)
-- `scripts/read_stats.py` — reads a measurement build's trap statistics (`EXTRA_CFLAGS="-DTAWCROOT_STATS -DTAWCROOT_FASTPATH=1" scripts/build_tawcroot.sh …`, then `./gradlew assembleDebug -Pstats`); saved to `/sdcard/Nestbox/logs` at Power off
-- `design/` — the original UI design and spec (open the `.dc.html` in a browser)
-
-</details>
-
 ## ❓ FAQ and troubleshooting
 
 <details>
@@ -219,7 +169,8 @@ Engine binaries are not stored in the repository; the scripts place them in
 
 NestBox saves a folder to `/sdcard/Nestbox/logs/<machine>-<time>/` (or
 `Android/data/app.nbox/files/logs` without storage permission) with the guest's logcat, crash
-reports, kernel log and engine logs. Open an issue and attach it.
+reports, kernel log and engine logs. Open an issue and attach it, or ask on
+[Telegram](https://t.me/nestboxos).
 </details>
 
 <details>
@@ -262,16 +213,21 @@ Apps that check Play Integrity or detect virtual environments will not run in an
 - [ ] Location joystick
 - [ ] Snapshots, `.nbx` export and import, repair and factory reset
 - [ ] Health monitor and thermal throttling
-- [ ] Own Android 12 engine: a container-built LineageOS 19.1 ROM with GPU and lower overhead, VM Master style — see [docs/ANDROID12.md](docs/ANDROID12.md)
+- [ ] More Android versions
+
+## 💬 Community
+
+- **Telegram:** [t.me/nestboxos](https://t.me/nestboxos) — news, help and feedback
+- **Bugs:** [open an issue](https://github.com/rifatrajbd/NestBox-An-Android-Emulator-Support-Lineage-OS/issues) and attach the logs from `/sdcard/Nestbox/logs`
+- **Made by** [rifatrajbd](https://github.com/rifatrajbd) · [rifathossan.com](https://rifathossan.com)
 
 ## 🙏 Credits and license
 
-NestBox is licensed under the **[GNU GPL v3.0](LICENSE)** because it builds on Wayondroid.
+NestBox is licensed under the **[GNU GPL v3.0](LICENSE)** because it builds on Wayondroid;
+the source is in this repository.
 
 - [Wayondroid](https://github.com/yoro1836/wayondroid) — GPL-3.0; its tawcroot runtime is MIT
-- [Waydroid](https://waydro.id) and [LineageOS](https://lineageos.org) — the Android 13 system images
-- [WayDroid-ATV builds](https://github.com/WayDroid-ATV/waydroid-builds) — the Android 16 system images, downloaded from
-  their SourceForge page (not mirrored, at the author's request)
+- [Waydroid](https://waydro.id) and [LineageOS](https://lineageos.org) — the Android 10 and 13 system images
 - [libadb-android](https://github.com/MuntashirAkon/libadb-android), [Conscrypt](https://github.com/google/conscrypt)
 - Fonts: Roboto Flex and JetBrains Mono (SIL Open Font License)
 
