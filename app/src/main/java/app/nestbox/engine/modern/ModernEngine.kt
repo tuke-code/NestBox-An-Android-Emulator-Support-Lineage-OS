@@ -215,7 +215,8 @@ class ModernEngine(
             line("[nestbox] starting rootless engine", 0.42f)
             val link = HelperLink(scope, listOf(nativeLib("libvine_helper.so"), "--rootless", "--base", base.path))
             helper = link
-            scope.launch { link.events.collect(::onEvent) }
+            // Events from an engine that was replaced (GPU fallback) must not touch the new boot.
+            scope.launch { link.events.collect { e -> if (helper === link) onEvent(e) } }
             link.connect()
             val p = Catalog.preset(vm.preset).let { pr ->
                 // A preset never asks for more than the phone has.
@@ -327,8 +328,7 @@ class ModernEngine(
             }
             "helper_exit" -> if (state.value is VmState.Booting || state.value is VmState.Running) {
                 val why = e.fields.firstOrNull().orEmpty()
-                if (usedGpu && state.value is VmState.Booting) scope.launch { gpuFallback(why.ifBlank { "the GPU server exited" }) }
-                else scope.launch { fail(why) }
+                scope.launch { fail(why) }
             }
         }
     }
@@ -852,16 +852,18 @@ class ModernEngine(
      */
     private suspend fun gpuFallback(message: String) {
         val v = vm ?: return fail(message)
+        // Detach the old engine first: its exit events must not fail the software retry.
+        val old = helper
+        helper = null
         gpuPrefs.edit().putInt(GPU_FAILED + v.romId, versionCode()).apply()
         line("[nestbox] $message: retrying with software rendering", 0.44f)
         watchdog?.cancel()
         closeDisplay()
-        helper?.let {
+        old?.let {
             runCatching { it.request("stop", v.id, timeoutMs = 30_000) }
             runCatching { it.request("quit", timeoutMs = 8_000) }
             it.destroy()
         }
-        helper = null
         // The GPU attempt's crash lines must not count against the new boot.
         runCatching { File(guestDir(v.id), "rootless/rootfs/dev/kmsg").takeIf { it.isFile }?.writeText("") }
         start(v, null)
